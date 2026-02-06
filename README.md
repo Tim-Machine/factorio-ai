@@ -25,43 +25,43 @@ All documentation is in this directory. **Start here, then dive deeper as needed
 
 | Document | Purpose | Read When |
 |----------|---------|-----------|
-| **[PRODUCT_OVERVIEW.md](PRODUCT_OVERVIEW.md)** | Vision, architecture, roadmap | First! Big picture understanding |
-| **[ARCHITECTURE.md](ARCHITECTURE.md)** | Technical architecture, Rust + Neo4j design | Understanding how components interact |
-| **[AI_CONTROL_MODES.md](AI_CONTROL_MODES.md)** | How AI controls the game (player vs NPC vs god mode) | Understanding game integration |
+| **[PRODUCT_OVERVIEW.md](docs/architecture/PRODUCT_OVERVIEW.md)** | Vision, architecture, roadmap | First! Big picture understanding |
+| **[ARCHITECTURE.md](docs/architecture/ARCHITECTURE.md)** | Technical architecture, Rust + Neo4j design | Understanding how components interact |
+| **[AI_CONTROL_MODES.md](docs/architecture/AI_CONTROL_MODES.md)** | How AI controls the game (player vs NPC vs god mode) | Understanding game integration |
 
 ### Component Specifications
 
 | Document | Purpose | Read When |
 |----------|---------|-----------|
-| **[TOOL_SPECIFICATION.md](TOOL_SPECIFICATION.md)** | All 40+ tools (query, action, knowledge, validation) | Implementing tools or understanding capabilities |
-| **[RESEARCH_TOOLS.md](RESEARCH_TOOLS.md)** | Technology/research planning tools (6 additional tools) | Working on tech tree features |
-| **[NEO4J_SCHEMA.md](NEO4J_SCHEMA.md)** | Complete graph database schema (nodes, relationships, queries) | Setting up Neo4j or querying graph |
+| **[TOOL_SPECIFICATION.md](docs/specifications/TOOL_SPECIFICATION.md)** | All 40+ tools (query, action, knowledge, validation) | Implementing tools or understanding capabilities |
+| **[RESEARCH_TOOLS.md](docs/specifications/RESEARCH_TOOLS.md)** | Technology/research planning tools (6 additional tools) | Working on tech tree features |
+| **[NEO4J_SCHEMA.md](docs/specifications/NEO4J_SCHEMA.md)** | Complete graph database schema (nodes, relationships, queries) | Setting up Neo4j or querying graph |
 
 ### Operational Details
 
 | Document | Purpose | Read When |
 |----------|---------|-----------|
-| **[GOAL_LIFECYCLE.md](GOAL_LIFECYCLE.md)** | How goals are achieved (planning → execution → monitoring) | Understanding agent decision-making |
-| **[TODOS_AND_MEMORY.md](TODOS_AND_MEMORY.md)** | Task management and memory systems (short-term, long-term, semantic) | Implementing memory or TODO tracking |
-| **[MONITORING_AND_EVALS.md](MONITORING_AND_EVALS.md)** | Debugging, visualization, testing, evaluation framework | Testing, debugging, or measuring performance |
+| **[GOAL_LIFECYCLE.md](docs/operations/GOAL_LIFECYCLE.md)** | How goals are achieved (planning → execution → monitoring) | Understanding agent decision-making |
+| **[TODOS_AND_MEMORY.md](docs/operations/TODOS_AND_MEMORY.md)** | Task management and memory systems (short-term, long-term, semantic) | Implementing memory or TODO tracking |
+| **[MONITORING_AND_EVALS.md](docs/operations/MONITORING_AND_EVALS.md)** | Debugging, visualization, testing, evaluation framework | Testing, debugging, or measuring performance |
 
 ### Reading Order
 
 **For Understanding the Project**:
 1. This README (you are here!)
-2. PRODUCT_OVERVIEW.md - Vision and high-level design
-3. GOAL_LIFECYCLE.md - How the AI actually operates
-4. ARCHITECTURE.md - Technical implementation details
+2. [PRODUCT_OVERVIEW.md](docs/architecture/PRODUCT_OVERVIEW.md) - Vision and high-level design
+3. [GOAL_LIFECYCLE.md](docs/operations/GOAL_LIFECYCLE.md) - How the AI actually operates
+4. [ARCHITECTURE.md](docs/architecture/ARCHITECTURE.md) - Technical implementation details
 
 **For Implementation**:
-1. ARCHITECTURE.md - Component boundaries
-2. TOOL_SPECIFICATION.md - What tools to build
-3. NEO4J_SCHEMA.md - Database structure
-4. AI_CONTROL_MODES.md - Game integration approach
+1. [ARCHITECTURE.md](docs/architecture/ARCHITECTURE.md) - Component boundaries
+2. [TOOL_SPECIFICATION.md](docs/specifications/TOOL_SPECIFICATION.md) - What tools to build
+3. [NEO4J_SCHEMA.md](docs/specifications/NEO4J_SCHEMA.md) - Database structure
+4. [AI_CONTROL_MODES.md](docs/architecture/AI_CONTROL_MODES.md) - Game integration approach
 
 **For Testing/Debugging**:
-1. MONITORING_AND_EVALS.md - Visualization and testing
-2. GOAL_LIFECYCLE.md - Understanding decision flow
+1. [MONITORING_AND_EVALS.md](docs/operations/MONITORING_AND_EVALS.md) - Visualization and testing
+2. [GOAL_LIFECYCLE.md](docs/operations/GOAL_LIFECYCLE.md) - Understanding decision flow
 
 ---
 
@@ -702,7 +702,7 @@ cargo test --all --compare baseline.json
 - Player can take control anytime
 - Can add NPC mode later if desired
 
-See: [AI_CONTROL_MODES.md](AI_CONTROL_MODES.md)
+See: [AI_CONTROL_MODES.md](docs/architecture/AI_CONTROL_MODES.md)
 
 ---
 
@@ -717,7 +717,7 @@ See: [AI_CONTROL_MODES.md](AI_CONTROL_MODES.md)
 - rs-graph-llm integration (Rust-native)
 - Type safety helps catch bugs early
 
-See: [ARCHITECTURE.md](ARCHITECTURE.md)
+See: [ARCHITECTURE.md](docs/architecture/ARCHITECTURE.md)
 
 ---
 
@@ -732,7 +732,7 @@ See: [ARCHITECTURE.md](ARCHITECTURE.md)
 - Built-in visualization (Neo4j Browser)
 - LLM-friendly (can reason about "flows")
 
-See: [NEO4J_SCHEMA.md](NEO4J_SCHEMA.md)
+See: [NEO4J_SCHEMA.md](docs/specifications/NEO4J_SCHEMA.md)
 
 ---
 
@@ -747,7 +747,7 @@ See: [NEO4J_SCHEMA.md](NEO4J_SCHEMA.md)
 - Mirrors human gameplay (explore and remember)
 - Better context management (fit in token limits)
 
-See: [TOOL_SPECIFICATION.md](TOOL_SPECIFICATION.md)
+See: [TOOL_SPECIFICATION.md](docs/specifications/TOOL_SPECIFICATION.md)
 
 ---
 
@@ -762,7 +762,7 @@ See: [TOOL_SPECIFICATION.md](TOOL_SPECIFICATION.md)
 - Scale to thousands of memories
 - LLM embeddings work naturally
 
-See: [TODOS_AND_MEMORY.md](TODOS_AND_MEMORY.md)
+See: [TODOS_AND_MEMORY.md](docs/operations/TODOS_AND_MEMORY.md)
 
 ---
 

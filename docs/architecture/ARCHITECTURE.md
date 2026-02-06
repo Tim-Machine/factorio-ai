@@ -143,7 +143,7 @@ GET  /game_state             - Basic game state for initialization
 - check_can_research
 - check_path_exists
 
-**Research Tools (6)** - from RESEARCH_TOOLS.md:
+**Research Tools (6)** - from ../specifications/RESEARCH_TOOLS.md:
 - list_all_technologies
 - find_research_path
 - get_technology_tree
