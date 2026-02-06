@@ -1,0 +1,10 @@
+{
+  "name": "factorio-ai-agent",
+  "version": "0.1.0",
+  "title": "Factorio AI Agent",
+  "author": "Your Name",
+  "factorio_version": "2.0",
+  "dependencies": [],
+  "description": "Provides HTTP API for external AI agent to play Factorio. Part of the Factorio AI Agent project.",
+  "homepage": ""
+}

@@ -1,0 +1,68 @@
+use anyhow::{Context, Result};
+use std::env;
+
+#[derive(Debug, Clone)]
+pub struct Config {
+    // Factorio Mod API
+    pub mod_rcon_host: String,
+    pub mod_rcon_port: u16,
+    pub mod_rcon_password: String,
+    pub mod_api_timeout: u64,
+
+    // Neo4j
+    pub neo4j_uri: String,
+    pub neo4j_user: String,
+    pub neo4j_password: String,
+
+    // Claude API
+    pub claude_api_key: String,
+    pub claude_model: String,
+
+    // Qdrant (Vector DB)
+    pub qdrant_url: String,
+
+    // Agent settings
+    pub agent_tick_rate: f64,
+    pub log_level: String,
+}
+
+impl Config {
+    pub fn from_env() -> Result<Self> {
+        Ok(Self {
+            // Factorio Mod
+            mod_rcon_host: env::var("MOD_RCON_HOST").unwrap_or_else(|_| "localhost".to_string()),
+            mod_rcon_port: env::var("MOD_RCON_PORT")
+                .unwrap_or_else(|_| "27015".to_string())
+                .parse()
+                .context("Invalid MOD_RCON_PORT")?,
+            mod_rcon_password: env::var("MOD_RCON_PASSWORD")
+                .context("MOD_RCON_PASSWORD must be set")?,
+            mod_api_timeout: env::var("MOD_API_TIMEOUT")
+                .unwrap_or_else(|_| "30".to_string())
+                .parse()
+                .context("Invalid MOD_API_TIMEOUT")?,
+
+            // Neo4j
+            neo4j_uri: env::var("NEO4J_URI")
+                .unwrap_or_else(|_| "bolt://localhost:7687".to_string()),
+            neo4j_user: env::var("NEO4J_USER").unwrap_or_else(|_| "neo4j".to_string()),
+            neo4j_password: env::var("NEO4J_PASSWORD").context("NEO4J_PASSWORD must be set")?,
+
+            // Claude API
+            claude_api_key: env::var("CLAUDE_API_KEY").context("CLAUDE_API_KEY must be set")?,
+            claude_model: env::var("CLAUDE_MODEL")
+                .unwrap_or_else(|_| "claude-sonnet-4-5-20250929".to_string()),
+
+            // Qdrant
+            qdrant_url: env::var("QDRANT_URL")
+                .unwrap_or_else(|_| "http://localhost:6333".to_string()),
+
+            // Agent
+            agent_tick_rate: env::var("AGENT_TICK_RATE")
+                .unwrap_or_else(|_| "2.0".to_string())
+                .parse()
+                .context("Invalid AGENT_TICK_RATE")?,
+            log_level: env::var("LOG_LEVEL").unwrap_or_else(|_| "info".to_string()),
+        })
+    }
+}

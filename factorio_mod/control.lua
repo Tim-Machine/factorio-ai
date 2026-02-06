@@ -1,0 +1,291 @@
+-- control.lua
+-- Main entry point for Factorio AI Agent mod
+
+-- Load modules
+local util = require("lib.util")
+local config = require("config")
+
+-- Initialize global state (persists across saves)
+script.on_init(function()
+    util.log("Factorio AI Agent mod initializing...")
+
+    global.ai_agent = {
+        enabled = false,
+        player_index = 1,
+        version = "0.1.0",
+        initialized_at = game.tick,
+        request_count = 0
+    }
+
+    util.log("Initialization complete")
+end)
+
+-- Load existing state
+script.on_load(function()
+    util.log("Factorio AI Agent mod loaded")
+end)
+
+-- Configuration changes
+script.on_configuration_changed(function(data)
+    util.log("Configuration changed, mod version: " .. global.ai_agent.version)
+
+    -- Handle version migrations if needed
+    if data.mod_changes and data.mod_changes["factorio-ai-agent"] then
+        local old_version = data.mod_changes["factorio-ai-agent"].old_version
+        local new_version = data.mod_changes["factorio-ai-agent"].new_version
+        util.log(string.format("Migrating from %s to %s", old_version or "none", new_version))
+    end
+end)
+
+-- Periodic tick (every second)
+script.on_nth_tick(60, function(event)
+    if global.ai_agent.enabled then
+        -- API requests are processed via RCON remote interface
+        -- No periodic processing needed
+    end
+end)
+
+-- Movement update tick (every 10 ticks, ~6 times per second)
+script.on_nth_tick(10, function(event)
+    if not global.ai_agent.active_movements then return end
+
+    for movement_id, movement in pairs(global.ai_agent.active_movements) do
+        local player = game.players[movement.player_index]
+
+        if player and player.valid then
+            local distance = util.calculate_distance(player.position, movement.target)
+            local ticks_elapsed = game.tick - movement.started_at
+
+            -- Check if reached target
+            if distance <= movement.radius then
+                movement.status = "completed"
+                movement.final_position = {x = player.position.x, y = player.position.y}
+                movement.distance_traveled = util.calculate_distance(
+                    movement.start_position,
+                    movement.final_position
+                )
+                movement.time_taken = ticks_elapsed / 60.0
+                movement.path_blocked = false
+                player.walking_state = {walking = false}
+
+            -- Check if timeout
+            elseif ticks_elapsed > movement.timeout_ticks then
+                movement.status = "timeout"
+                movement.final_position = {x = player.position.x, y = player.position.y}
+                movement.distance_traveled = util.calculate_distance(
+                    movement.start_position,
+                    movement.final_position
+                )
+                movement.time_taken = ticks_elapsed / 60.0
+                movement.path_blocked = false
+                player.walking_state = {walking = false}
+
+            else
+                -- Still moving, update direction
+                local direction = util.calculate_direction(player.position, movement.target)
+                player.walking_state = {
+                    walking = true,
+                    direction = direction
+                }
+            end
+        end
+    end
+
+    -- Clean up completed movements (after 60 seconds)
+    for movement_id, movement in pairs(global.ai_agent.active_movements) do
+        if movement.status ~= "moving" then
+            local ticks_since_completion = game.tick - (movement.started_at + (movement.time_taken or 0) * 60)
+            if ticks_since_completion > 3600 then  -- 60 seconds
+                global.ai_agent.active_movements[movement_id] = nil
+            end
+        end
+    end
+end)
+
+-- ============================================================================
+-- API Handler (Story 1-4)
+-- ============================================================================
+
+local api = {}
+
+function api.handle_request(request_json)
+    local success, request = pcall(game.json_to_table, request_json)
+
+    if not success then
+        return game.table_to_json({
+            success = false,
+            error = "Invalid JSON",
+            message = request  -- Error message
+        })
+    end
+
+    -- Validate request structure
+    if not request.endpoint or not request.params then
+        return game.table_to_json({
+            success = false,
+            error = "Invalid request structure",
+            message = "Request must have 'endpoint' and 'params' fields"
+        })
+    end
+
+    -- Parse endpoint (e.g., "query/get_player_info")
+    local parts = {}
+    for part in string.gmatch(request.endpoint, "[^/]+") do
+        table.insert(parts, part)
+    end
+
+    if #parts ~= 2 then
+        return game.table_to_json({
+            success = false,
+            error = "Invalid endpoint format",
+            message = "Endpoint must be in format 'category/tool_name'"
+        })
+    end
+
+    local category = parts[1]  -- "query", "action", "knowledge"
+    local tool_name = parts[2]  -- "get_player_info", "scan_area", etc.
+
+    -- Route to handler
+    local handler
+    if category == "query" then
+        local query_handlers = require("api.query")
+        handler = query_handlers[tool_name]
+    elseif category == "action" then
+        local action_handlers = require("api.action")
+        handler = action_handlers[tool_name]
+    elseif category == "knowledge" then
+        local knowledge_handlers = require("api.knowledge")
+        handler = knowledge_handlers[tool_name]
+    else
+        return game.table_to_json({
+            success = false,
+            error = "Unknown category",
+            message = "Category must be query, action, or knowledge"
+        })
+    end
+
+    if not handler then
+        return game.table_to_json({
+            success = false,
+            error = "Unknown tool",
+            message = string.format("Tool %s not found in category %s", tool_name, category)
+        })
+    end
+
+    -- Execute handler
+    local handler_success, result = pcall(handler, request.params)
+
+    if not handler_success then
+        util.log("Handler error: " .. tostring(result), "ERROR")
+        return game.table_to_json({
+            success = false,
+            error = "HandlerError",
+            message = tostring(result)
+        })
+    end
+
+    -- Increment request counter
+    global.ai_agent.request_count = global.ai_agent.request_count + 1
+
+    -- Log request if debug mode is enabled
+    if config.debug_mode then
+        util.log(string.format("API request: %s (params: %d fields)",
+            request.endpoint,
+            util.table_size(request.params or {})))
+    end
+
+    -- Return result
+    return game.table_to_json(result)
+end
+
+-- Register remote interface (RCON access point)
+remote.add_interface("ai_agent", {
+    -- Execute API request
+    execute = function(request_json)
+        return api.handle_request(request_json)
+    end,
+
+    -- Health check
+    health = function()
+        return game.table_to_json({
+            success = true,
+            status = "healthy",
+            version = global.ai_agent.version,
+            tick = game.tick,
+            enabled = global.ai_agent.enabled,
+            request_count = global.ai_agent.request_count
+        })
+    end
+})
+
+-- Health check command
+commands.add_command("ai-health", "Check API health", function(cmd)
+    local result = remote.call("ai_agent", "health")
+    game.players[cmd.player_index].print(result)
+end)
+
+-- Debug commands
+commands.add_command("ai-status", "Show AI agent status", function(cmd)
+    local player = game.players[cmd.player_index]
+
+    if not global.ai_agent then
+        player.print("AI Agent: Not initialized")
+        return
+    end
+
+    player.print(string.format(
+        "=== AI Agent Status ===\n" ..
+        "Enabled: %s\n" ..
+        "Version: %s\n" ..
+        "Requests Processed: %d\n" ..
+        "Uptime: %d ticks",
+        tostring(global.ai_agent.enabled),
+        global.ai_agent.version,
+        global.ai_agent.request_count,
+        game.tick - global.ai_agent.initialized_at
+    ))
+end)
+
+commands.add_command("ai-enable", "Enable AI agent control", function(cmd)
+    global.ai_agent.enabled = true
+    game.players[cmd.player_index].print("AI Agent: Enabled")
+end)
+
+commands.add_command("ai-disable", "Disable AI agent control", function(cmd)
+    global.ai_agent.enabled = false
+    game.players[cmd.player_index].print("AI Agent: Disabled")
+end)
+
+-- Test get_player_info command
+commands.add_command("ai-test-player-info", "Test get_player_info tool", function(cmd)
+    local player = game.players[cmd.player_index]
+
+    local request = game.table_to_json({
+        endpoint = "query/get_player_info",
+        params = {}
+    })
+
+    local result = remote.call("ai_agent", "execute", request)
+    player.print("=== Player Info Result ===")
+    player.print(result)
+end)
+
+-- Test move_to command
+commands.add_command("ai-test-move", "Test move_to action (moves 10 tiles north)", function(cmd)
+    local player = game.players[cmd.player_index]
+    local target_x = player.position.x
+    local target_y = player.position.y - 10  -- North is negative Y
+
+    local request = game.table_to_json({
+        endpoint = "action/move_to",
+        params = {
+            position = {x = target_x, y = target_y},
+            radius = 1.0,
+            timeout = 10
+        }
+    })
+
+    local result = remote.call("ai_agent", "execute", request)
+    player.print("=== Move To Result ===")
+    player.print(result)
+end)

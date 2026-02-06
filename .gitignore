@@ -1,0 +1,39 @@
+# Rust
+target/
+Cargo.lock
+
+# Environment
+.env
+agent_server/.env
+
+# Logs
+logs/
+*.log
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Data
+data/
+*.db
+*.sqlite
+
+# Neo4j
+neo4j_data/
+neo4j_logs/
+
+# Testing
+*.profraw
+*.profdata
