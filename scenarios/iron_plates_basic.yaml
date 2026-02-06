@@ -1,0 +1,88 @@
+# Test Scenario: Iron Plates - Basic
+# Phase 2 end-to-end validation scenario
+#
+# Goal: Have the AI agent mine iron ore, craft a furnace, place it,
+# and produce iron plates from scratch.
+#
+# Prerequisites:
+# - Fresh Factorio game with AI mod loaded
+# - Player at spawn with default inventory
+# - RCON enabled on port 27015
+
+name: "Iron Plates - Basic"
+description: >
+  The AI agent starts from scratch and must produce iron plates.
+  This validates all Phase 2 tools working together:
+  find_nearest_resource, move_to, mine_entity, craft_item, 
+  place_entity, get_recipe, check_can_place, and scan_area.
+
+goal: "Mine iron ore and produce iron plates using a stone furnace"
+
+time_limit: 600  # seconds (10 minutes)
+
+success_criteria:
+  - type: inventory_contains
+    item: iron-plate
+    min_count: 1
+    description: "Player must have at least 1 iron plate"
+
+  - type: entity_placed
+    entity: stone-furnace
+    min_count: 1
+    description: "At least 1 stone furnace must be placed"
+
+expected_tool_usage:
+  required:
+    - find_nearest_resource  # Find iron ore and stone
+    - move_to                # Navigate to resources
+    - mine_entity            # Mine ore and stone
+    - craft_item             # Craft stone furnace
+    - place_entity           # Place the furnace
+    - get_recipe             # Look up furnace and iron plate recipes
+  optional:
+    - scan_area              # Explore surroundings
+    - check_can_place        # Validate placement before placing
+    - get_player_info        # Check inventory/position
+
+expected_sequence:
+  1: "Get player info and scan surroundings"
+  2: "Look up recipe for stone-furnace (needs 5 stone)"
+  3: "Find nearest stone resource"
+  4: "Move to stone resource"
+  5: "Mine stone (at least 5)"
+  6: "Craft stone furnace"
+  7: "Find nearest iron ore"
+  8: "Move near iron ore"
+  9: "Mine iron ore"
+  10: "Place stone furnace near iron ore"
+  11: "Mine coal for fuel (or use wood)"
+  12: "Insert fuel and iron ore into furnace"
+  13: "Wait for smelting"
+  14: "Verify iron plates produced"
+
+evaluation_metrics:
+  - name: goal_completion
+    description: "Did the agent produce iron plates?"
+    weight: 1.0
+
+  - name: time_efficiency
+    description: "How quickly were iron plates produced?"
+    weight: 0.3
+    target: 180  # seconds
+
+  - name: action_efficiency
+    description: "Minimize wasted actions"
+    weight: 0.2
+    max_actions: 100
+
+  - name: tool_diversity
+    description: "Used multiple tool types appropriately"
+    weight: 0.2
+
+difficulty: beginner
+category: basic_automation
+tags:
+  - phase2
+  - smelting
+  - mining
+  - crafting

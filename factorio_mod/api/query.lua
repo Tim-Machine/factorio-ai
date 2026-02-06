@@ -262,10 +262,118 @@ function get_entity_status(entity)
     end
 end
 
--- Query handlers will be added in later stories:
--- - get_inventory
--- - get_crafting_queue
--- - get_research_progress
--- etc.
+-- Find nearest resource patch of a given type
+function query.find_nearest_resource(params)
+    local player_index = global.ai_agent.player_index or 1
+    local player = game.players[player_index]
+
+    if not player or not player.valid then
+        return {success = false, error = "PlayerNotFound", message = "Player not found"}
+    end
+
+    -- Validate parameters
+    if not params.resource_type then
+        return {success = false, error = "InvalidParams", message = "Must provide resource_type"}
+    end
+
+    local origin = params.origin or player.position
+    local max_distance = params.max_distance or 500
+    local min_amount = params.min_amount or 1
+    local surface = player.surface
+
+    -- Search for resource entities in expanding radius
+    local search_radius = math.min(max_distance, 200)  -- Start with smaller radius
+    local resource_entities = surface.find_entities_filtered{
+        position = origin,
+        radius = search_radius,
+        type = "resource",
+        name = params.resource_type
+    }
+
+    -- If not found in initial radius, try full radius
+    if #resource_entities == 0 and search_radius < max_distance then
+        resource_entities = surface.find_entities_filtered{
+            position = origin,
+            radius = max_distance,
+            type = "resource",
+            name = params.resource_type
+        }
+    end
+
+    if #resource_entities == 0 then
+        return {
+            success = true,
+            result = {
+                found = false,
+                resource_type = params.resource_type
+            }
+        }
+    end
+
+    -- Group resources into patches (cluster nearby resources)
+    -- Simple approach: find centroid and bounds of all found resources
+    local total_amount = 0
+    local min_x, min_y = math.huge, math.huge
+    local max_x, max_y = -math.huge, -math.huge
+    local sum_x, sum_y = 0, 0
+
+    for _, entity in pairs(resource_entities) do
+        if entity.valid then
+            total_amount = total_amount + entity.amount
+            sum_x = sum_x + entity.position.x
+            sum_y = sum_y + entity.position.y
+            min_x = math.min(min_x, entity.position.x)
+            min_y = math.min(min_y, entity.position.y)
+            max_x = math.max(max_x, entity.position.x)
+            max_y = math.max(max_y, entity.position.y)
+        end
+    end
+
+    local tile_count = #resource_entities
+    local center_x = sum_x / tile_count
+    local center_y = sum_y / tile_count
+    local distance = util.calculate_distance(origin, {x = center_x, y = center_y})
+
+    -- Skip if below minimum amount
+    if total_amount < min_amount then
+        return {
+            success = true,
+            result = {
+                found = false,
+                resource_type = params.resource_type
+            }
+        }
+    end
+
+    -- Determine richness
+    local avg_per_tile = total_amount / tile_count
+    local richness = "low"
+    if avg_per_tile > 2000 then
+        richness = "very-high"
+    elseif avg_per_tile > 1000 then
+        richness = "high"
+    elseif avg_per_tile > 300 then
+        richness = "medium"
+    end
+
+    return {
+        success = true,
+        result = {
+            found = true,
+            resource_type = params.resource_type,
+            patch = {
+                center = {x = center_x, y = center_y},
+                distance = distance,
+                total_amount = total_amount,
+                tile_count = tile_count,
+                richness = richness,
+                bounding_box = {
+                    left_top = {x = min_x, y = min_y},
+                    right_bottom = {x = max_x, y = max_y}
+                }
+            }
+        }
+    }
+end
 
 return query

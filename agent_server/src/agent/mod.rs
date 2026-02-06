@@ -9,7 +9,11 @@ use std::time::{Duration, Instant};
 use tokio::sync::RwLock;
 use tracing::{debug, info, instrument, warn};
 
-use crate::mod_client::ModClient;
+use crate::mod_client::{
+    ModClient,
+    MoveToParams, MineEntityParams, PlaceEntityParams, CraftItemParams,
+    FindNearestResourceParams, CheckCanPlaceParams,
+};
 
 pub mod context;
 pub mod metrics;
@@ -176,18 +180,7 @@ impl Agent {
         metrics.context_tokens = context_str.len() / 4;
 
         // 2. Define available tools
-        let tools = vec![Tool {
-            name: "get_player_info".to_string(),
-            description: "Get information about the player including position, inventory, and status. \
-                         This tool requires no parameters and returns current player state."
-                .to_string(),
-            input_schema: ToolInputSchema {
-                schema_type: "object".to_string(),
-                properties: Map::new(),
-                required: Vec::new(),
-                additional: Map::new(),
-            },
-        }];
+        let tools = build_tool_definitions();
 
         // 3. Create message request with builder
         let message_builder = MessageCreateBuilder::new(&self.model, 1024)
@@ -261,15 +254,343 @@ impl Agent {
         debug!("Executing tool: {} with input: {:?}", tool_name, input);
 
         match tool_name {
+            // Query tools
             "get_player_info" => {
                 let player_info = self.mod_client.get_player_info().await?;
                 Ok(serde_json::to_value(player_info)?)
             }
+            "scan_area" => {
+                let params = serde_json::from_value(input)?;
+                let result = self.mod_client.scan_area(params).await?;
+                Ok(serde_json::to_value(result)?)
+            }
+            "find_nearest_resource" => {
+                let params: FindNearestResourceParams = serde_json::from_value(input)?;
+                let result = self.mod_client.find_nearest_resource(params).await?;
+                Ok(serde_json::to_value(result)?)
+            }
+
+            // Action tools
+            "move_to" => {
+                let params: MoveToParams = serde_json::from_value(input)?;
+                let result = self.mod_client.move_to(params).await?;
+                Ok(serde_json::to_value(result)?)
+            }
+            "mine_entity" => {
+                let params: MineEntityParams = serde_json::from_value(input)?;
+                let result = self.mod_client.mine_entity(params).await?;
+                Ok(serde_json::to_value(result)?)
+            }
+            "place_entity" => {
+                let params: PlaceEntityParams = serde_json::from_value(input)?;
+                let result = self.mod_client.place_entity(params).await?;
+                Ok(serde_json::to_value(result)?)
+            }
+            "craft_item" => {
+                let params: CraftItemParams = serde_json::from_value(input)?;
+                let result = self.mod_client.craft_item(params).await?;
+                Ok(serde_json::to_value(result)?)
+            }
+
+            // Knowledge tools
+            "get_recipe" => {
+                let recipe_name = input.get("recipe_name")
+                    .and_then(|v| v.as_str())
+                    .ok_or_else(|| anyhow::anyhow!("Missing recipe_name parameter"))?;
+                let result = self.mod_client.get_recipe(recipe_name).await?;
+                Ok(serde_json::to_value(result)?)
+            }
+
+            // Validation tools
+            "check_can_place" => {
+                let params: CheckCanPlaceParams = serde_json::from_value(input)?;
+                let result = self.mod_client.check_can_place(params).await?;
+                Ok(serde_json::to_value(result)?)
+            }
+
             _ => {
                 anyhow::bail!("Unknown tool: {}", tool_name);
             }
         }
     }
+}
+
+/// Build the tool definitions for the Claude API
+fn build_tool_definitions() -> Vec<Tool> {
+    let mut tools = Vec::new();
+
+    // --- get_player_info ---
+    tools.push(Tool {
+        name: "get_player_info".to_string(),
+        description: "Get information about the player including position, inventory, health, \
+                     and status. Returns current player state. No parameters required."
+            .to_string(),
+        input_schema: ToolInputSchema {
+            schema_type: "object".to_string(),
+            properties: Map::new(),
+            required: Vec::new(),
+            additional: Map::new(),
+        },
+    });
+
+    // --- scan_area ---
+    {
+        let mut props = Map::new();
+        props.insert("center".to_string(), serde_json::json!({
+            "type": "object",
+            "description": "Center position to scan from (defaults to player position)",
+            "properties": {
+                "x": {"type": "number"},
+                "y": {"type": "number"}
+            }
+        }));
+        props.insert("radius".to_string(), serde_json::json!({
+            "type": "number",
+            "description": "Scan radius in tiles (max 100, default: player reach distance)"
+        }));
+        props.insert("filters".to_string(), serde_json::json!({
+            "type": "object",
+            "description": "Optional filters for entity type, name, or force",
+            "properties": {
+                "type": {"type": "array", "items": {"type": "string"}, "description": "Entity types to include"},
+                "name": {"type": "array", "items": {"type": "string"}, "description": "Entity names to include"},
+                "force": {"type": "string", "description": "Force filter (player, enemy, neutral)"}
+            }
+        }));
+        tools.push(Tool {
+            name: "scan_area".to_string(),
+            description: "Scan an area for entities (buildings, resources, trees, etc.). \
+                         Returns all entities within radius with their details."
+                .to_string(),
+            input_schema: ToolInputSchema {
+                schema_type: "object".to_string(),
+                properties: props,
+                required: Vec::new(),
+                additional: Map::new(),
+            },
+        });
+    }
+
+    // --- find_nearest_resource ---
+    {
+        let mut props = Map::new();
+        props.insert("resource_type".to_string(), serde_json::json!({
+            "type": "string",
+            "description": "Resource to find: iron-ore, copper-ore, coal, stone, crude-oil, uranium-ore"
+        }));
+        props.insert("max_distance".to_string(), serde_json::json!({
+            "type": "number",
+            "description": "Maximum search distance in tiles (default 500)"
+        }));
+        props.insert("min_amount".to_string(), serde_json::json!({
+            "type": "integer",
+            "description": "Minimum total resource amount in patch (default 1)"
+        }));
+        tools.push(Tool {
+            name: "find_nearest_resource".to_string(),
+            description: "Find the nearest resource patch of a specific type (iron-ore, copper-ore, coal, stone). \
+                         Returns patch location, total amount, size, and richness."
+                .to_string(),
+            input_schema: ToolInputSchema {
+                schema_type: "object".to_string(),
+                properties: props,
+                required: vec!["resource_type".to_string()],
+                additional: Map::new(),
+            },
+        });
+    }
+
+    // --- move_to ---
+    {
+        let mut props = Map::new();
+        props.insert("position".to_string(), serde_json::json!({
+            "type": "object",
+            "description": "Target position to move to",
+            "properties": {
+                "x": {"type": "number"},
+                "y": {"type": "number"}
+            },
+            "required": ["x", "y"]
+        }));
+        props.insert("radius".to_string(), serde_json::json!({
+            "type": "number",
+            "description": "How close to get to target (default 0.5 tiles)"
+        }));
+        props.insert("timeout".to_string(), serde_json::json!({
+            "type": "number",
+            "description": "Timeout in seconds (default 30)"
+        }));
+        tools.push(Tool {
+            name: "move_to".to_string(),
+            description: "Move the player character to a specified position. \
+                         Uses pathfinding to navigate around obstacles. Returns final position and distance traveled."
+                .to_string(),
+            input_schema: ToolInputSchema {
+                schema_type: "object".to_string(),
+                properties: props,
+                required: vec!["position".to_string()],
+                additional: Map::new(),
+            },
+        });
+    }
+
+    // --- mine_entity ---
+    {
+        let mut props = Map::new();
+        props.insert("entity_id".to_string(), serde_json::json!({
+            "type": "integer",
+            "description": "ID of entity to mine (from scan_area results)"
+        }));
+        props.insert("position".to_string(), serde_json::json!({
+            "type": "object",
+            "description": "Position of entity to mine (alternative to entity_id)",
+            "properties": {
+                "x": {"type": "number"},
+                "y": {"type": "number"}
+            }
+        }));
+        tools.push(Tool {
+            name: "mine_entity".to_string(),
+            description: "Mine a resource, tree, rock, or deconstruct a building. \
+                         Provide either entity_id or position. Entity must be within reach distance. \
+                         Returns items received from mining."
+                .to_string(),
+            input_schema: ToolInputSchema {
+                schema_type: "object".to_string(),
+                properties: props,
+                required: Vec::new(),
+                additional: Map::new(),
+            },
+        });
+    }
+
+    // --- place_entity ---
+    {
+        let mut props = Map::new();
+        props.insert("name".to_string(), serde_json::json!({
+            "type": "string",
+            "description": "Entity name to place (e.g., stone-furnace, burner-mining-drill, transport-belt)"
+        }));
+        props.insert("position".to_string(), serde_json::json!({
+            "type": "object",
+            "description": "Position to place entity at",
+            "properties": {
+                "x": {"type": "number"},
+                "y": {"type": "number"}
+            },
+            "required": ["x", "y"]
+        }));
+        props.insert("direction".to_string(), serde_json::json!({
+            "type": "string",
+            "description": "Direction: north, east, south, west (default: north)",
+            "enum": ["north", "east", "south", "west"]
+        }));
+        props.insert("recipe".to_string(), serde_json::json!({
+            "type": "string",
+            "description": "Recipe to set for assembling machines (optional)"
+        }));
+        tools.push(Tool {
+            name: "place_entity".to_string(),
+            description: "Place a building, belt, inserter, or other entity from inventory. \
+                         Must have the item in inventory and position must be within build distance. \
+                         Returns the newly placed entity's ID and details."
+                .to_string(),
+            input_schema: ToolInputSchema {
+                schema_type: "object".to_string(),
+                properties: props,
+                required: vec!["name".to_string(), "position".to_string()],
+                additional: Map::new(),
+            },
+        });
+    }
+
+    // --- craft_item ---
+    {
+        let mut props = Map::new();
+        props.insert("recipe".to_string(), serde_json::json!({
+            "type": "string",
+            "description": "Recipe name to craft (e.g., iron-gear-wheel, stone-furnace)"
+        }));
+        props.insert("count".to_string(), serde_json::json!({
+            "type": "integer",
+            "description": "Number of items to craft (default 1)"
+        }));
+        tools.push(Tool {
+            name: "craft_item".to_string(),
+            description: "Manually craft items using player's crafting queue. \
+                         Checks ingredient availability and queues crafting. \
+                         Returns immediately (doesn't wait for crafting to complete)."
+                .to_string(),
+            input_schema: ToolInputSchema {
+                schema_type: "object".to_string(),
+                properties: props,
+                required: vec!["recipe".to_string()],
+                additional: Map::new(),
+            },
+        });
+    }
+
+    // --- get_recipe ---
+    {
+        let mut props = Map::new();
+        props.insert("recipe_name".to_string(), serde_json::json!({
+            "type": "string",
+            "description": "Name of recipe to look up (e.g., iron-plate, iron-gear-wheel)"
+        }));
+        tools.push(Tool {
+            name: "get_recipe".to_string(),
+            description: "Get detailed recipe information including ingredients, products, \
+                         crafting time, compatible machines, and technology requirements."
+                .to_string(),
+            input_schema: ToolInputSchema {
+                schema_type: "object".to_string(),
+                properties: props,
+                required: vec!["recipe_name".to_string()],
+                additional: Map::new(),
+            },
+        });
+    }
+
+    // --- check_can_place ---
+    {
+        let mut props = Map::new();
+        props.insert("entity_name".to_string(), serde_json::json!({
+            "type": "string",
+            "description": "Name of entity to check placement for"
+        }));
+        props.insert("position".to_string(), serde_json::json!({
+            "type": "object",
+            "description": "Position to check",
+            "properties": {
+                "x": {"type": "number"},
+                "y": {"type": "number"}
+            },
+            "required": ["x", "y"]
+        }));
+        props.insert("direction".to_string(), serde_json::json!({
+            "type": "string",
+            "description": "Direction: north, east, south, west (default: north)"
+        }));
+        props.insert("check_inventory".to_string(), serde_json::json!({
+            "type": "boolean",
+            "description": "Also check if player has item in inventory (default true)"
+        }));
+        tools.push(Tool {
+            name: "check_can_place".to_string(),
+            description: "Check if an entity can be placed at a specific location. \
+                         Returns whether placement is valid, inventory availability, \
+                         reach distance, collisions, and warnings."
+                .to_string(),
+            input_schema: ToolInputSchema {
+                schema_type: "object".to_string(),
+                properties: props,
+                required: vec!["entity_name".to_string(), "position".to_string()],
+                additional: Map::new(),
+            },
+        });
+    }
+
+    tools
 }
 
 #[cfg(test)]

@@ -156,11 +156,14 @@ function api.handle_request(request_json)
     elseif category == "knowledge" then
         local knowledge_handlers = require("api.knowledge")
         handler = knowledge_handlers[tool_name]
+    elseif category == "validation" then
+        local validation_handlers = require("api.validation")
+        handler = validation_handlers[tool_name]
     else
         return game.table_to_json({
             success = false,
             error = "Unknown category",
-            message = "Category must be query, action, or knowledge"
+            message = "Category must be query, action, knowledge, or validation"
         })
     end
 
@@ -287,5 +290,122 @@ commands.add_command("ai-test-move", "Test move_to action (moves 10 tiles north)
 
     local result = remote.call("ai_agent", "execute", request)
     player.print("=== Move To Result ===")
+    player.print(result)
+end)
+
+-- Test mine_entity command (mines nearest entity)
+commands.add_command("ai-test-mine", "Test mine_entity action (mines nearest resource/tree)", function(cmd)
+    local player = game.players[cmd.player_index]
+
+    -- Find nearest minable entity
+    local entities = player.surface.find_entities_filtered{
+        position = player.position,
+        radius = player.reach_distance,
+        limit = 1
+    }
+
+    if #entities == 0 then
+        player.print("No entities in reach to mine")
+        return
+    end
+
+    local target = entities[1]
+    player.print(string.format("Mining: %s (id: %s)", target.name, tostring(target.unit_number)))
+
+    local request = game.table_to_json({
+        endpoint = "action/mine_entity",
+        params = {
+            position = {x = target.position.x, y = target.position.y}
+        }
+    })
+
+    local result = remote.call("ai_agent", "execute", request)
+    player.print("=== Mine Entity Result ===")
+    player.print(result)
+end)
+
+-- Test craft_item command
+commands.add_command("ai-test-craft", "Test craft_item action (crafts 1 wooden chest)", function(cmd)
+    local player = game.players[cmd.player_index]
+
+    local request = game.table_to_json({
+        endpoint = "action/craft_item",
+        params = {
+            recipe = "wooden-chest",
+            count = 1
+        }
+    })
+
+    local result = remote.call("ai_agent", "execute", request)
+    player.print("=== Craft Item Result ===")
+    player.print(result)
+end)
+
+-- Test place_entity command
+commands.add_command("ai-test-place", "Test place_entity action (places wooden chest 2 tiles east)", function(cmd)
+    local player = game.players[cmd.player_index]
+
+    local request = game.table_to_json({
+        endpoint = "action/place_entity",
+        params = {
+            name = "wooden-chest",
+            position = {x = player.position.x + 2, y = player.position.y}
+        }
+    })
+
+    local result = remote.call("ai_agent", "execute", request)
+    player.print("=== Place Entity Result ===")
+    player.print(result)
+end)
+
+-- Test find_nearest_resource command
+commands.add_command("ai-test-find-resource", "Test find_nearest_resource (finds iron ore)", function(cmd)
+    local player = game.players[cmd.player_index]
+
+    local request = game.table_to_json({
+        endpoint = "query/find_nearest_resource",
+        params = {
+            resource_type = "iron-ore",
+            max_distance = 200
+        }
+    })
+
+    local result = remote.call("ai_agent", "execute", request)
+    player.print("=== Find Resource Result ===")
+    player.print(result)
+end)
+
+-- Test get_recipe command
+commands.add_command("ai-test-recipe", "Test get_recipe knowledge tool", function(cmd)
+    local player = game.players[cmd.player_index]
+
+    local request = game.table_to_json({
+        endpoint = "knowledge/get_recipe",
+        params = {
+            recipe_name = "iron-gear-wheel"
+        }
+    })
+
+    local result = remote.call("ai_agent", "execute", request)
+    player.print("=== Get Recipe Result ===")
+    player.print(result)
+end)
+
+-- Test check_can_place command
+commands.add_command("ai-test-can-place", "Test check_can_place validation tool", function(cmd)
+    local player = game.players[cmd.player_index]
+
+    local request = game.table_to_json({
+        endpoint = "validation/check_can_place",
+        params = {
+            entity_name = "stone-furnace",
+            position = {x = player.position.x + 3, y = player.position.y},
+            direction = "north",
+            check_inventory = true
+        }
+    })
+
+    local result = remote.call("ai_agent", "execute", request)
+    player.print("=== Check Can Place Result ===")
     player.print(result)
 end)

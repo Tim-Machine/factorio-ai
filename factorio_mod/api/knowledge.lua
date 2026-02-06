@@ -1,13 +1,112 @@
 -- api/knowledge.lua
 -- Knowledge handlers for game information and reference data
 
+local util = require("lib.util")
 local knowledge = {}
 
--- Knowledge handlers will be added in later stories:
--- - get_recipes
--- - get_technologies
--- - get_entity_prototypes
--- - get_item_prototypes
--- etc.
+-- Get detailed recipe information
+function knowledge.get_recipe(params)
+    if not params.recipe_name then
+        return {success = false, error = "InvalidParams", message = "Must provide recipe_name"}
+    end
+
+    local player_index = global.ai_agent.player_index or 1
+    local player = game.players[player_index]
+
+    if not player or not player.valid then
+        return {success = false, error = "PlayerNotFound", message = "Player not found"}
+    end
+
+    -- Get recipe prototype
+    local recipe_proto = prototypes.recipe[params.recipe_name]
+    if not recipe_proto then
+        return {
+            success = false,
+            error = "RecipeNotFound",
+            message = string.format("Recipe '%s' not found", params.recipe_name)
+        }
+    end
+
+    -- Get force recipe for enabled status
+    local force_recipe = player.force.recipes[params.recipe_name]
+    local enabled = force_recipe and force_recipe.enabled or false
+
+    -- Build ingredients list
+    local ingredients = {}
+    for _, ingredient in pairs(recipe_proto.ingredients) do
+        table.insert(ingredients, {
+            name = ingredient.name,
+            type = ingredient.type or "item",
+            amount = ingredient.amount
+        })
+    end
+
+    -- Build products list
+    local products = {}
+    for _, product in pairs(recipe_proto.products) do
+        table.insert(products, {
+            name = product.name,
+            type = product.type or "item",
+            amount = product.amount,
+            probability = product.probability or 1.0
+        })
+    end
+
+    -- Find compatible crafting machines
+    local crafting_machines = {}
+    local recipe_category = recipe_proto.category or "crafting"
+
+    -- Check common machine types
+    local machine_protos = {
+        "assembling-machine-1", "assembling-machine-2", "assembling-machine-3",
+        "stone-furnace", "steel-furnace", "electric-furnace",
+        "chemical-plant", "oil-refinery", "centrifuge"
+    }
+
+    for _, machine_name in pairs(machine_protos) do
+        local machine_proto = prototypes.entity[machine_name]
+        if machine_proto and machine_proto.crafting_categories then
+            for cat_name, _ in pairs(machine_proto.crafting_categories) do
+                if cat_name == recipe_category then
+                    table.insert(crafting_machines, machine_name)
+                    break
+                end
+            end
+        end
+    end
+
+    -- Check if player can hand-craft
+    if recipe_category == "crafting" or recipe_category == "advanced-crafting" then
+        table.insert(crafting_machines, "player")
+    end
+
+    -- Determine which technology unlocks this recipe
+    local unlocked_by = nil
+    for _, tech in pairs(prototypes.technology) do
+        if tech.effects then
+            for _, effect in pairs(tech.effects) do
+                if effect.type == "unlock-recipe" and effect.recipe == params.recipe_name then
+                    unlocked_by = tech.name
+                    break
+                end
+            end
+        end
+        if unlocked_by then break end
+    end
+
+    return {
+        success = true,
+        result = {
+            name = recipe_proto.name,
+            enabled = enabled,
+            category = recipe_category,
+            ingredients = ingredients,
+            products = products,
+            energy_required = recipe_proto.energy,
+            crafting_machines = crafting_machines,
+            unlocked_by = unlocked_by
+        }
+    }
+end
 
 return knowledge

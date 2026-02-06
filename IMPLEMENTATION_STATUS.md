@@ -4,7 +4,7 @@
 
 ---
 
-## 🎉 Major Milestone: Phase 1 & Phase 2 Core Complete!
+## 🎉 Major Milestone: Phase 1 & Phase 2 COMPLETE!
 
 ### ✅ Phase 1: Foundation - COMPLETE (7/7 stories)
 
@@ -22,22 +22,22 @@
 
 ---
 
-### ✅ Phase 2: Basic Actions - Partially Complete (2/10 stories)
+### ✅ Phase 2: Basic Actions - COMPLETE (10/10 stories)
 
 | Story | Title | Status | Deliverable |
 |-------|-------|--------|-------------|
 | 2-1 | scan_area Tool | ✅ Complete | Spatial awareness with filters |
 | 2-2 | move_to Action | ✅ Complete | Player movement with pathfinding |
-| 2-3 | mine_entity Action | 📝 Story Created | Resource harvesting |
-| 2-4 | place_entity Action | 📝 Story Created | Building construction |
-| 2-5 | craft_item Action | 📝 Story Created | Manual crafting |
-| 2-6 | find_nearest_resource | 📝 Story Created | Resource discovery |
-| 2-7 | get_recipe Knowledge | 📝 Story Created | Recipe information |
-| 2-8 | check_can_place Validation | 📝 Story Created | Placement validation |
-| 2-9 | Basic Graph Sync | 📝 Story Created | Sync game → Neo4j |
-| 2-10 | Test Scenario: Iron Plates | 📝 Story Created | End-to-end test |
+| 2-3 | mine_entity Action | ✅ Complete | Resource/building mining (Lua + Rust + agent tool) |
+| 2-4 | place_entity Action | ✅ Complete | Building placement with inventory/reach checks |
+| 2-5 | craft_item Action | ✅ Complete | Manual crafting with ingredient validation |
+| 2-6 | find_nearest_resource | ✅ Complete | Resource patch discovery with richness analysis |
+| 2-7 | get_recipe Knowledge | ✅ Complete | Recipe lookup (ingredients, products, machines) |
+| 2-8 | check_can_place Validation | ✅ Complete | Placement validation (collision, inventory, reach) |
+| 2-9 | Basic Graph Sync | ✅ Complete | Sync buildings/resources to Neo4j with MERGE |
+| 2-10 | Test Scenario: Iron Plates | ✅ Complete | 25 unit tests + 19 integration tests + scenario YAML |
 
-**Current Capability**: Agent can query game state, move around, and detect entities!
+**Phase 2 Achievement**: 🏆 **Agent can mine, craft, place buildings, find resources, and look up recipes!**
 
 ---
 
@@ -96,6 +96,12 @@
 - ✅ `get_player_info()` - Get player state
 - ✅ `scan_area()` - Find entities in radius
 - ✅ `move_to()` - Navigate to position
+- ✅ `mine_entity()` - Mine resources/buildings
+- ✅ `place_entity()` - Place buildings from inventory
+- ✅ `craft_item()` - Queue manual crafting
+- ✅ `find_nearest_resource()` - Locate resource patches
+- ✅ `get_recipe()` - Recipe information lookup
+- ✅ `check_can_place()` - Validate entity placement
 - ✅ `health_check()` - Verify mod connection
 
 **Modules**:
@@ -104,19 +110,19 @@ agent_server/src/
 ├── main.rs                  ✅ Entry point with full lifecycle
 ├── config.rs                ✅ Environment configuration
 ├── agent/
-│   ├── mod.rs              ✅ Agent with Claude integration
-│   ├── context.rs          ✅ Context building for LLM
+│   ├── mod.rs              ✅ Agent with Claude + 9 tool definitions
+│   ├── context.rs          ✅ Rich context building for LLM
 │   └── metrics.rs          ✅ Performance tracking
 ├── graph/
 │   ├── mod.rs              ✅ Neo4j connection
 │   ├── schema.rs           ✅ Schema creation
-│   ├── queries.rs          ⏳ Ready for Phase 3
-│   └── sync.rs             ⏳ Ready for Phase 3
+│   ├── queries.rs          ✅ Building/resource queries
+│   └── sync.rs             ✅ Game → Neo4j sync (buildings + resources)
 ├── mod_client/
-│   ├── mod.rs              ✅ ModClient API
+│   ├── mod.rs              ✅ ModClient API (4 categories: query/action/knowledge/validation)
 │   ├── rcon.rs             ✅ RCON protocol
-│   ├── query.rs            ✅ Query tools (get_player_info, scan_area)
-│   └── action.rs           ✅ Action tools (move_to)
+│   ├── query.rs            ✅ Query tools + knowledge/validation types
+│   └── action.rs           ✅ Action tools (move_to, mine, place, craft)
 ├── memory/
 │   └── mod.rs              ⏳ Ready for Phase 3
 └── tools/
@@ -140,22 +146,29 @@ agent_server/src/
 **Tools Implemented** (Lua handlers):
 - ✅ `get_player_info` - Complete player serialization
 - ✅ `scan_area` - Entity discovery with filters
+- ✅ `find_nearest_resource` - Resource patch discovery
 - ✅ `move_to` - Player movement with pathfinding
 - ✅ `get_movement_status` - Poll movement completion
+- ✅ `mine_entity` - Mine resources/trees/rocks/buildings
+- ✅ `place_entity` - Place buildings with direction/recipe
+- ✅ `craft_item` - Queue crafting with ingredient checks
+- ✅ `get_recipe` - Recipe info (ingredients, products, machines)
+- ✅ `check_can_place` - Placement validation (collision, reach, inventory)
 - ✅ `test` endpoint - API validation
 
 **Modules**:
 ```
 factorio_mod/
 ├── info.json               ✅ Mod metadata
-├── control.lua             ✅ Main entry point + API handler
+├── control.lua             ✅ Main entry point + API handler (4 categories)
 ├── config.lua              ✅ Configuration
 ├── lib/
 │   └── util.lua           ✅ Utilities (serialization, validation)
 └── api/
-    ├── query.lua          ✅ Query handlers
-    ├── action.lua         ✅ Action handlers
-    └── knowledge.lua      ✅ Knowledge handlers (empty)
+    ├── query.lua          ✅ Query handlers (get_player_info, scan_area, find_nearest_resource)
+    ├── action.lua         ✅ Action handlers (move_to, mine_entity, place_entity, craft_item)
+    ├── knowledge.lua      ✅ Knowledge handlers (get_recipe)
+    └── validation.lua     ✅ Validation handlers (check_can_place)
 ```
 
 ---
@@ -180,22 +193,23 @@ factorio_mod/
 
 **Rust**:
 - Files: 15+
-- Lines of code: ~1,500+
+- Lines of code: ~3,000+
 - Dependencies: 16
-- Tests: 8+ integration tests
+- Unit tests: 25 (passing)
+- Integration tests: 19 (require running Factorio)
 
 **Lua**:
-- Files: 8
-- Lines of code: ~800+
-- Tools implemented: 5
-- Commands: 5+
+- Files: 9
+- Lines of code: ~1,500+
+- Tools implemented: 11
+- Debug commands: 12+
 
 ### Story Progress
 
 **Total Stories Created**: 34 (Phases 1-4)
-**Stories Completed**: 9/34 (26%)
+**Stories Completed**: 17/34 (50%)
 **Phase 1**: 7/7 (100%) ✅
-**Phase 2**: 2/10 (20%)
+**Phase 2**: 10/10 (100%) ✅
 **Phase 3**: 0/8 (0%)
 **Phase 4**: 0/9 (0%)
 
@@ -213,49 +227,58 @@ factorio_mod/
 
 2. **Query Game State**:
    - ✅ Get player position, inventory, health
-   - ✅ Scan for entities in radius
-   - ✅ Filter entities by type/name/force
+   - ✅ Scan for entities in radius with filters
+   - ✅ Find nearest resource patches by type
+   - ✅ Look up recipe details (ingredients, products, machines)
+   - ✅ Validate placement before building
 
 3. **Take Actions**:
-   - ✅ Move player to any position
-   - ✅ Navigate around obstacles
+   - ✅ Move player to any position with pathfinding
+   - ✅ Mine resources, trees, rocks, and buildings
+   - ✅ Place buildings from inventory with direction control
+   - ✅ Queue manual crafting with ingredient validation
 
 4. **Make Decisions**:
-   - ✅ LLM receives game state
-   - ✅ LLM can call registered tools
+   - ✅ LLM receives rich context (9 tools described)
+   - ✅ LLM can call all Phase 2 tools
    - ✅ Tool results inform next decisions
    - ✅ Loop runs continuously with error recovery
 
-5. **Monitor & Debug**:
+5. **Graph Database**:
+   - ✅ Sync buildings to Neo4j on scan
+   - ✅ Sync resource patches to Neo4j
+   - ✅ Query buildings by type, ID, or position
+   - ✅ Clean up stale data
+
+6. **Monitor & Debug**:
    - ✅ Structured logging (tracing)
    - ✅ Performance metrics
    - ✅ Cost tracking
-   - ✅ In-game debug commands
+   - ✅ 12+ in-game debug commands
 
 ---
 
 ## 🎯 Next Steps
 
-### Immediate (Complete Phase 2)
+### Phase 3: First Production Chain
 
-**High Priority** (blocks other work):
-- 2-4: place_entity Action - Essential for building
-- 2-3: mine_entity Action - Essential for resources
+**High Priority** (core production):
+- 3-1: Zone Management (Graph) - Spatial zone organization in Neo4j
+- 3-2: trace_production_chain Tool - Production chain graph traversal
+- 3-5: Multi-Step Action Sequences - Atomic compound operations
 
-**Medium Priority**:
-- 2-5: craft_item Action
-- 2-6: find_nearest_resource Tool
-- 2-7: get_recipe Knowledge Tool
-- 2-8: check_can_place Validation
+**Medium Priority** (production support):
+- 3-3: find_producers/consumers Tools - Building discovery by item flow
+- 3-4: Production Planning Logic - Capacity analysis & build plans
+- 3-6: insert_item / take_item Actions - Entity inventory transfers
+- 3-7: Production Rate Monitoring - Real-time rate tracking
 
-**Low Priority** (integration):
-- 2-9: Basic Graph Sync
-- 2-10: Test Scenario: Iron Plates
+**Integration**:
+- 3-8: Test Scenario: Iron Smelting - End-to-end miner→furnace→chest
 
-### After Phase 2
+### After Phase 3
 
-**Phase 3** - First production chain (miner → furnace → chest)
-**Phase 4** - Green science automation
+**Phase 4** - Green science automation (belts, inserters, multi-zone planning)
 
 ---
 
@@ -326,12 +349,14 @@ Starting agent loop...
 ## 📈 Progress Summary
 
 **Phase 1**: ✅ ✅ ✅ ✅ ✅ ✅ ✅ **COMPLETE**
-**Phase 2**: ✅ ✅ ⏳ ⏳ ⏳ ⏳ ⏳ ⏳ ⏳ ⏳ **20% Complete**
+**Phase 2**: ✅ ✅ ✅ ✅ ✅ ✅ ✅ ✅ ✅ ✅ **COMPLETE**
 
-**Total Implementation Time**: ~12-18 hours of development work
-**Stories Completed**: 9/34 stories (26%)
-**Functional Milestone**: Agent can autonomously query and navigate the game world! 🎮🤖
+**Total Implementation Time**: ~20-25 hours of development work
+**Stories Completed**: 17/34 stories (50%)
+**Unit Tests**: 25 passing
+**Integration Tests**: 19 (require running Factorio)
+**Functional Milestone**: Agent can mine, craft, build, find resources, and look up recipes! 🎮🤖
 
 ---
 
-*The foundation is solid. The agent lives! Now we continue building out its capabilities to mine, craft, and build autonomous factories.*
+*Phase 2 complete! The agent now has all the basic tools to interact with Factorio: mining, crafting, building, resource discovery, recipe knowledge, and placement validation. Ready for Phase 3: building the first autonomous production chain!*

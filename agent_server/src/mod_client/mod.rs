@@ -8,8 +8,19 @@ mod rcon;
 pub mod query;
 pub mod action;
 
-pub use query::{PlayerInfo, ScanAreaParams, ScanAreaResult, Position};
-pub use action::{MoveToParams, MoveToResult};
+pub use query::{
+    PlayerInfo, ScanAreaParams, ScanAreaResult, ScanFilters,
+    Position,
+    FindNearestResourceParams, FindNearestResourceResult,
+    RecipeInfo,
+    CheckCanPlaceParams, CheckCanPlaceResult,
+};
+pub use action::{
+    MoveToParams, MoveToResult,
+    MineEntityParams, MineEntityResult,
+    PlaceEntityParams, PlaceEntityResult,
+    CraftItemParams, CraftItemResult,
+};
 
 pub struct ModClient {
     rcon: rcon::RconClient,
@@ -91,6 +102,68 @@ impl ModClient {
         Ok(result)
     }
 
+    pub async fn knowledge(&self, tool_name: &str, params: Value) -> Result<Value> {
+        let request = serde_json::json!({
+            "endpoint": format!("knowledge/{}", tool_name),
+            "params": params
+        });
+
+        let request_json = serde_json::to_string(&request)?;
+
+        let response_str = self.rcon
+            .call_remote("ai_agent", "execute", &request_json)
+            .await?;
+
+        let response: Value = serde_json::from_str(&response_str)?;
+
+        if let Some(false) = response.get("success").and_then(|v| v.as_bool()) {
+            let error = response.get("error")
+                .and_then(|v| v.as_str())
+                .unwrap_or("Unknown error");
+            let message = response.get("message")
+                .and_then(|v| v.as_str())
+                .unwrap_or("");
+            bail!("Knowledge query failed: {} - {}", error, message);
+        }
+
+        let result = response.get("result")
+            .ok_or_else(|| anyhow!("Response missing result field"))?
+            .clone();
+
+        Ok(result)
+    }
+
+    pub async fn validation(&self, tool_name: &str, params: Value) -> Result<Value> {
+        let request = serde_json::json!({
+            "endpoint": format!("validation/{}", tool_name),
+            "params": params
+        });
+
+        let request_json = serde_json::to_string(&request)?;
+
+        let response_str = self.rcon
+            .call_remote("ai_agent", "execute", &request_json)
+            .await?;
+
+        let response: Value = serde_json::from_str(&response_str)?;
+
+        if let Some(false) = response.get("success").and_then(|v| v.as_bool()) {
+            let error = response.get("error")
+                .and_then(|v| v.as_str())
+                .unwrap_or("Unknown error");
+            let message = response.get("message")
+                .and_then(|v| v.as_str())
+                .unwrap_or("");
+            bail!("Validation query failed: {} - {}", error, message);
+        }
+
+        let result = response.get("result")
+            .ok_or_else(|| anyhow!("Response missing result field"))?
+            .clone();
+
+        Ok(result)
+    }
+
     pub async fn health_check(&self) -> Result<Value> {
         let response_str = self.rcon
             .call_remote("ai_agent", "health", "")
@@ -99,6 +172,10 @@ impl ModClient {
         let response: Value = serde_json::from_str(&response_str)?;
         Ok(response)
     }
+
+    // ========================================================================
+    // Query tools
+    // ========================================================================
 
     pub async fn get_player_info(&self) -> Result<PlayerInfo> {
         let result = self.query("get_player_info", serde_json::json!({})).await?;
@@ -110,11 +187,21 @@ impl ModClient {
         let response = self
             .query("scan_area", serde_json::to_value(params)?)
             .await?;
-
         let result: ScanAreaResult = serde_json::from_value(response)?;
-
         Ok(result)
     }
+
+    pub async fn find_nearest_resource(&self, params: FindNearestResourceParams) -> Result<FindNearestResourceResult> {
+        let response = self
+            .query("find_nearest_resource", serde_json::to_value(params)?)
+            .await?;
+        let result: FindNearestResourceResult = serde_json::from_value(response)?;
+        Ok(result)
+    }
+
+    // ========================================================================
+    // Action tools
+    // ========================================================================
 
     pub async fn move_to(&self, params: MoveToParams) -> Result<MoveToResult> {
         // Start movement
@@ -182,5 +269,53 @@ impl ModClient {
 
             // Still moving, keep polling
         }
+    }
+
+    pub async fn mine_entity(&self, params: MineEntityParams) -> Result<MineEntityResult> {
+        let response = self
+            .action("mine_entity", serde_json::to_value(params)?)
+            .await?;
+        let result: MineEntityResult = serde_json::from_value(response)?;
+        Ok(result)
+    }
+
+    pub async fn place_entity(&self, params: PlaceEntityParams) -> Result<PlaceEntityResult> {
+        let response = self
+            .action("place_entity", serde_json::to_value(params)?)
+            .await?;
+        let result: PlaceEntityResult = serde_json::from_value(response)?;
+        Ok(result)
+    }
+
+    pub async fn craft_item(&self, params: CraftItemParams) -> Result<CraftItemResult> {
+        let response = self
+            .action("craft_item", serde_json::to_value(params)?)
+            .await?;
+        let result: CraftItemResult = serde_json::from_value(response)?;
+        Ok(result)
+    }
+
+    // ========================================================================
+    // Knowledge tools
+    // ========================================================================
+
+    pub async fn get_recipe(&self, recipe_name: &str) -> Result<RecipeInfo> {
+        let response = self
+            .knowledge("get_recipe", serde_json::json!({"recipe_name": recipe_name}))
+            .await?;
+        let result: RecipeInfo = serde_json::from_value(response)?;
+        Ok(result)
+    }
+
+    // ========================================================================
+    // Validation tools
+    // ========================================================================
+
+    pub async fn check_can_place(&self, params: CheckCanPlaceParams) -> Result<CheckCanPlaceResult> {
+        let response = self
+            .validation("check_can_place", serde_json::to_value(params)?)
+            .await?;
+        let result: CheckCanPlaceResult = serde_json::from_value(response)?;
+        Ok(result)
     }
 }

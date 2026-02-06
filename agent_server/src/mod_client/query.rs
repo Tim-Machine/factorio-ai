@@ -128,3 +128,249 @@ pub struct AreaInfo {
     pub radius: f32,
     pub entity_count: usize,
 }
+
+// ============================================================================
+// find_nearest_resource
+// ============================================================================
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct FindNearestResourceParams {
+    pub resource_type: String,
+
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub origin: Option<Position>,
+
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub max_distance: Option<f32>,
+
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub min_amount: Option<u32>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct ResourcePatchInfo {
+    pub center: Position,
+    pub distance: f32,
+    pub total_amount: u64,
+    pub tile_count: u32,
+    pub richness: String,
+    pub bounding_box: BoundingBox,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct BoundingBox {
+    pub left_top: Position,
+    pub right_bottom: Position,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct FindNearestResourceResult {
+    pub found: bool,
+    pub resource_type: String,
+
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub patch: Option<ResourcePatchInfo>,
+}
+
+// ============================================================================
+// Knowledge tool types (get_recipe)
+// ============================================================================
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct GetRecipeParams {
+    pub recipe_name: String,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct RecipeIngredient {
+    pub name: String,
+    pub r#type: String,
+    pub amount: f32,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct RecipeProduct {
+    pub name: String,
+    pub r#type: String,
+    pub amount: f32,
+
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub probability: Option<f32>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct RecipeInfo {
+    pub name: String,
+    pub enabled: bool,
+    pub category: String,
+    pub ingredients: Vec<RecipeIngredient>,
+    pub products: Vec<RecipeProduct>,
+    pub energy_required: f32,
+
+    #[serde(default)]
+    pub crafting_machines: Vec<String>,
+
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub unlocked_by: Option<String>,
+}
+
+// ============================================================================
+// Validation tool types (check_can_place)
+// ============================================================================
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct CheckCanPlaceParams {
+    pub entity_name: String,
+    pub position: Position,
+
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub direction: Option<String>,
+
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub check_inventory: Option<bool>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct CheckCanPlaceResult {
+    pub can_place: bool,
+    pub position: Position,
+    pub direction: String,
+    pub in_inventory: bool,
+    pub inventory_count: u32,
+    pub in_reach: bool,
+
+    #[serde(default)]
+    pub collisions: Vec<String>,
+
+    #[serde(default)]
+    pub warnings: Vec<String>,
+
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub reason: Option<String>,
+}
+
+// ============================================================================
+// Unit tests
+// ============================================================================
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn test_position_serialization() {
+        let pos = Position { x: 10.5, y: -20.0 };
+        let json = serde_json::to_value(&pos).unwrap();
+        assert_eq!(json["x"], 10.5);
+        assert_eq!(json["y"], -20.0);
+
+        // Test roundtrip
+        let roundtrip: Position = serde_json::from_value(json).unwrap();
+        assert!((roundtrip.x - 10.5).abs() < 0.01);
+        assert!((roundtrip.y - (-20.0)).abs() < 0.01);
+    }
+
+    #[test]
+    fn test_find_nearest_resource_params() {
+        let params = FindNearestResourceParams {
+            resource_type: "iron-ore".to_string(),
+            origin: None,
+            max_distance: Some(500.0),
+            min_amount: Some(1000),
+        };
+        let json = serde_json::to_value(&params).unwrap();
+        assert_eq!(json["resource_type"], "iron-ore");
+        assert_eq!(json["max_distance"], 500.0);
+    }
+
+    #[test]
+    fn test_find_nearest_resource_result_found() {
+        let json = serde_json::json!({
+            "found": true,
+            "resource_type": "iron-ore",
+            "patch": {
+                "center": {"x": 125.5, "y": -45.0},
+                "distance": 134.5,
+                "total_amount": 45000,
+                "tile_count": 250,
+                "richness": "medium",
+                "bounding_box": {
+                    "left_top": {"x": 118.0, "y": -52.0},
+                    "right_bottom": {"x": 133.0, "y": -38.0}
+                }
+            }
+        });
+        let result: FindNearestResourceResult = serde_json::from_value(json).unwrap();
+        assert!(result.found);
+        assert!(result.patch.is_some());
+        let patch = result.patch.unwrap();
+        assert_eq!(patch.total_amount, 45000);
+        assert_eq!(patch.richness, "medium");
+    }
+
+    #[test]
+    fn test_find_nearest_resource_result_not_found() {
+        let json = serde_json::json!({
+            "found": false,
+            "resource_type": "uranium-ore"
+        });
+        let result: FindNearestResourceResult = serde_json::from_value(json).unwrap();
+        assert!(!result.found);
+        assert!(result.patch.is_none());
+    }
+
+    #[test]
+    fn test_recipe_info_deserialization() {
+        let json = serde_json::json!({
+            "name": "iron-gear-wheel",
+            "enabled": true,
+            "category": "crafting",
+            "ingredients": [
+                {"name": "iron-plate", "type": "item", "amount": 2.0}
+            ],
+            "products": [
+                {"name": "iron-gear-wheel", "type": "item", "amount": 1.0, "probability": 1.0}
+            ],
+            "energy_required": 0.5,
+            "crafting_machines": ["assembling-machine-1", "player"],
+            "unlocked_by": "automation"
+        });
+        let recipe: RecipeInfo = serde_json::from_value(json).unwrap();
+        assert_eq!(recipe.name, "iron-gear-wheel");
+        assert!(recipe.enabled);
+        assert_eq!(recipe.ingredients.len(), 1);
+        assert_eq!(recipe.products.len(), 1);
+        assert_eq!(recipe.energy_required, 0.5);
+    }
+
+    #[test]
+    fn test_check_can_place_params() {
+        let params = CheckCanPlaceParams {
+            entity_name: "stone-furnace".to_string(),
+            position: Position { x: 10.0, y: 20.0 },
+            direction: Some("north".to_string()),
+            check_inventory: Some(true),
+        };
+        let json = serde_json::to_value(&params).unwrap();
+        assert_eq!(json["entity_name"], "stone-furnace");
+        assert_eq!(json["check_inventory"], true);
+    }
+
+    #[test]
+    fn test_check_can_place_result() {
+        let json = serde_json::json!({
+            "can_place": true,
+            "position": {"x": 10.0, "y": 20.0},
+            "direction": "north",
+            "in_inventory": true,
+            "inventory_count": 5,
+            "in_reach": true,
+            "collisions": [],
+            "warnings": ["Will remove 1 tree"]
+        });
+        let result: CheckCanPlaceResult = serde_json::from_value(json).unwrap();
+        assert!(result.can_place);
+        assert!(result.in_inventory);
+        assert_eq!(result.warnings.len(), 1);
+    }
+}
