@@ -59,14 +59,14 @@ Each story includes:
 |-------|-------|--------|--------|------------|
 | 2-1 | [scan_area Tool](2-1-scan-area-tool.md) | ⏳ Not Started | 4-5h | 1-5, 1-7 |
 | 2-2 | [move_to Action](2-2-move-to-action.md) | ⏳ Not Started | 5-7h | 1-5, 1-7 |
-| 2-3 | mine_entity Action | ⏳ Not Started | 4-6h | 2-2 |
-| 2-4 | place_entity Action | ⏳ Not Started | 6-8h | 2-1, 2-2 |
-| 2-5 | craft_item Action | ⏳ Not Started | 3-4h | 1-5 |
-| 2-6 | find_nearest_resource Tool | ⏳ Not Started | 4-5h | 2-1 |
-| 2-7 | get_recipe Knowledge Tool | ⏳ Not Started | 2-3h | 1-4 |
-| 2-8 | check_can_place Validation | ⏳ Not Started | 3-4h | 2-1 |
-| 2-9 | Basic Graph Sync | ⏳ Not Started | 6-8h | 1-2, 2-4 |
-| 2-10 | Test Scenario: Iron Plates | ⏳ Not Started | 4-6h | All Phase 2 |
+| 2-3 | [mine_entity Action](2-3-mine-entity-action.md) | ⏳ Not Started | 4-6h | 2-2 |
+| 2-4 | [place_entity Action](2-4-place-entity-action.md) | ⏳ Not Started | 6-8h | 2-1, 2-2 |
+| 2-5 | [craft_item Action](2-5-craft-item-action.md) | ⏳ Not Started | 3-4h | 1-5 |
+| 2-6 | [find_nearest_resource Tool](2-6-find-nearest-resource-tool.md) | ⏳ Not Started | 4-5h | 2-1 |
+| 2-7 | [get_recipe Knowledge Tool](2-7-get-recipe-knowledge-tool.md) | ⏳ Not Started | 2-3h | 1-4 |
+| 2-8 | [check_can_place Validation](2-8-check-can-place-validation.md) | ⏳ Not Started | 3-4h | 2-1 |
+| 2-9 | [Basic Graph Sync](2-9-basic-graph-sync.md) | ⏳ Not Started | 6-8h | 1-2, 2-4 |
+| 2-10 | [Test Scenario: Iron Plates](2-10-test-scenario-iron-plates.md) | ⏳ Not Started | 4-6h | All Phase 2 |
 
 **Deliverable**: Agent can mine resources, craft items, and place buildings
 
@@ -80,14 +80,14 @@ Each story includes:
 
 | Story | Title | Status | Effort | Depends On |
 |-------|-------|--------|--------|------------|
-| 3-1 | Zone Management (Graph) | ⏳ Not Started | 8-10h | 2-9 |
-| 3-2 | trace_production_chain Tool | ⏳ Not Started | 6-8h | 1-2 |
-| 3-3 | find_producers/consumers Tools | ⏳ Not Started | 4-6h | 3-2 |
-| 3-4 | Production Planning Logic | ⏳ Not Started | 10-12h | 3-2 |
-| 3-5 | Multi-Step Action Sequences | ⏳ Not Started | 6-8h | 2-2, 2-4 |
-| 3-6 | insert_item / take_item Actions | ⏳ Not Started | 4-6h | 2-4 |
-| 3-7 | Production Rate Monitoring | ⏳ Not Started | 5-7h | 3-1 |
-| 3-8 | Test Scenario: Iron Smelting | ⏳ Not Started | 6-8h | All Phase 3 |
+| 3-1 | [Zone Management (Graph)](3-1-zone-management.md) | ⏳ Not Started | 8-10h | 2-9 |
+| 3-2 | [trace_production_chain Tool](3-2-trace-production-chain-tool.md) | ⏳ Not Started | 6-8h | 1-2 |
+| 3-3 | [find_producers/consumers Tools](3-3-find-producers-consumers-tools.md) | ⏳ Not Started | 4-6h | 3-2 |
+| 3-4 | [Production Planning Logic](3-4-production-planning-logic.md) | ⏳ Not Started | 10-12h | 3-2 |
+| 3-5 | [Multi-Step Action Sequences](3-5-multi-step-action-sequences.md) | ⏳ Not Started | 6-8h | 2-2, 2-4 |
+| 3-6 | [insert_item / take_item Actions](3-6-insert-take-item-actions.md) | ⏳ Not Started | 4-6h | 2-4 |
+| 3-7 | [Production Rate Monitoring](3-7-production-rate-monitoring.md) | ⏳ Not Started | 5-7h | 3-1 |
+| 3-8 | [Test Scenario: Iron Smelting](3-8-test-scenario-iron-smelting.md) | ⏳ Not Started | 6-8h | All Phase 3 |
 
 **Deliverable**: Agent builds miner → furnace → chest setup autonomously
 
@@ -101,15 +101,15 @@ Each story includes:
 
 | Story | Title | Status | Effort |
 |-------|-------|--------|--------|
-| 4-1 | Belt Placement Logic | ⏳ Not Started | 8-10h |
-| 4-2 | Inserter Placement (I/O positions) | ⏳ Not Started | 6-8h |
-| 4-3 | Multi-Zone Planning | ⏳ Not Started | 10-12h |
-| 4-4 | find_bottlenecks Tool | ⏳ Not Started | 6-8h |
-| 4-5 | Bottleneck Resolution Logic | ⏳ Not Started | 8-10h |
-| 4-6 | set_recipe Action | ⏳ Not Started | 3-4h |
-| 4-7 | Research Planning Tools | ⏳ Not Started | 6-8h |
-| 4-8 | start_research Action | ⏳ Not Started | 3-4h |
-| 4-9 | Test Scenario: Green Science | ⏳ Not Started | 10-12h |
+| 4-1 | [Belt Placement Logic](4-1-belt-placement-logic.md) | ⏳ Not Started | 8-10h |
+| 4-2 | [Inserter Placement (I/O positions)](4-2-inserter-placement.md) | ⏳ Not Started | 6-8h |
+| 4-3 | [Multi-Zone Planning](4-3-multi-zone-planning.md) | ⏳ Not Started | 10-12h |
+| 4-4 | [find_bottlenecks Tool](4-4-find-bottlenecks-tool.md) | ⏳ Not Started | 6-8h |
+| 4-5 | [Bottleneck Resolution Logic](4-5-bottleneck-resolution-logic.md) | ⏳ Not Started | 8-10h |
+| 4-6 | [set_recipe Action](4-6-set-recipe-action.md) | ⏳ Not Started | 3-4h |
+| 4-7 | [Research Planning Tools](4-7-research-planning-tools.md) | ⏳ Not Started | 6-8h |
+| 4-8 | [start_research Action](4-8-start-research-action.md) | ⏳ Not Started | 3-4h |
+| 4-9 | [Test Scenario: Green Science](4-9-test-scenario-green-science.md) | ⏳ Not Started | 10-12h |
 
 **Deliverable**: Agent automates complete green science production
 
@@ -279,7 +279,7 @@ Links to relevant documentation
 ### Current Progress: Planning Phase ✅
 
 - ✅ All documentation complete
-- ✅ Stories created for Phase 1 & 2
+- ✅ Stories created for Phase 1, 2, 3, & 4 (all 33 stories!)
 - ⏳ Ready to begin implementation
 
 ### Phase 1 Progress: 0/7 (0%)
@@ -293,6 +293,14 @@ Links to relevant documentation
 - ⏳ 1-7: Basic Agent Loop
 
 ### Phase 2 Progress: 0/10 (0%)
+
+All stories not started
+
+### Phase 3 Progress: 0/8 (0%)
+
+All stories not started
+
+### Phase 4 Progress: 0/9 (0%)
 
 All stories not started
 

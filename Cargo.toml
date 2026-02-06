@@ -39,5 +39,8 @@ uuid = { version = "1.6", features = ["v4", "serde"] }
 # Config
 dotenv = "0.15"
 
+# Anthropic API
+anthropic-sdk-rust = "0.1"
+
 # Testing
 mockito = "1.2"
