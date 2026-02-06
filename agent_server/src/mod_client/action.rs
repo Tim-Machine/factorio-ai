@@ -222,6 +222,65 @@ pub struct GetInventoryResult {
 }
 
 // ============================================================================
+// set_recipe
+// ============================================================================
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct SetRecipeParams {
+    pub entity_id: u64,
+    pub recipe: String,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct SetRecipeResult {
+    pub entity_id: u64,
+    pub old_recipe: Option<String>,
+    pub new_recipe: String,
+
+    #[serde(default)]
+    pub items_returned: Vec<InventoryItem>,
+}
+
+// ============================================================================
+// rotate_entity
+// ============================================================================
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct RotateEntityParams {
+    pub entity_id: u64,
+
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub direction: Option<String>,
+
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub reverse: Option<bool>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct RotateEntityResult {
+    pub entity_id: u64,
+    pub old_direction: String,
+    pub new_direction: String,
+}
+
+// ============================================================================
+// start_research
+// ============================================================================
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct StartResearchParams {
+    pub technology: String,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct StartResearchResult {
+    pub technology: String,
+    pub prerequisites_met: bool,
+    pub already_researched: bool,
+    pub started: bool,
+}
+
+// ============================================================================
 // Unit tests
 // ============================================================================
 

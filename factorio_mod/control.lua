@@ -542,3 +542,127 @@ commands.add_command("ai-test-can-place", "Test check_can_place validation tool"
     player.print("=== Check Can Place Result ===")
     player.print(result)
 end)
+
+-- Test set_recipe command
+commands.add_command("ai-test-set-recipe", "Test set_recipe action (set nearest assembler to iron-gear-wheel)", function(cmd)
+    local player = game.players[cmd.player_index]
+
+    local entities = player.surface.find_entities_filtered{
+        position = player.position,
+        radius = player.reach_distance,
+        force = player.force,
+        type = {"assembling-machine", "furnace"}
+    }
+
+    local target = nil
+    for _, e in pairs(entities) do
+        if e.valid and e.unit_number then
+            target = e
+            break
+        end
+    end
+
+    if not target then
+        player.print("No assembler/furnace in reach")
+        return
+    end
+
+    player.print(string.format("Setting recipe on: %s (id: %d)", target.name, target.unit_number))
+
+    local request = game.table_to_json({
+        endpoint = "action/set_recipe",
+        params = {
+            entity_id = target.unit_number,
+            recipe = "iron-gear-wheel"
+        }
+    })
+
+    local result = remote.call("ai_agent", "execute", request)
+    player.print("=== Set Recipe Result ===")
+    player.print(result)
+end)
+
+-- Test rotate_entity command
+commands.add_command("ai-test-rotate", "Test rotate_entity action (rotates nearest entity)", function(cmd)
+    local player = game.players[cmd.player_index]
+
+    local entities = player.surface.find_entities_filtered{
+        position = player.position,
+        radius = player.reach_distance,
+        force = player.force,
+        limit = 5
+    }
+
+    local target = nil
+    for _, e in pairs(entities) do
+        if e.valid and e.unit_number and e.supports_direction then
+            target = e
+            break
+        end
+    end
+
+    if not target then
+        player.print("No rotatable entity in reach")
+        return
+    end
+
+    player.print(string.format("Rotating: %s (id: %d)", target.name, target.unit_number))
+
+    local request = game.table_to_json({
+        endpoint = "action/rotate_entity",
+        params = {
+            entity_id = target.unit_number,
+            direction = "east"
+        }
+    })
+
+    local result = remote.call("ai_agent", "execute", request)
+    player.print("=== Rotate Entity Result ===")
+    player.print(result)
+end)
+
+-- Test start_research command
+commands.add_command("ai-test-research", "Test start_research action", function(cmd)
+    local player = game.players[cmd.player_index]
+
+    local request = game.table_to_json({
+        endpoint = "action/start_research",
+        params = {
+            technology = "automation"
+        }
+    })
+
+    local result = remote.call("ai_agent", "execute", request)
+    player.print("=== Start Research Result ===")
+    player.print(result)
+end)
+
+-- Test get_research_status command
+commands.add_command("ai-test-research-status", "Test get_research_status query", function(cmd)
+    local player = game.players[cmd.player_index]
+
+    local request = game.table_to_json({
+        endpoint = "query/get_research_status",
+        params = {}
+    })
+
+    local result = remote.call("ai_agent", "execute", request)
+    player.print("=== Research Status Result ===")
+    player.print(result)
+end)
+
+-- Test get_technology_info command
+commands.add_command("ai-test-tech-info", "Test get_technology_info knowledge tool", function(cmd)
+    local player = game.players[cmd.player_index]
+
+    local request = game.table_to_json({
+        endpoint = "knowledge/get_technology_info",
+        params = {
+            technology_name = "automation"
+        }
+    })
+
+    local result = remote.call("ai_agent", "execute", request)
+    player.print("=== Technology Info Result ===")
+    player.print(result)
+end)

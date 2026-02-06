@@ -109,4 +109,92 @@ function knowledge.get_recipe(params)
     }
 end
 
+-- Get detailed information about a specific technology
+function knowledge.get_technology_info(params)
+    if not params.technology_name then
+        return {success = false, error = "InvalidParams", message = "Must provide technology_name"}
+    end
+
+    local player_index = global.ai_agent.player_index or 1
+    local player = game.players[player_index]
+
+    if not player or not player.valid then
+        return {success = false, error = "PlayerNotFound", message = "Player not found"}
+    end
+
+    local force = player.force
+    local tech = force.technologies[params.technology_name]
+
+    if not tech then
+        return {
+            success = false,
+            error = "TechNotFound",
+            message = string.format("Technology '%s' not found", params.technology_name)
+        }
+    end
+
+    -- Get prerequisites
+    local prerequisites = {}
+    for _, prereq in pairs(tech.prerequisites) do
+        table.insert(prerequisites, {
+            name = prereq.name,
+            researched = prereq.researched
+        })
+    end
+
+    -- Get research ingredients
+    local research_ingredients = {}
+    for _, ingredient in pairs(tech.research_unit_ingredients) do
+        table.insert(research_ingredients, {
+            name = ingredient.name,
+            amount = ingredient.amount * tech.research_unit_count
+        })
+    end
+
+    -- Get effects (unlocks)
+    local effects = {}
+    if tech.effects then
+        for _, effect in pairs(tech.effects) do
+            if effect.type == "unlock-recipe" then
+                table.insert(effects, {
+                    type = "unlock-recipe",
+                    recipe = effect.recipe
+                })
+            elseif effect.modifier then
+                table.insert(effects, {
+                    type = effect.type,
+                    modifier = effect.modifier
+                })
+            end
+        end
+    end
+
+    -- Check if can research now
+    local can_research_now = not tech.researched and tech.enabled
+    if can_research_now then
+        for _, prereq in pairs(tech.prerequisites) do
+            if not prereq.researched then
+                can_research_now = false
+                break
+            end
+        end
+    end
+
+    return {
+        success = true,
+        result = {
+            name = tech.name,
+            level = tech.level or 1,
+            researched = tech.researched,
+            enabled = tech.enabled,
+            prerequisites = prerequisites,
+            research_unit_ingredients = research_ingredients,
+            research_unit_count = tech.research_unit_count,
+            research_unit_energy = tech.research_unit_energy,
+            effects = effects,
+            can_research_now = can_research_now
+        }
+    }
+end
+
 return knowledge

@@ -755,4 +755,299 @@ function action.get_inventory(params)
     }
 end
 
+-- Set or change the recipe for a crafting machine (assembler/furnace/chemical plant)
+function action.set_recipe(params)
+    local player_index = global.ai_agent.player_index
+    local player = game.players[player_index]
+
+    if not player or not player.valid then
+        return {success = false, error = "PlayerNotFound", message = "Player not found"}
+    end
+
+    if not params.entity_id then
+        return {success = false, error = "InvalidParams", message = "Must provide entity_id"}
+    end
+
+    if not params.recipe then
+        return {success = false, error = "InvalidParams", message = "Must provide recipe name"}
+    end
+
+    -- Find entity by unit_number
+    local entity = nil
+    local surface = player.surface
+    local entities = surface.find_entities_filtered{
+        position = player.position,
+        radius = 100
+    }
+    for _, e in pairs(entities) do
+        if e.valid and e.unit_number == params.entity_id then
+            entity = e
+            break
+        end
+    end
+
+    if not entity or not entity.valid then
+        return {success = false, error = "EntityNotFound", message = "Entity not found"}
+    end
+
+    -- Check reach distance
+    local distance = util.calculate_distance(player.position, entity.position)
+    if distance > player.reach_distance + 1 then
+        return {
+            success = false,
+            error = "OutOfReach",
+            message = string.format("Entity is %.1f tiles away, reach is %.1f", distance, player.reach_distance)
+        }
+    end
+
+    -- Verify entity supports recipes
+    if entity.type ~= "assembling-machine" and entity.type ~= "furnace" and entity.type ~= "chemical-plant" then
+        return {
+            success = false,
+            error = "UnsupportedEntity",
+            message = string.format("Entity type '%s' does not support recipe changes", entity.type)
+        }
+    end
+
+    -- Get old recipe
+    local old_recipe_obj = entity.get_recipe()
+    local old_recipe = old_recipe_obj and old_recipe_obj.name or nil
+
+    -- Check if recipe exists and is enabled
+    local recipe_proto = player.force.recipes[params.recipe]
+    if not recipe_proto then
+        return {
+            success = false,
+            error = "RecipeNotFound",
+            message = string.format("Recipe '%s' not found", params.recipe)
+        }
+    end
+
+    if not recipe_proto.enabled then
+        return {
+            success = false,
+            error = "RecipeNotUnlocked",
+            message = string.format("Recipe '%s' is not unlocked", params.recipe)
+        }
+    end
+
+    -- Collect items from current input/output before changing recipe
+    local items_returned = {}
+    local player_inv = player.get_main_inventory()
+
+    -- Try to collect leftover items from the current recipe
+    if old_recipe then
+        local inv_types = {}
+        if entity.type == "furnace" then
+            table.insert(inv_types, defines.inventory.furnace_source)
+            table.insert(inv_types, defines.inventory.furnace_result)
+        elseif entity.type == "assembling-machine" then
+            table.insert(inv_types, defines.inventory.assembling_machine_input)
+            table.insert(inv_types, defines.inventory.assembling_machine_output)
+        end
+
+        for _, inv_def in pairs(inv_types) do
+            local inv = entity.get_inventory(inv_def)
+            if inv and inv.valid then
+                local contents = inv.get_contents()
+                for item_name, count in pairs(contents) do
+                    if player_inv and player_inv.valid then
+                        local inserted = player_inv.insert({name = item_name, count = count})
+                        if inserted > 0 then
+                            inv.remove({name = item_name, count = inserted})
+                            table.insert(items_returned, {name = item_name, count = inserted})
+                        end
+                    end
+                end
+            end
+        end
+    end
+
+    -- Set the new recipe
+    local success_set = pcall(function()
+        entity.set_recipe(params.recipe)
+    end)
+
+    if not success_set then
+        return {
+            success = false,
+            error = "SetRecipeFailed",
+            message = string.format("Failed to set recipe '%s' on entity", params.recipe)
+        }
+    end
+
+    return {
+        success = true,
+        result = {
+            entity_id = entity.unit_number,
+            old_recipe = old_recipe,
+            new_recipe = params.recipe,
+            items_returned = items_returned
+        }
+    }
+end
+
+-- Rotate an entity to change its direction
+function action.rotate_entity(params)
+    local player_index = global.ai_agent.player_index
+    local player = game.players[player_index]
+
+    if not player or not player.valid then
+        return {success = false, error = "PlayerNotFound", message = "Player not found"}
+    end
+
+    if not params.entity_id then
+        return {success = false, error = "InvalidParams", message = "Must provide entity_id"}
+    end
+
+    -- Find entity by unit_number
+    local entity = nil
+    local surface = player.surface
+    local entities = surface.find_entities_filtered{
+        position = player.position,
+        radius = 100
+    }
+    for _, e in pairs(entities) do
+        if e.valid and e.unit_number == params.entity_id then
+            entity = e
+            break
+        end
+    end
+
+    if not entity or not entity.valid then
+        return {success = false, error = "EntityNotFound", message = "Entity not found"}
+    end
+
+    -- Check reach distance
+    local distance = util.calculate_distance(player.position, entity.position)
+    if distance > player.reach_distance + 1 then
+        return {
+            success = false,
+            error = "OutOfReach",
+            message = string.format("Entity is %.1f tiles away, reach is %.1f", distance, player.reach_distance)
+        }
+    end
+
+    local old_direction = entity.direction
+
+    -- Determine new direction
+    if params.direction then
+        local dir_map = {
+            north = defines.direction.north,
+            east = defines.direction.east,
+            south = defines.direction.south,
+            west = defines.direction.west
+        }
+        local new_dir = dir_map[params.direction]
+        if new_dir then
+            entity.direction = new_dir
+        else
+            return {success = false, error = "InvalidDirection", message = "Direction must be north, east, south, or west"}
+        end
+    elseif params.reverse then
+        -- For underground belts/pipes, toggle type
+        if entity.type == "underground-belt" then
+            if entity.belt_to_ground_type == "input" then
+                entity.belt_to_ground_type = "output"
+            else
+                entity.belt_to_ground_type = "input"
+            end
+        else
+            -- Rotate 180 degrees
+            entity.direction = (entity.direction + 4) % 8
+        end
+    else
+        -- Rotate clockwise (default)
+        entity.direction = (entity.direction + 2) % 8
+    end
+
+    -- Map direction number back to string
+    local dir_names = {
+        [defines.direction.north] = "north",
+        [defines.direction.east] = "east",
+        [defines.direction.south] = "south",
+        [defines.direction.west] = "west",
+    }
+
+    return {
+        success = true,
+        result = {
+            entity_id = entity.unit_number,
+            old_direction = dir_names[old_direction] or tostring(old_direction),
+            new_direction = dir_names[entity.direction] or tostring(entity.direction)
+        }
+    }
+end
+
+-- Start researching a technology
+function action.start_research(params)
+    local player_index = global.ai_agent.player_index
+    local player = game.players[player_index]
+
+    if not player or not player.valid then
+        return {success = false, error = "PlayerNotFound", message = "Player not found"}
+    end
+
+    if not params.technology then
+        return {success = false, error = "InvalidParams", message = "Must provide technology name"}
+    end
+
+    local force = player.force
+    local tech_name = params.technology
+
+    -- Check technology exists
+    local tech = force.technologies[tech_name]
+    if not tech then
+        return {
+            success = false,
+            error = "TechNotFound",
+            message = string.format("Technology '%s' not found", tech_name)
+        }
+    end
+
+    -- Check if already researched
+    if tech.researched then
+        return {
+            success = true,
+            result = {
+                technology = tech_name,
+                prerequisites_met = true,
+                already_researched = true,
+                started = false
+            }
+        }
+    end
+
+    -- Check prerequisites
+    local prerequisites_met = true
+    local missing_prereqs = {}
+    for _, prereq in pairs(tech.prerequisites) do
+        if not prereq.researched then
+            prerequisites_met = false
+            table.insert(missing_prereqs, prereq.name)
+        end
+    end
+
+    if not prerequisites_met then
+        return {
+            success = false,
+            error = "PrerequisitesNotMet",
+            message = string.format("Missing prerequisites: %s", table.concat(missing_prereqs, ", "))
+        }
+    end
+
+    -- Start research
+    force.current_research = tech
+
+    return {
+        success = true,
+        result = {
+            technology = tech_name,
+            prerequisites_met = true,
+            already_researched = false,
+            started = true
+        }
+    }
+end
+
 return action

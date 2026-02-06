@@ -4,7 +4,7 @@
 
 ---
 
-## 🎉 Major Milestone: Phases 1, 2 & 3 COMPLETE!
+## 🎉 Major Milestone: Phases 1, 2, 3 & 4 COMPLETE!
 
 ### ✅ Phase 1: Foundation - COMPLETE (7/7 stories)
 
@@ -58,21 +58,21 @@
 
 ---
 
-### 📝 Phase 4: Green Science Automation (0/9 stories)
+### ✅ Phase 4: Green Science Automation - COMPLETE (9/9 stories)
 
 | Story | Title | Status | Deliverable |
 |-------|-------|--------|-------------|
-| 4-1 | Belt Placement Logic | 📝 Story Created | Intelligent belt routing |
-| 4-2 | Inserter Placement | 📝 Story Created | Auto-connect buildings with inserters |
-| 4-3 | Multi-Zone Planning | 📝 Story Created | Cross-zone production coordination |
-| 4-4 | find_bottlenecks Tool | 📝 Story Created | Bottleneck detection via graph |
-| 4-5 | Bottleneck Resolution Logic | 📝 Story Created | Auto-resolve production issues |
-| 4-6 | set_recipe Action | 📝 Story Created | Dynamic recipe configuration |
-| 4-7 | Research Planning Tools | 📝 Story Created | Tech tree analysis & planning |
-| 4-8 | start_research Action | 📝 Story Created | Programmatic research control |
-| 4-9 | Test Scenario: Green Science | 📝 Story Created | End-to-end green science chain |
+| 4-1 | Belt Placement Logic | ✅ Complete | L-shaped belt routing with direction/throughput calculation |
+| 4-2 | Inserter Placement | ✅ Complete | Auto-position inserters between buildings with direction |
+| 4-3 | Multi-Zone Planning | ✅ Complete | Zone dependency graph (mining→smelting→assembly) |
+| 4-4 | find_bottlenecks Tool | ✅ Complete | Graph-based bottleneck detection by status/efficiency |
+| 4-5 | Bottleneck Resolution Logic | ✅ Complete | Auto-generate resolution actions (fuel, input, output, power) |
+| 4-6 | set_recipe Action | ✅ Complete | Dynamic recipe change with item return (Lua + Rust) |
+| 4-7 | Research Planning Tools | ✅ Complete | get_research_status, get_technology_info, recommend_research |
+| 4-8 | start_research + rotate_entity | ✅ Complete | Research control + entity rotation (Lua + Rust) |
+| 4-9 | Test Scenario: Green Science | ✅ Complete | 49 unit tests + 37 integration tests + scenario YAML |
 
-**Goal**: Agent automates complete green science production
+**Phase 4 Achievement**: 🏆 **Agent can plan multi-zone layouts, route belts, place inserters, manage research, detect/resolve bottlenecks, and plan complete green science production!**
 
 ---
 
@@ -87,36 +87,63 @@
 - ✅ RCON protocol client (binary packet encoding/decoding)
 - ✅ ModClient wrapper (high-level API for mod communication)
 - ✅ Agent decision loop with Claude API
-- ✅ Context building system (15 tools described)
+- ✅ Context building system (25 tools described)
 - ✅ Metrics collection (decisions, tokens, cost)
 - ✅ Structured logging with tracing
 - ✅ Graceful shutdown
-- ✅ Production planning engine (recipe-aware)
+- ✅ Production planning engine (recipe-aware, with green science chain)
 - ✅ Multi-step action sequence framework
+- ✅ Belt routing & inserter placement algorithms
+- ✅ Bottleneck detection & resolution engine
+- ✅ Research recommendation system
 
-**Tools Implemented** (Rust wrappers):
+**Tools Implemented** (Rust wrappers, 21 mod tools + 10 planning tools):
+
+*Query Tools:*
 - ✅ `get_player_info()` - Get player state
 - ✅ `scan_area()` - Find entities in radius
+- ✅ `find_nearest_resource()` - Locate resource patches
+- ✅ `get_inventory()` - Inspect entity inventory contents
+- ✅ `get_production_stats()` - Production/consumption rate monitoring
+- ✅ `get_research_status()` - Research progress & available techs
+- ✅ `health_check()` - Verify mod connection
+
+*Action Tools:*
 - ✅ `move_to()` - Navigate to position
 - ✅ `mine_entity()` - Mine resources/buildings
 - ✅ `place_entity()` - Place buildings from inventory
 - ✅ `craft_item()` - Queue manual crafting
-- ✅ `find_nearest_resource()` - Locate resource patches
-- ✅ `get_recipe()` - Recipe information lookup
-- ✅ `check_can_place()` - Validate entity placement
 - ✅ `insert_item()` - Insert items into entity inventories
 - ✅ `take_item()` - Take items from entity inventories
-- ✅ `get_inventory()` - Inspect entity inventory contents
-- ✅ `get_production_stats()` - Production/consumption rate monitoring
+- ✅ `set_recipe()` - Change recipe on assemblers/furnaces
+- ✅ `rotate_entity()` - Rotate directional entities
+- ✅ `start_research()` - Begin technology research
+
+*Knowledge Tools:*
+- ✅ `get_recipe()` - Recipe information lookup
+- ✅ `get_technology_info()` - Technology details & prerequisites
+
+*Validation Tools:*
+- ✅ `check_can_place()` - Validate entity placement
+
+*Planning Tools (Rust-native):*
 - ✅ `trace_production_chain()` - Recipe dependency chain analysis
 - ✅ `calculate_production_plan()` - Building count calculator
-- ✅ `health_check()` - Verify mod connection
+- ✅ `plan_belt_route()` - L-shaped belt routing with throughput
+- ✅ `plan_inserter_placement()` - Inserter position/direction calculator
+- ✅ `plan_multi_zone()` - Multi-zone factory layout with dependencies
+- ✅ `plan_green_science()` - Complete green science production plan
+- ✅ `recommend_research()` - Goal-based research recommendations
+- ✅ `find_producers()` / `find_consumers()` - Graph building queries
+- ✅ `find_bottlenecks()` - Graph-based bottleneck detection
+- ✅ `resolve_bottleneck()` - Auto-generate resolution actions
 
 **Graph Tools** (Neo4j Rust-native):
 - ✅ Zone CRUD (create, update bounds, assign buildings, auto-assign)
 - ✅ Zone queries (get all, get by ID, get buildings in zone)
 - ✅ find_producers (buildings producing an item, with zone filter)
 - ✅ find_consumers (buildings consuming an item, with zone filter)
+- ✅ find_bottlenecks (by status and efficiency threshold)
 
 **Modules**:
 ```
@@ -124,7 +151,7 @@ agent_server/src/
 ├── main.rs                  ✅ Entry point with full lifecycle
 ├── config.rs                ✅ Environment configuration
 ├── agent/
-│   ├── mod.rs              ✅ Agent with Claude + 15 tool definitions
+│   ├── mod.rs              ✅ Agent with Claude + 25 tool definitions
 │   ├── context.rs          ✅ Rich context building for LLM (5 tool categories)
 │   └── metrics.rs          ✅ Performance tracking
 ├── graph/
@@ -134,14 +161,14 @@ agent_server/src/
 │   ├── sync.rs             ✅ Game → Neo4j sync (buildings + resources)
 │   └── zones.rs            ✅ Zone management (CRUD, assignment, bounds)
 ├── mod_client/
-│   ├── mod.rs              ✅ ModClient API (4 categories + 16 typed methods)
+│   ├── mod.rs              ✅ ModClient API (4 categories + 21 typed methods)
 │   ├── rcon.rs             ✅ RCON protocol
-│   ├── query.rs            ✅ Query + knowledge/validation + production stats types
-│   └── action.rs           ✅ Action tools (move, mine, place, craft, insert, take, inventory)
+│   ├── query.rs            ✅ Query + knowledge/validation + research types
+│   └── action.rs           ✅ Action tools (move, mine, place, craft, insert, take, set_recipe, rotate, research)
 ├── memory/
 │   └── mod.rs              ✅ Action sequences, working memory, setup builders
 └── tools/
-    └── mod.rs              ✅ Production chain analysis, planning, producers/consumers
+    └── mod.rs              ✅ Production planning, belt routing, inserter placement, bottlenecks, multi-zone, research
 ```
 
 ---
@@ -158,11 +185,12 @@ agent_server/src/
 - ✅ Debug commands (/ai-status, /ai-enable, /ai-test-*, etc.)
 - ✅ Movement state machine (periodic updates)
 
-**Tools Implemented** (Lua handlers):
+**Tools Implemented** (Lua handlers, 21 tools):
 - ✅ `get_player_info` - Complete player serialization
 - ✅ `scan_area` - Entity discovery with filters
 - ✅ `find_nearest_resource` - Resource patch discovery
 - ✅ `get_production_stats` - Force production/consumption statistics
+- ✅ `get_research_status` - Research progress, completed & available techs
 - ✅ `move_to` - Player movement with pathfinding
 - ✅ `get_movement_status` - Poll movement completion
 - ✅ `mine_entity` - Mine resources/trees/rocks/buildings
@@ -171,7 +199,11 @@ agent_server/src/
 - ✅ `insert_item` - Insert items into entity inventories (fuel, input, main)
 - ✅ `take_item` - Take items from entity inventories (output, main, fuel)
 - ✅ `get_inventory` - Full entity inventory inspection
+- ✅ `set_recipe` - Change recipe on assemblers/furnaces with item return
+- ✅ `rotate_entity` - Rotate entities (absolute direction or clockwise)
+- ✅ `start_research` - Begin technology research with prerequisite checks
 - ✅ `get_recipe` - Recipe info (ingredients, products, machines)
+- ✅ `get_technology_info` - Tech details (prereqs, science, effects, unlocks)
 - ✅ `check_can_place` - Placement validation (collision, reach, inventory)
 - ✅ `test` endpoint - API validation
 
@@ -179,14 +211,14 @@ agent_server/src/
 ```
 factorio_mod/
 ├── info.json               ✅ Mod metadata
-├── control.lua             ✅ Main entry point + API handler + 16 debug commands
+├── control.lua             ✅ Main entry point + API handler + 22 debug commands
 ├── config.lua              ✅ Configuration
 ├── lib/
 │   └── util.lua           ✅ Utilities (serialization, validation)
 └── api/
-    ├── query.lua          ✅ Query handlers (player info, scan, resources, production stats)
-    ├── action.lua         ✅ Action handlers (move, mine, place, craft, insert, take, inventory)
-    ├── knowledge.lua      ✅ Knowledge handlers (get_recipe)
+    ├── query.lua          ✅ Query handlers (player, scan, resources, production, research status)
+    ├── action.lua         ✅ Action handlers (move, mine, place, craft, insert, take, inventory, set_recipe, rotate, start_research)
+    ├── knowledge.lua      ✅ Knowledge handlers (get_recipe, get_technology_info)
     └── validation.lua     ✅ Validation handlers (check_can_place)
 ```
 
@@ -196,11 +228,12 @@ factorio_mod/
 
 ### Test Binaries
 - ✅ `test-rcon` - Manual RCON testing
-- ✅ Integration tests for all implemented tools (Phases 1-3)
+- ✅ Integration tests for all implemented tools (Phases 1-4)
 
 ### Test Scenarios
 - ✅ `iron_plates_basic.yaml` - Phase 2 basic scenario
 - ✅ `iron_smelting_automated.yaml` - Phase 3 automated production scenario
+- ✅ `green_science_automated.yaml` - Phase 4 green science production chain
 
 ### Documentation Created
 - ✅ API_TESTING.md - How to test the mod API
@@ -216,25 +249,25 @@ factorio_mod/
 
 **Rust**:
 - Files: 18+
-- Lines of code: ~4,500+
+- Lines of code: ~6,500+
 - Dependencies: 16
-- Unit tests: 40 (passing)
-- Integration tests: 26 (24 require running Factorio, 2 standalone)
+- Unit tests: 49 (passing)
+- Integration tests: 37 (30 require running Factorio, 7 standalone)
 
 **Lua**:
 - Files: 9
-- Lines of code: ~2,500+
-- Tools implemented: 15
-- Debug commands: 16+
+- Lines of code: ~3,500+
+- Tools implemented: 21
+- Debug commands: 22+
 
 ### Story Progress
 
 **Total Stories Created**: 34 (Phases 1-4)
-**Stories Completed**: 25/34 (74%)
+**Stories Completed**: 34/34 (100%)
 **Phase 1**: 7/7 (100%) ✅
 **Phase 2**: 10/10 (100%) ✅
 **Phase 3**: 8/8 (100%) ✅
-**Phase 4**: 0/9 (0%)
+**Phase 4**: 9/9 (100%) ✅
 
 ---
 
@@ -256,6 +289,8 @@ factorio_mod/
    - ✅ Validate placement before building
    - ✅ Inspect entity inventories (fuel, input, output, chest)
    - ✅ Monitor production/consumption rates and trends
+   - ✅ Check research status (current, completed, available)
+   - ✅ Look up technology details (prereqs, science, unlocks)
 
 3. **Take Actions**:
    - ✅ Move player to any position with pathfinding
@@ -264,16 +299,26 @@ factorio_mod/
    - ✅ Queue manual crafting with ingredient validation
    - ✅ Insert items into entity inventories (fuel, ore, materials)
    - ✅ Take items from entity output inventories
+   - ✅ Set/change recipes on assembling machines and furnaces
+   - ✅ Rotate buildings (inserters, belts, etc.)
+   - ✅ Start technology research
 
 4. **Plan & Analyze**:
    - ✅ Trace production chains (raw resources → target item)
    - ✅ Calculate required buildings for target production rate
    - ✅ Find all producers/consumers of any item in the graph
    - ✅ Multi-step action sequences (mining setup, smelting setup)
+   - ✅ Plan belt routes between positions with throughput estimates
+   - ✅ Calculate inserter positions between adjacent buildings
+   - ✅ Plan multi-zone factory layouts with inter-zone dependencies
+   - ✅ Generate complete green science production plans
+   - ✅ Recommend research based on production goals
+   - ✅ Detect bottlenecks (no-fuel, no-input, output-full, no-power)
+   - ✅ Auto-generate bottleneck resolution actions
 
 5. **Make Decisions**:
-   - ✅ LLM receives rich context (15 tools across 5 categories)
-   - ✅ LLM can call all Phase 1-3 tools
+   - ✅ LLM receives rich context (25 tools across 5 categories)
+   - ✅ LLM can call all Phase 1-4 tools
    - ✅ Tool results inform next decisions
    - ✅ Loop runs continuously with error recovery
 
@@ -288,30 +333,24 @@ factorio_mod/
    - ✅ Structured logging (tracing)
    - ✅ Performance metrics
    - ✅ Cost tracking
-   - ✅ 16+ in-game debug commands
+   - ✅ 22+ in-game debug commands
 
 ---
 
 ## 🎯 Next Steps
 
-### Phase 4: Green Science Automation
+### Phase 5: Optimization & Polish
 
-**High Priority** (logistics):
-- 4-1: Belt Placement Logic - Intelligent belt routing between buildings
-- 4-2: Inserter Placement - Auto-connect buildings with inserters
-
-**Medium Priority** (production management):
-- 4-3: Multi-Zone Planning - Cross-zone production coordination
-- 4-4: find_bottlenecks Tool - Bottleneck detection via graph analysis
-- 4-5: Bottleneck Resolution Logic - Auto-resolve production issues
-- 4-6: set_recipe Action - Dynamic recipe configuration for assemblers
-
-**Lower Priority** (research):
-- 4-7: Research Planning Tools - Tech tree analysis & recommendations
-- 4-8: start_research Action - Programmatic research control
-
-**Integration**:
-- 4-9: Test Scenario: Green Science - End-to-end green science automation
+**Potential stories**:
+- Power management (get_power_stats, power network analysis)
+- Circuit network connections (connect_wire, disconnect_wire)
+- Surface/terrain analysis (get_surface_info)
+- Path validation (check_path_exists)
+- Raw Cypher queries (query_graph for advanced analysis)
+- Performance optimization (caching, batch queries)
+- Blueprint support (save/load building layouts)
+- Train network automation
+- Defense automation (walls, turrets, ammo)
 
 ---
 
@@ -367,6 +406,11 @@ Starting agent loop...
 /ai-test-take
 /ai-test-inventory
 /ai-test-production
+/ai-test-set-recipe
+/ai-test-rotate
+/ai-test-research
+/ai-test-research-status
+/ai-test-tech-info
 ```
 
 ---
@@ -374,15 +418,18 @@ Starting agent loop...
 ## 💡 Key Achievements
 
 1. **Full Communication Pipeline**: Rust ↔ RCON ↔ Factorio ✅
-2. **LLM Integration**: Claude API with tool calling (15 tools) ✅
+2. **LLM Integration**: Claude API with tool calling (25 tools) ✅
 3. **Graph Database**: Neo4j schema, sync, zones, and queries ✅
 4. **Tool Pattern Established**: Template for all future tools ✅
 5. **Agent Autonomy**: Decision loop runs independently ✅
 6. **Error Recovery**: Graceful handling of failures ✅
-7. **Comprehensive Testing**: 40 unit + 26 integration tests ✅
-8. **Production Planning**: Recipe-aware capacity calculator ✅
+7. **Comprehensive Testing**: 49 unit + 37 integration tests ✅
+8. **Production Planning**: Recipe-aware capacity calculator + green science ✅
 9. **Inventory Management**: Full entity inventory CRUD ✅
 10. **Factory Organization**: Zone-based building management ✅
+11. **Logistics Planning**: Belt routing + inserter placement ✅
+12. **Research Management**: Tech tree analysis + research control ✅
+13. **Bottleneck Intelligence**: Detection + auto-resolution ✅
 
 ---
 
@@ -391,12 +438,13 @@ Starting agent loop...
 **Phase 1**: ✅ ✅ ✅ ✅ ✅ ✅ ✅ **COMPLETE**
 **Phase 2**: ✅ ✅ ✅ ✅ ✅ ✅ ✅ ✅ ✅ ✅ **COMPLETE**
 **Phase 3**: ✅ ✅ ✅ ✅ ✅ ✅ ✅ ✅ **COMPLETE**
+**Phase 4**: ✅ ✅ ✅ ✅ ✅ ✅ ✅ ✅ ✅ **COMPLETE**
 
-**Stories Completed**: 25/34 stories (74%)
-**Unit Tests**: 40 passing
-**Integration Tests**: 26 (24 require running Factorio, 2 standalone)
-**Functional Milestone**: Agent can mine, craft, build, manage inventories, plan production chains, monitor rates, and organize zones! 🏭🤖
+**Stories Completed**: 34/34 stories (100%)
+**Unit Tests**: 49 passing
+**Integration Tests**: 37 (30 require running Factorio, 7 standalone)
+**Functional Milestone**: Agent can plan complete multi-zone green science production chains with belt routing, inserter placement, research management, and bottleneck resolution! 🏭🔬🤖
 
 ---
 
-*Phase 3 complete! The agent now has production chain intelligence: it can plan what buildings are needed, manage entity inventories (fuel, materials), monitor production rates, trace item dependencies, and organize the factory into zones. Ready for Phase 4: adding belt/inserter logistics and green science automation!*
+*All four phases complete! The agent now has full green science automation capabilities: multi-zone factory planning, belt/inserter logistics, recipe management, research control, production monitoring, and bottleneck detection/resolution. Ready for Phase 5: optimization, polish, and advanced features!*

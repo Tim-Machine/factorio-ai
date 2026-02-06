@@ -15,6 +15,8 @@ pub use query::{
     RecipeInfo,
     CheckCanPlaceParams, CheckCanPlaceResult,
     GetProductionStatsParams, ProductionStatsResult,
+    ResearchStatusResult,
+    TechnologyInfoResult,
 };
 pub use action::{
     MoveToParams, MoveToResult,
@@ -24,6 +26,9 @@ pub use action::{
     InsertItemParams, InsertItemResult,
     TakeItemParams, TakeItemResult,
     GetInventoryParams, GetInventoryResult,
+    SetRecipeParams, SetRecipeResult,
+    RotateEntityParams, RotateEntityResult,
+    StartResearchParams, StartResearchResult,
 };
 
 pub struct ModClient {
@@ -352,6 +357,50 @@ impl ModClient {
             .query("get_production_stats", serde_json::to_value(params)?)
             .await?;
         let result: ProductionStatsResult = serde_json::from_value(response)?;
+        Ok(result)
+    }
+
+    // ========================================================================
+    // Phase 4 tools
+    // ========================================================================
+
+    pub async fn set_recipe(&self, params: SetRecipeParams) -> Result<SetRecipeResult> {
+        let response = self
+            .action("set_recipe", serde_json::to_value(params)?)
+            .await?;
+        let result: SetRecipeResult = serde_json::from_value(response)?;
+        Ok(result)
+    }
+
+    pub async fn rotate_entity(&self, params: RotateEntityParams) -> Result<RotateEntityResult> {
+        let response = self
+            .action("rotate_entity", serde_json::to_value(params)?)
+            .await?;
+        let result: RotateEntityResult = serde_json::from_value(response)?;
+        Ok(result)
+    }
+
+    pub async fn start_research(&self, params: StartResearchParams) -> Result<StartResearchResult> {
+        let response = self
+            .action("start_research", serde_json::to_value(params)?)
+            .await?;
+        let result: StartResearchResult = serde_json::from_value(response)?;
+        Ok(result)
+    }
+
+    pub async fn get_research_status(&self) -> Result<ResearchStatusResult> {
+        let response = self
+            .query("get_research_status", serde_json::json!({}))
+            .await?;
+        let result: ResearchStatusResult = serde_json::from_value(response)?;
+        Ok(result)
+    }
+
+    pub async fn get_technology_info(&self, technology_name: &str) -> Result<TechnologyInfoResult> {
+        let response = self
+            .knowledge("get_technology_info", serde_json::json!({"technology_name": technology_name}))
+            .await?;
+        let result: TechnologyInfoResult = serde_json::from_value(response)?;
         Ok(result)
     }
 }

@@ -14,6 +14,7 @@ use crate::mod_client::{
     MoveToParams, MineEntityParams, PlaceEntityParams, CraftItemParams,
     FindNearestResourceParams, CheckCanPlaceParams,
     InsertItemParams, TakeItemParams, GetInventoryParams, GetProductionStatsParams,
+    SetRecipeParams, RotateEntityParams, StartResearchParams,
 };
 
 pub mod context;
@@ -372,6 +373,98 @@ impl Agent {
                     .and_then(|v| v.as_f64())
                     .unwrap_or(1.0);
                 let plan = crate::tools::calculate_production_plan(target_item, target_rate);
+                Ok(serde_json::to_value(plan)?)
+            }
+
+            // Phase 4 tools
+            "set_recipe" => {
+                let params: SetRecipeParams = serde_json::from_value(input)?;
+                let result = self.mod_client.set_recipe(params).await?;
+                Ok(serde_json::to_value(result)?)
+            }
+            "rotate_entity" => {
+                let params: RotateEntityParams = serde_json::from_value(input)?;
+                let result = self.mod_client.rotate_entity(params).await?;
+                Ok(serde_json::to_value(result)?)
+            }
+            "start_research" => {
+                let params: StartResearchParams = serde_json::from_value(input)?;
+                let result = self.mod_client.start_research(params).await?;
+                Ok(serde_json::to_value(result)?)
+            }
+            "get_research_status" => {
+                let result = self.mod_client.get_research_status().await?;
+                Ok(serde_json::to_value(result)?)
+            }
+            "get_technology_info" => {
+                let technology_name = input.get("technology_name")
+                    .and_then(|v| v.as_str())
+                    .ok_or_else(|| anyhow::anyhow!("Missing technology_name parameter"))?;
+                let result = self.mod_client.get_technology_info(technology_name).await?;
+                Ok(serde_json::to_value(result)?)
+            }
+            "plan_belt_route" => {
+                let from_x = input.get("from_x").and_then(|v| v.as_f64()).unwrap_or(0.0);
+                let from_y = input.get("from_y").and_then(|v| v.as_f64()).unwrap_or(0.0);
+                let to_x = input.get("to_x").and_then(|v| v.as_f64()).unwrap_or(0.0);
+                let to_y = input.get("to_y").and_then(|v| v.as_f64()).unwrap_or(0.0);
+                let belt_type = input.get("belt_type").and_then(|v| v.as_str()).unwrap_or("transport-belt");
+                let plan = crate::tools::plan_belt_route(from_x, from_y, to_x, to_y, belt_type);
+                Ok(serde_json::to_value(plan)?)
+            }
+            "plan_inserter_placement" => {
+                let source_x = input.get("source_x").and_then(|v| v.as_f64()).unwrap_or(0.0);
+                let source_y = input.get("source_y").and_then(|v| v.as_f64()).unwrap_or(0.0);
+                let target_x = input.get("target_x").and_then(|v| v.as_f64()).unwrap_or(0.0);
+                let target_y = input.get("target_y").and_then(|v| v.as_f64()).unwrap_or(0.0);
+                let inserter_type = input.get("inserter_type").and_then(|v| v.as_str()).unwrap_or("inserter");
+                let placement = crate::tools::plan_inserter_placement(source_x, source_y, target_x, target_y, inserter_type);
+                Ok(serde_json::to_value(placement)?)
+            }
+            "find_bottlenecks" => {
+                // Graph-based tool - returns guidance without Neo4j
+                Ok(serde_json::json!({
+                    "note": "Graph query - requires Neo4j connection. Use scan_area to find buildings with status issues (no-fuel, no-input, output-full)."
+                }))
+            }
+            "plan_multi_zone" => {
+                let target_item = input.get("target_item")
+                    .and_then(|v| v.as_str())
+                    .ok_or_else(|| anyhow::anyhow!("Missing target_item parameter"))?;
+                let plan = crate::tools::plan_multi_zone_production(target_item);
+                Ok(serde_json::to_value(plan)?)
+            }
+            "resolve_bottleneck" => {
+                let entity_id = input.get("entity_id").and_then(|v| v.as_i64()).unwrap_or(0);
+                let issue = input.get("issue").and_then(|v| v.as_str()).unwrap_or("unknown");
+                let recipe = input.get("recipe").and_then(|v| v.as_str()).map(|s| s.to_string());
+                let pos_x = input.get("position_x").and_then(|v| v.as_f64()).unwrap_or(0.0);
+                let pos_y = input.get("position_y").and_then(|v| v.as_f64()).unwrap_or(0.0);
+                let bottleneck = crate::tools::Bottleneck {
+                    entity_id,
+                    building_type: "unknown".to_string(),
+                    recipe,
+                    position: (pos_x, pos_y),
+                    zone: None,
+                    issue: issue.to_string(),
+                    efficiency: 0.0,
+                    recommendation: String::new(),
+                };
+                let resolution = crate::tools::resolve_bottleneck(&bottleneck);
+                Ok(serde_json::to_value(resolution)?)
+            }
+            "recommend_research" => {
+                let goal = input.get("goal")
+                    .and_then(|v| v.as_str())
+                    .unwrap_or("automation");
+                let recs = crate::tools::recommend_research_for_goal(goal);
+                Ok(serde_json::to_value(recs)?)
+            }
+            "plan_green_science" => {
+                let target_rate = input.get("target_rate")
+                    .and_then(|v| v.as_f64())
+                    .unwrap_or(0.5);
+                let plan = crate::tools::plan_green_science_production(target_rate);
                 Ok(serde_json::to_value(plan)?)
             }
 
@@ -820,6 +913,227 @@ fn build_tool_definitions() -> Vec<Tool> {
                 schema_type: "object".to_string(),
                 properties: props,
                 required: vec!["target_item".to_string()],
+                additional: Map::new(),
+            },
+        });
+    }
+
+    // --- Phase 4 tools ---
+
+    // --- set_recipe ---
+    {
+        let mut props = Map::new();
+        props.insert("entity_id".to_string(), serde_json::json!({
+            "type": "integer",
+            "description": "ID of the crafting machine to change recipe on"
+        }));
+        props.insert("recipe".to_string(), serde_json::json!({
+            "type": "string",
+            "description": "Name of the recipe to set (e.g. 'iron-gear-wheel', 'electronic-circuit')"
+        }));
+        tools.push(Tool {
+            name: "set_recipe".to_string(),
+            description: "Set or change the recipe on an assembling machine or furnace. \
+                         Returns items from the previous recipe to player inventory."
+                .to_string(),
+            input_schema: ToolInputSchema {
+                schema_type: "object".to_string(),
+                properties: props,
+                required: vec!["entity_id".to_string(), "recipe".to_string()],
+                additional: Map::new(),
+            },
+        });
+    }
+
+    // --- rotate_entity ---
+    {
+        let mut props = Map::new();
+        props.insert("entity_id".to_string(), serde_json::json!({
+            "type": "integer",
+            "description": "ID of the entity to rotate"
+        }));
+        props.insert("direction".to_string(), serde_json::json!({
+            "type": "string",
+            "description": "Target direction: north, east, south, west"
+        }));
+        tools.push(Tool {
+            name: "rotate_entity".to_string(),
+            description: "Rotate a building to change its direction. \
+                         Useful for inserters, belts, and other directional entities."
+                .to_string(),
+            input_schema: ToolInputSchema {
+                schema_type: "object".to_string(),
+                properties: props,
+                required: vec!["entity_id".to_string()],
+                additional: Map::new(),
+            },
+        });
+    }
+
+    // --- start_research ---
+    {
+        let mut props = Map::new();
+        props.insert("technology".to_string(), serde_json::json!({
+            "type": "string",
+            "description": "Name of the technology to research (e.g. 'automation', 'logistics')"
+        }));
+        tools.push(Tool {
+            name: "start_research".to_string(),
+            description: "Begin researching a technology. \
+                         Prerequisites must be met. Returns success/failure."
+                .to_string(),
+            input_schema: ToolInputSchema {
+                schema_type: "object".to_string(),
+                properties: props,
+                required: vec!["technology".to_string()],
+                additional: Map::new(),
+            },
+        });
+    }
+
+    // --- get_research_status ---
+    tools.push(Tool {
+        name: "get_research_status".to_string(),
+        description: "Get current research progress, completed technologies, and available research. \
+                     Shows labs working/idle and science requirements."
+            .to_string(),
+        input_schema: ToolInputSchema {
+            schema_type: "object".to_string(),
+            properties: Map::new(),
+            required: Vec::new(),
+            additional: Map::new(),
+        },
+    });
+
+    // --- get_technology_info ---
+    {
+        let mut props = Map::new();
+        props.insert("technology_name".to_string(), serde_json::json!({
+            "type": "string",
+            "description": "Name of the technology to look up"
+        }));
+        tools.push(Tool {
+            name: "get_technology_info".to_string(),
+            description: "Get detailed information about a technology including prerequisites, \
+                         science requirements, and what it unlocks."
+                .to_string(),
+            input_schema: ToolInputSchema {
+                schema_type: "object".to_string(),
+                properties: props,
+                required: vec!["technology_name".to_string()],
+                additional: Map::new(),
+            },
+        });
+    }
+
+    // --- plan_belt_route ---
+    {
+        let mut props = Map::new();
+        props.insert("from_x".to_string(), serde_json::json!({"type": "number", "description": "Start X position"}));
+        props.insert("from_y".to_string(), serde_json::json!({"type": "number", "description": "Start Y position"}));
+        props.insert("to_x".to_string(), serde_json::json!({"type": "number", "description": "End X position"}));
+        props.insert("to_y".to_string(), serde_json::json!({"type": "number", "description": "End Y position"}));
+        props.insert("belt_type".to_string(), serde_json::json!({
+            "type": "string",
+            "description": "Belt type: transport-belt, fast-transport-belt, express-transport-belt"
+        }));
+        tools.push(Tool {
+            name: "plan_belt_route".to_string(),
+            description: "Plan a belt route between two positions. Returns belt segments with positions and directions. \
+                         Use this to calculate belt paths before placing them."
+                .to_string(),
+            input_schema: ToolInputSchema {
+                schema_type: "object".to_string(),
+                properties: props,
+                required: vec!["from_x".to_string(), "from_y".to_string(), "to_x".to_string(), "to_y".to_string()],
+                additional: Map::new(),
+            },
+        });
+    }
+
+    // --- plan_inserter_placement ---
+    {
+        let mut props = Map::new();
+        props.insert("source_x".to_string(), serde_json::json!({"type": "number", "description": "Source building X"}));
+        props.insert("source_y".to_string(), serde_json::json!({"type": "number", "description": "Source building Y"}));
+        props.insert("target_x".to_string(), serde_json::json!({"type": "number", "description": "Target building X"}));
+        props.insert("target_y".to_string(), serde_json::json!({"type": "number", "description": "Target building Y"}));
+        props.insert("inserter_type".to_string(), serde_json::json!({
+            "type": "string",
+            "description": "Inserter type (inserter, fast-inserter, long-handed-inserter)"
+        }));
+        tools.push(Tool {
+            name: "plan_inserter_placement".to_string(),
+            description: "Calculate where to place an inserter to connect two adjacent buildings. \
+                         Returns position and direction for the inserter."
+                .to_string(),
+            input_schema: ToolInputSchema {
+                schema_type: "object".to_string(),
+                properties: props,
+                required: vec!["source_x".to_string(), "source_y".to_string(), "target_x".to_string(), "target_y".to_string()],
+                additional: Map::new(),
+            },
+        });
+    }
+
+    // --- plan_multi_zone ---
+    {
+        let mut props = Map::new();
+        props.insert("target_item".to_string(), serde_json::json!({
+            "type": "string",
+            "description": "Target item to plan zones for (e.g. 'logistic-science-pack')"
+        }));
+        tools.push(Tool {
+            name: "plan_multi_zone".to_string(),
+            description: "Plan a multi-zone factory layout for a target item. \
+                         Returns zones needed (mining, smelting, assembly) with dependencies."
+                .to_string(),
+            input_schema: ToolInputSchema {
+                schema_type: "object".to_string(),
+                properties: props,
+                required: vec!["target_item".to_string()],
+                additional: Map::new(),
+            },
+        });
+    }
+
+    // --- plan_green_science ---
+    {
+        let mut props = Map::new();
+        props.insert("target_rate".to_string(), serde_json::json!({
+            "type": "number",
+            "description": "Target production rate in packs per second (default 0.5)"
+        }));
+        tools.push(Tool {
+            name: "plan_green_science".to_string(),
+            description: "Generate a complete production plan for green science (logistic-science-pack). \
+                         Includes full chain: transport-belt, inserter, electronic-circuit, copper-cable, plates, ores."
+                .to_string(),
+            input_schema: ToolInputSchema {
+                schema_type: "object".to_string(),
+                properties: props,
+                required: Vec::new(),
+                additional: Map::new(),
+            },
+        });
+    }
+
+    // --- recommend_research ---
+    {
+        let mut props = Map::new();
+        props.insert("goal".to_string(), serde_json::json!({
+            "type": "string",
+            "description": "Production goal to recommend research for (e.g. 'green-science', 'automation-science')"
+        }));
+        tools.push(Tool {
+            name: "recommend_research".to_string(),
+            description: "Recommend which technologies to research based on production goals. \
+                         Returns prioritized list of technologies with reasons."
+                .to_string(),
+            input_schema: ToolInputSchema {
+                schema_type: "object".to_string(),
+                properties: props,
+                required: vec!["goal".to_string()],
                 additional: Map::new(),
             },
         });

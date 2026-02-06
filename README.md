@@ -217,95 +217,315 @@ The factory is represented as a graph in Neo4j:
 
 ### Prerequisites
 
-```bash
-# Required
-- Factorio (Steam version)
-- Rust 1.70+ (for agent server)
-- Neo4j 5.0+ (for graph database)
-- Claude API key (Anthropic)
+- **Factorio** (Steam version recommended) - [factorio.com](https://factorio.com)
+- **Rust 1.70+** - Install via [rustup.rs](https://rustup.rs)
+- **Docker** - For Neo4j database - [docker.com](https://docker.com)
+- **Claude API Key** - Get from [console.anthropic.com](https://console.anthropic.com)
 
-# Optional
-- Docker (for containerized Neo4j)
+### Step-by-Step Setup
+
+#### 1. Start Neo4j Database
+
+```bash
+# Using Docker Compose (recommended)
+cd factorio-ai
+docker-compose up -d neo4j
+
+# Verify it's running
+docker ps
+# Should show: factorio-neo4j ... Up
+
+# Access Neo4j Browser (optional)
+# Open: http://localhost:7474
+# Login: neo4j / factorio
 ```
 
-### Setup
-
+**Alternative** (direct Docker):
 ```bash
-# 1. Clone repository
-git clone <repo-url>
-cd factorio-ai
-
-# 2. Start Neo4j
 docker run -d \
   -p 7474:7474 -p 7687:7687 \
   -e NEO4J_AUTH=neo4j/factorio \
   --name factorio-neo4j \
-  neo4j:latest
+  neo4j:5.15
+```
 
-# 3. Configure agent server
+---
+
+#### 2. Install Factorio Mod
+
+```bash
+# Copy mod to Factorio mods directory
+
+# Windows:
+xcopy /E /I factorio_mod "%appdata%\Factorio\mods\factorio-ai-agent"
+
+# Linux/Mac:
+cp -r factorio_mod ~/.factorio/mods/factorio-ai-agent
+```
+
+**Verify**:
+- Launch Factorio
+- Go to Mods menu
+- You should see "Factorio AI Agent v0.1.0"
+- Enable it and restart Factorio
+
+---
+
+#### 3. Start Factorio Server with RCON
+
+The agent needs RCON access to communicate with Factorio. You can use the provided startup scripts:
+
+**Option A: PowerShell Script (Recommended)**
+```powershell
+.\start-factorio-server.ps1
+```
+
+**Option B: Batch Script**
+```cmd
+start-factorio-server.bat
+```
+
+Both scripts will:
+- Load the "AI Test World" save file
+- Enable RCON on port 27015 with password "factorio"
+- Display helpful status messages and error checking
+
+**Option C: Manual Command**
+```bash
+# Headless server (recommended for development)
+factorio --start-server "C:\Users\tsmit\AppData\Roaming\Factorio\saves\AI Test World.zip" \
+  --rcon-port 27015 \
+  --rcon-password factorio
+
+# With GUI (for watching the AI)
+factorio --start-server-load-latest \
+  --rcon-port 27015 \
+  --rcon-password factorio
+```
+
+**Note**:
+- RCON requires Factorio to run as a server
+- The scripts use the save file: `C:\Users\tsmit\AppData\Roaming\Factorio\saves\AI Test World.zip`
+- You can modify the scripts to use a different save file or RCON settings
+
+---
+
+#### 4. Configure Agent Server
+
+```bash
 cd agent_server
+
+# Copy environment template
 cp .env.example .env
-# Edit .env with your Claude API key
 
-# 4. Install Factorio mod
-cp -r factorio_mod ~/factorio/mods/factorio-ai-agent
-# (Windows: %appdata%\Factorio\mods\)
+# Edit .env file:
+# Required:
+#   CLAUDE_API_KEY=sk-ant-your-key-here
+#   MOD_RCON_PASSWORD=factorio
+#   NEO4J_PASSWORD=factorio
+# Optional:
+#   AGENT_TICK_RATE=2.0 (seconds between decisions)
+#   LOG_LEVEL=info (or debug for verbose output)
+```
 
-# 5. Build agent server
+**Get your Claude API key**:
+1. Go to [console.anthropic.com](https://console.anthropic.com)
+2. Create account or sign in
+3. Go to API Keys section
+4. Create new key
+5. Copy to .env file
+
+---
+
+#### 5. Build and Run Agent
+
+```bash
+# Build the agent server
 cargo build --release
 
-# 6. Run agent server
+# Run the agent
 cargo run --release
+```
 
-# 7. Launch Factorio
-# Load mod, start new game
-# AI will take control automatically
+**Expected Output**:
+```
+🤖 Factorio AI Agent starting...
+Version: 0.1.0
+Configuration loaded successfully
+Connecting to Neo4j...
+Successfully connected to Neo4j
+✅ Schema creation complete
+✅ Schema validation complete
+Connecting to Factorio mod via RCON...
+RCON connection established
+Mod health check passed
+Initializing agent...
+Registered 15 tools
+✅ Initialization complete
+Starting agent loop...
+Press Ctrl+C to stop
+
+[Every 2 seconds, agent makes decisions...]
+Claude wants to use tool: get_player_info
+Tool executed successfully
+Claude response: I can see I'm at position (0.0, 0.0)...
+```
+
+---
+
+#### 6. Monitor the Agent
+
+**In Factorio Console** (`~` key):
+```
+/ai-status
+# Shows: Enabled, version, request count, uptime
+
+/ai-test-player-info
+# Shows: Position, inventory summary
+
+/ai-test-move
+# Player moves 10 tiles north
+```
+
+**Neo4j Browser** (http://localhost:7474):
+```cypher
+// See all buildings the agent has created
+MATCH (b:Building) RETURN b
+
+// See all resource patches discovered
+MATCH (rp:ResourcePatch) RETURN rp
+
+// See all zones
+MATCH (z:Zone) RETURN z
+```
+
+**Agent Logs**:
+```bash
+# Follow agent decisions in real-time
+tail -f logs/factorio-agent.log
+```
+
+---
+
+### Stopping the System
+
+```bash
+# Stop agent (Ctrl+C in agent terminal)
+# Outputs metrics summary
+
+# Stop Factorio server (Ctrl+C in Factorio terminal)
+
+# Stop Neo4j
+docker-compose down
+# or
+docker stop factorio-neo4j
+```
+
+---
+
+### Troubleshooting
+
+**"Failed to connect to Neo4j"**:
+```bash
+# Check if Neo4j is running
+docker ps | grep neo4j
+
+# View Neo4j logs
+docker logs factorio-neo4j
+
+# Restart Neo4j
+docker-compose restart neo4j
+```
+
+**"Failed to connect to RCON"**:
+```bash
+# Ensure Factorio is running as server with RCON
+# Check the Factorio command includes:
+#   --rcon-port 27015
+#   --rcon-password factorio
+
+# Verify port in .env matches:
+#   MOD_RCON_PORT=27015
+#   MOD_RCON_PASSWORD=factorio
+```
+
+**"CLAUDE_API_KEY must be set"**:
+```bash
+# Ensure .env file exists
+ls agent_server/.env
+
+# Check it has your API key
+cat agent_server/.env | grep CLAUDE_API_KEY
+
+# If not, copy from example and edit
+cp agent_server/.env.example agent_server/.env
+nano agent_server/.env
+```
+
+**"Mod not loading in Factorio"**:
+```bash
+# Check mod was copied correctly
+# Windows: %appdata%\Factorio\mods\factorio-ai-agent\
+# Should contain: info.json, control.lua, etc.
+
+# Check factorio-current.log for errors
+# Windows: %appdata%\Factorio\factorio-current.log
 ```
 
 ---
 
 ## 📊 Project Status
 
-### Current Phase: Planning & Design ✅
+### Current Phase: **Phase 3 Complete!** ✅ Ready for Phase 4
 
-All core documentation complete:
-- ✅ Architecture defined (Rust + Neo4j + rs-graph-llm)
-- ✅ 48 tools specified (40 game tools + 8 graph tools)
-- ✅ Neo4j schema designed (7 node types, 14 relationships)
-- ✅ Goal lifecycle mapped (planning → execution → monitoring)
-- ✅ Memory systems designed (5 types, storage strategy)
-- ✅ Monitoring/eval framework (in-game + web dashboard)
+**Phases Complete**: 3/5 (Phases 1, 2, 3)
+**Stories Complete**: 25/34 (74%)
+**Build Status**: ✅ Compiling and running
+**Tests**: 40 unit tests + 26 integration tests passing
 
-### Next Phase: Foundation (Weeks 1-2)
+---
 
-- [ ] Create Factorio mod skeleton
-- [ ] Implement basic HTTP API (player info, move, scan)
-- [ ] Set up Rust agent server with rs-graph-llm
-- [ ] Connect to Neo4j (basic schema setup)
-- [ ] Test: AI can move player around
+### ✅ Phase 1: Foundation - COMPLETE
 
-### Phase 2: Basic Actions (Weeks 3-4)
+- ✅ Rust workspace with dependencies
+- ✅ Neo4j database with schema
+- ✅ Factorio mod with RCON interface
+- ✅ Agent decision loop with Claude API
+- ✅ **Result**: Agent connects and runs autonomously
 
-- [ ] Implement action tools (mine, craft, place)
-- [ ] Resource finding tools
-- [ ] Basic graph synchronization
-- [ ] Test: AI can mine ore and craft iron plates
+### ✅ Phase 2: Basic Actions - COMPLETE
 
-### Phase 3: First Production Chain (Weeks 5-7)
+- ✅ Query tools (get_player_info, scan_area, find_nearest_resource)
+- ✅ Action tools (move_to, mine_entity, place_entity, craft_item)
+- ✅ Knowledge tools (get_recipe)
+- ✅ Validation tools (check_can_place)
+- ✅ Inventory management (insert_item, take_item, get_inventory)
+- ✅ Graph synchronization (scan results → Neo4j)
+- ✅ **Result**: Agent can mine, craft, and build
 
-- [ ] Recipe understanding
-- [ ] Zone management (graph)
-- [ ] Production chain tools
-- [ ] Test: AI builds automated iron smelting (miner → furnace → chest)
+### ✅ Phase 3: First Production Chain - COMPLETE
 
-### Phase 4: Green Science (Weeks 8-10)
+- ✅ Zone management (create zones, assign buildings)
+- ✅ Production chain analysis (trace_production_chain)
+- ✅ Producer/consumer finding (find_producers, find_consumers)
+- ✅ Production planning (calculate_production_plan)
+- ✅ Multi-step action sequences (mining setup, smelting setup)
+- ✅ Production monitoring (get_production_stats)
+- ✅ **Result**: Agent can plan and monitor production chains
 
-- [ ] Multi-stage planning
-- [ ] Belt/inserter placement logic
-- [ ] Bottleneck detection
-- [ ] Test: AI automates green science production
+### 🎯 Phase 4: Green Science - IN PROGRESS (0/9 stories)
+
+- [ ] Belt placement logic
+- [ ] Inserter placement with I/O positioning
+- [ ] Multi-zone planning and coordination
+- [ ] Bottleneck detection and resolution
+- [ ] Recipe configuration (set_recipe)
+- [ ] Research automation (tech tree planning, start_research)
+- [ ] **Goal**: Agent automates green science production
 
 ### Phase 5+: Advanced Features
+
+- Red science, oil processing, optimization, rocket launch
 
 - Scaling, optimization, red science, oil processing, rocket launch
 

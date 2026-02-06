@@ -1,0 +1,143 @@
+# Green Science Automation Scenario
+# Phase 4: End-to-end test for automated logistic science pack production
+
+name: green_science_automated
+description: >
+  Complete green science (logistic-science-pack) production chain.
+  Requires iron + copper mining, smelting, intermediate crafting,
+  and final assembly with belt/inserter logistics.
+
+prerequisites:
+  - "automation" research completed
+  - "logistics" research completed  
+  - Iron and copper ore patches available within 200 tiles
+  - Player has basic crafting materials
+
+goals:
+  - Produce logistic-science-pack at >= 0.5 per second
+  - Fully automated production chain (no manual intervention)
+  - All zones connected with belts and inserters
+
+production_chain:
+  logistic-science-pack:
+    recipe: logistic-science-pack
+    ingredients:
+      - transport-belt (1)
+      - inserter (1)
+    craft_time: 6.0s
+    machine: assembling-machine-1
+
+  transport-belt:
+    recipe: transport-belt
+    ingredients:
+      - iron-plate (1)
+      - iron-gear-wheel (1)
+    craft_time: 0.5s
+    output: 2
+    machine: assembling-machine-1
+
+  inserter:
+    recipe: inserter
+    ingredients:
+      - iron-plate (1)
+      - iron-gear-wheel (1)
+      - electronic-circuit (1)
+    craft_time: 0.5s
+    machine: assembling-machine-1
+
+  electronic-circuit:
+    recipe: electronic-circuit
+    ingredients:
+      - iron-plate (1)
+      - copper-cable (3)
+    craft_time: 0.5s
+    machine: assembling-machine-1
+
+  copper-cable:
+    recipe: copper-cable
+    ingredients:
+      - copper-plate (1)
+    craft_time: 0.5s
+    output: 2
+    machine: assembling-machine-1
+
+  iron-gear-wheel:
+    recipe: iron-gear-wheel
+    ingredients:
+      - iron-plate (2)
+    craft_time: 0.5s
+    machine: assembling-machine-1
+
+zones:
+  mining:
+    purpose: Extract iron ore, copper ore, and coal
+    buildings:
+      - burner-mining-drill or electric-mining-drill (on iron ore)
+      - burner-mining-drill or electric-mining-drill (on copper ore)
+      - burner-mining-drill or electric-mining-drill (on coal)
+
+  iron_smelting:
+    purpose: Smelt iron ore into iron plates
+    buildings:
+      - stone-furnace (4-8 for iron plates)
+    input: iron-ore (from mining zone)
+    output: iron-plate
+
+  copper_smelting:
+    purpose: Smelt copper ore into copper plates
+    buildings:
+      - stone-furnace (2-4 for copper plates)
+    input: copper-ore (from mining zone)
+    output: copper-plate
+
+  assembly:
+    purpose: Craft intermediates and final products
+    buildings:
+      - assembling-machine-1 (iron-gear-wheel)
+      - assembling-machine-1 (copper-cable)
+      - assembling-machine-1 (electronic-circuit)
+      - assembling-machine-1 (transport-belt)
+      - assembling-machine-1 (inserter)
+      - assembling-machine-1 (logistic-science-pack)
+
+success_criteria:
+  - logistic-science-pack production rate >= 0.5/s
+  - All assembling machines have recipes set
+  - All furnaces have fuel supply
+  - Belt connections between zones
+  - Inserters connecting buildings to belts
+
+expected_tools_used:
+  - get_player_info
+  - scan_area
+  - find_nearest_resource
+  - move_to
+  - place_entity
+  - craft_item
+  - set_recipe
+  - rotate_entity
+  - insert_item
+  - get_recipe
+  - check_can_place
+  - get_research_status
+  - start_research
+  - get_technology_info
+  - plan_belt_route
+  - plan_inserter_placement
+  - calculate_production_plan
+  - plan_multi_zone
+  - plan_green_science
+  - get_production_stats
+
+sequence:
+  1. Check research status, start automation/logistics if needed
+  2. Survey area for iron, copper, coal resource patches
+  3. Plan multi-zone layout based on resource locations
+  4. Build mining zone (miners on ore patches)
+  5. Build iron smelting zone (furnaces with fuel)
+  6. Build copper smelting zone (furnaces with fuel)
+  7. Build assembly zone (assemblers with recipes)
+  8. Connect zones with transport belts
+  9. Place inserters between belts and buildings
+  10. Verify production chain is operational
+  11. Monitor production stats and resolve bottlenecks

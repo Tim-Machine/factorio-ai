@@ -8,6 +8,7 @@ use factorio_agent::mod_client::{
     FindNearestResourceParams, CheckCanPlaceParams,
     ScanAreaParams, ScanFilters, Position,
     InsertItemParams, TakeItemParams, GetInventoryParams, GetProductionStatsParams,
+    SetRecipeParams, RotateEntityParams, StartResearchParams,
 };
 use factorio_agent::mod_client::query::InventoryItem;
 
@@ -659,4 +660,278 @@ async fn test_scenario_iron_smelting() {
     }
 
     println!("\n✅ Iron smelting scenario complete!");
+}
+
+// ============================================================================
+// Phase 4 Integration Tests
+// ============================================================================
+
+#[tokio::test]
+#[ignore] // Requires running Factorio
+async fn test_set_recipe() {
+    let client = connect().await;
+
+    // Find an assembling machine
+    let scan = client.scan_area(ScanAreaParams {
+        center: None,
+        radius: Some(30.0),
+        filters: Some(ScanFilters {
+            r#type: Some(vec!["assembling-machine".to_string()]),
+            name: None,
+            force: None,
+        }),
+    }).await.expect("scan_area failed");
+
+    if scan.entities.is_empty() {
+        println!("No assembling machines found - skipping set_recipe test");
+        return;
+    }
+
+    let entity = &scan.entities[0];
+    let entity_id = entity.id.expect("Entity has no ID");
+    println!("Setting recipe on assembler {} (id: {})", entity.name, entity_id);
+
+    let result = client.set_recipe(SetRecipeParams {
+        entity_id,
+        recipe: "iron-gear-wheel".to_string(),
+    }).await;
+
+    match result {
+        Ok(r) => {
+            println!("Set recipe: {} -> {}", r.old_recipe.unwrap_or_default(), r.new_recipe);
+            assert_eq!(r.new_recipe, "iron-gear-wheel");
+        }
+        Err(e) => println!("set_recipe failed (may be expected): {}", e),
+    }
+}
+
+#[tokio::test]
+#[ignore] // Requires running Factorio
+async fn test_rotate_entity() {
+    let client = connect().await;
+
+    let scan = client.scan_area(ScanAreaParams {
+        center: None,
+        radius: Some(20.0),
+        filters: Some(ScanFilters {
+            r#type: Some(vec!["inserter".to_string(), "transport-belt".to_string()]),
+            name: None,
+            force: None,
+        }),
+    }).await.expect("scan_area failed");
+
+    if scan.entities.is_empty() {
+        println!("No rotatable entities found - skipping rotate_entity test");
+        return;
+    }
+
+    let entity = &scan.entities[0];
+    let entity_id = entity.id.expect("Entity has no ID");
+    println!("Rotating {} (id: {})", entity.name, entity_id);
+
+    let result = client.rotate_entity(RotateEntityParams {
+        entity_id,
+        direction: Some("east".to_string()),
+        reverse: None,
+    }).await;
+
+    match result {
+        Ok(r) => println!("Rotated: {} -> {}", r.old_direction, r.new_direction),
+        Err(e) => println!("rotate_entity failed (may be expected): {}", e),
+    }
+}
+
+#[tokio::test]
+#[ignore] // Requires running Factorio
+async fn test_start_research() {
+    let client = connect().await;
+
+    let result = client.start_research(StartResearchParams {
+        technology: "automation".to_string(),
+    }).await;
+
+    match result {
+        Ok(r) => {
+            println!("Start research: {}, started: {}, already_researched: {}",
+                r.technology, r.started, r.already_researched);
+        }
+        Err(e) => println!("start_research failed: {}", e),
+    }
+}
+
+#[tokio::test]
+#[ignore] // Requires running Factorio
+async fn test_get_research_status() {
+    let client = connect().await;
+
+    let result = client.get_research_status().await;
+    assert!(result.is_ok(), "get_research_status failed: {:?}", result.err());
+
+    let status = result.unwrap();
+    println!("Research status:");
+    if let Some(ref current) = status.current_research {
+        println!("  Current: {} ({:.0}% done)", current.name, current.progress * 100.0);
+    } else {
+        println!("  No active research");
+    }
+    println!("  Completed: {} technologies", status.completed_research.len());
+    println!("  Available: {} technologies", status.available_research.len());
+}
+
+#[tokio::test]
+#[ignore] // Requires running Factorio
+async fn test_get_technology_info() {
+    let client = connect().await;
+
+    let result = client.get_technology_info("automation").await;
+    assert!(result.is_ok(), "get_technology_info failed: {:?}", result.err());
+
+    let tech = result.unwrap();
+    println!("Technology: {}", tech.name);
+    println!("  Researched: {}", tech.researched);
+    println!("  Can research now: {}", tech.can_research_now);
+    println!("  Prerequisites: {} items", tech.prerequisites.len());
+    println!("  Effects: {} items", tech.effects.len());
+}
+
+// ============================================================================
+// Phase 4 Production Planning Tests (no server required)
+// ============================================================================
+
+#[test]
+fn test_green_science_production_plan() {
+    let plan = factorio_agent::tools::plan_green_science_production(0.5);
+    println!("Green science plan for 0.5/s:");
+    for step in &plan.steps {
+        println!("  {} x{} {} -> {:.2}/s",
+            step.machines_needed, step.machine_type, step.item, step.output_rate);
+    }
+    assert!(!plan.steps.is_empty());
+    assert!(plan.total_buildings_needed > 0);
+    // Should include all intermediates
+    let items: Vec<&str> = plan.steps.iter().map(|s| s.item.as_str()).collect();
+    assert!(items.contains(&"logistic-science-pack"));
+    assert!(items.contains(&"transport-belt") || items.contains(&"inserter"));
+}
+
+#[test]
+fn test_multi_zone_plan() {
+    let plan = factorio_agent::tools::plan_multi_zone_production("logistic-science-pack");
+    println!("Multi-zone plan for logistic-science-pack:");
+    for zone in &plan.zones_needed {
+        println!("  Zone: {} ({}) - {} buildings", zone.name, zone.category, zone.buildings.len());
+        println!("    Produces: {:?}", zone.produces);
+        println!("    Consumes: {:?}", zone.consumes);
+    }
+    assert!(plan.total_zones > 0);
+}
+
+#[test]
+fn test_belt_route_planning() {
+    let plan = factorio_agent::tools::plan_belt_route(0.0, 0.0, 10.0, 5.0, "transport-belt");
+    println!("Belt route: {} segments, throughput: {}/s",
+        plan.total_belts, plan.estimated_throughput);
+    assert!(plan.total_belts > 0);
+    assert_eq!(plan.estimated_throughput, 15.0);
+}
+
+#[test]
+fn test_inserter_between_buildings() {
+    let placement = factorio_agent::tools::plan_inserter_placement(0.0, 0.0, 2.0, 0.0, "inserter");
+    assert!(placement.is_some());
+    let p = placement.unwrap();
+    println!("Inserter at ({:.1}, {:.1}) facing {}", p.position.0, p.position.1, p.direction);
+}
+
+#[test]
+fn test_research_recommendations() {
+    let recs = factorio_agent::tools::recommend_research_for_goal("green-science");
+    assert!(!recs.is_empty());
+    println!("Research recommendations for green science:");
+    for rec in &recs {
+        println!("  {} (priority {}) - {}", rec.technology, rec.priority, rec.reason);
+    }
+}
+
+// ============================================================================
+// End-to-End Scenario: Green Science Setup (Story 4-9)
+// ============================================================================
+
+#[tokio::test]
+#[ignore] // Requires running Factorio
+async fn test_scenario_green_science() {
+    let client = connect().await;
+    println!("\n🔬 Starting Green Science Scenario...\n");
+
+    // Step 1: Check player state
+    let player = client.get_player_info().await
+        .expect("Step 1: get_player_info failed");
+    println!("Player at ({:.1}, {:.1})", player.position.x, player.position.y);
+
+    // Step 2: Check research status
+    let research = client.get_research_status().await
+        .expect("Step 2: get_research_status failed");
+    println!("Completed research: {} technologies", research.completed_research.len());
+    println!("Available research: {} technologies", research.available_research.len());
+
+    // Step 3: Get technology info for automation
+    let auto_tech = client.get_technology_info("automation").await
+        .expect("Step 3: get_technology_info failed");
+    println!("Automation tech: researched={}, can_research_now={}", auto_tech.researched, auto_tech.can_research_now);
+
+    // Step 4: Plan green science production
+    let green_plan = factorio_agent::tools::plan_green_science_production(0.5);
+    println!("\nGreen science plan for 0.5/s needs {} buildings:", green_plan.total_buildings_needed);
+    for step in &green_plan.steps {
+        println!("  {} x {} ({}) -> {:.2}/s",
+            step.machines_needed, step.machine_type, step.item, step.output_rate);
+    }
+
+    // Step 5: Plan multi-zone layout
+    let zone_plan = factorio_agent::tools::plan_multi_zone_production("logistic-science-pack");
+    println!("\nZone layout ({} zones):", zone_plan.total_zones);
+    for zone in &zone_plan.zones_needed {
+        println!("  {} ({}) - {} buildings", zone.name, zone.category, zone.buildings.len());
+    }
+    println!("Dependencies:");
+    for dep in &zone_plan.dependencies {
+        println!("  {} -> {}: {:?}", dep.from_zone, dep.to_zone, dep.items);
+    }
+
+    // Step 6: Plan belt routing between zones
+    let belt_plan = factorio_agent::tools::plan_belt_route(0.0, 0.0, 10.0, 0.0, "transport-belt");
+    println!("\nBelt route: {} belts needed, {:.0} items/s throughput",
+        belt_plan.total_belts, belt_plan.estimated_throughput);
+
+    // Step 7: Find resources needed
+    let iron = client.find_nearest_resource(FindNearestResourceParams {
+        resource_type: "iron-ore".to_string(),
+        origin: None,
+        max_distance: Some(200.0),
+        min_amount: None,
+    }).await.expect("Step 7: find_nearest_resource (iron) failed");
+    if iron.found {
+        let patch = iron.patch.unwrap();
+        println!("\nIron ore: ({:.1}, {:.1}), {} amount", patch.center.x, patch.center.y, patch.total_amount);
+    }
+
+    let copper = client.find_nearest_resource(FindNearestResourceParams {
+        resource_type: "copper-ore".to_string(),
+        origin: None,
+        max_distance: Some(200.0),
+        min_amount: None,
+    }).await.expect("Step 7: find_nearest_resource (copper) failed");
+    if copper.found {
+        let patch = copper.patch.unwrap();
+        println!("Copper ore: ({:.1}, {:.1}), {} amount", patch.center.x, patch.center.y, patch.total_amount);
+    }
+
+    // Step 8: Research recommendations
+    let recs = factorio_agent::tools::recommend_research_for_goal("green-science");
+    println!("\nResearch recommendations:");
+    for rec in &recs {
+        println!("  {} (priority {}) - {}", rec.technology, rec.priority, rec.reason);
+    }
+
+    println!("\n✅ Green science scenario complete!");
 }

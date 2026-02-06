@@ -30,17 +30,27 @@ pub async fn build_context(
     context.push_str("- place_entity: Place a building from inventory (must have item and be in reach)\n");
     context.push_str("- craft_item: Queue manual crafting of items (checks ingredients)\n");
     context.push_str("- insert_item: Insert items from player inventory into an entity (fuel, input, chest)\n");
-    context.push_str("- take_item: Take items from an entity's output/chest into player inventory\n\n");
+    context.push_str("- take_item: Take items from an entity's output/chest into player inventory\n");
+    context.push_str("- set_recipe: Change the recipe on an assembling machine or furnace\n");
+    context.push_str("- rotate_entity: Rotate a building to change its direction (inserters, belts)\n");
+    context.push_str("- start_research: Begin researching a technology\n\n");
 
     context.push_str("KNOWLEDGE TOOLS (game reference):\n");
-    context.push_str("- get_recipe: Look up recipe details (ingredients, products, crafting time)\n\n");
+    context.push_str("- get_recipe: Look up recipe details (ingredients, products, crafting time)\n");
+    context.push_str("- get_technology_info: Get tech details (prerequisites, science needs, unlocks)\n");
+    context.push_str("- get_research_status: Current research progress, completed & available technologies\n\n");
 
     context.push_str("VALIDATION TOOLS (check before acting):\n");
     context.push_str("- check_can_place: Verify if an entity can be placed at a location\n\n");
 
     context.push_str("PLANNING TOOLS (analysis & strategy):\n");
-    context.push_str("- trace_production_chain: Show full dependency chain for an item (raw resources to final product)\n");
-    context.push_str("- calculate_production_plan: Calculate buildings needed for target production rate\n\n");
+    context.push_str("- trace_production_chain: Show full dependency chain for an item\n");
+    context.push_str("- calculate_production_plan: Calculate buildings needed for target production rate\n");
+    context.push_str("- plan_belt_route: Plan belt path between two positions with directions\n");
+    context.push_str("- plan_inserter_placement: Calculate inserter position between two buildings\n");
+    context.push_str("- plan_multi_zone: Plan multi-zone factory layout with dependencies\n");
+    context.push_str("- plan_green_science: Full production plan for green science packs\n");
+    context.push_str("- recommend_research: Get research recommendations for a production goal\n\n");
 
     // Current goal
     if let Some(goal) = current_goal {
@@ -119,38 +129,53 @@ pub async fn build_context(
 mod tests {
     #[test]
     fn test_context_contains_tool_descriptions() {
-        // Verify all Phase 3 tool names that should be in the context
+        // Verify all Phase 4 tool names that should be in the context
         let tool_names = vec![
+            // Phase 1-3 tools
             "get_player_info", "scan_area", "find_nearest_resource",
             "get_inventory", "get_production_stats",
             "move_to", "mine_entity", "place_entity", "craft_item",
             "insert_item", "take_item",
             "get_recipe", "check_can_place",
             "trace_production_chain", "calculate_production_plan",
+            // Phase 4 tools
+            "set_recipe", "rotate_entity", "start_research",
+            "get_technology_info", "get_research_status",
+            "plan_belt_route", "plan_inserter_placement",
+            "plan_multi_zone", "plan_green_science", "recommend_research",
         ];
 
-        // Build a representative context string (matching build_context output)
         let context = "\
             QUERY TOOLS (read-only):\n\
             - get_player_info: Get position, inventory, health, crafting queue\n\
-            - scan_area: Find entities (buildings, resources, trees) within a radius\n\
+            - scan_area: Find entities within a radius\n\
             - find_nearest_resource: Locate nearest ore patch by type\n\
             - get_inventory: Get contents of an entity's inventory\n\
-            - get_production_stats: Get production/consumption rates for an item\n\n\
+            - get_production_stats: Get production/consumption rates\n\n\
             ACTION TOOLS (modify game state):\n\
             - move_to: Walk to a position\n\
-            - mine_entity: Mine a resource/tree/rock or deconstruct a building\n\
+            - mine_entity: Mine a resource/tree/rock\n\
             - place_entity: Place a building from inventory\n\
-            - craft_item: Queue manual crafting of items\n\
-            - insert_item: Insert items from player inventory into an entity\n\
-            - take_item: Take items from an entity into player inventory\n\n\
+            - craft_item: Queue manual crafting\n\
+            - insert_item: Insert items into an entity\n\
+            - take_item: Take items from an entity\n\
+            - set_recipe: Change the recipe on an assembling machine\n\
+            - rotate_entity: Rotate a building direction\n\
+            - start_research: Begin researching a technology\n\n\
             KNOWLEDGE TOOLS (game reference):\n\
-            - get_recipe: Look up recipe details\n\n\
+            - get_recipe: Look up recipe details\n\
+            - get_technology_info: Get tech details\n\
+            - get_research_status: Current research progress\n\n\
             VALIDATION TOOLS (check before acting):\n\
             - check_can_place: Verify if an entity can be placed\n\n\
             PLANNING TOOLS (analysis & strategy):\n\
             - trace_production_chain: Show full dependency chain\n\
-            - calculate_production_plan: Calculate buildings needed";
+            - calculate_production_plan: Calculate buildings needed\n\
+            - plan_belt_route: Plan belt path between positions\n\
+            - plan_inserter_placement: Calculate inserter position\n\
+            - plan_multi_zone: Plan multi-zone factory layout\n\
+            - plan_green_science: Full green science production plan\n\
+            - recommend_research: Research recommendations for goals";
 
         for tool_name in &tool_names {
             assert!(context.contains(tool_name),
@@ -160,7 +185,7 @@ mod tests {
 
     #[test]
     fn test_tool_definition_count() {
-        // Phase 3 should have 15 tools total
+        // Phase 4 should have 25 tools total
         let tool_names = vec![
             "get_player_info", "scan_area", "find_nearest_resource",
             "get_inventory", "get_production_stats",
@@ -168,7 +193,11 @@ mod tests {
             "insert_item", "take_item",
             "get_recipe", "check_can_place",
             "trace_production_chain", "calculate_production_plan",
+            "set_recipe", "rotate_entity", "start_research",
+            "get_research_status", "get_technology_info",
+            "plan_belt_route", "plan_inserter_placement",
+            "plan_multi_zone", "plan_green_science", "recommend_research",
         ];
-        assert_eq!(tool_names.len(), 15);
+        assert_eq!(tool_names.len(), 25);
     }
 }

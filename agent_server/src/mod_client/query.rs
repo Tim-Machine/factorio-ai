@@ -275,6 +275,80 @@ pub struct ProductionStatsResult {
 }
 
 // ============================================================================
+// get_research_status
+// ============================================================================
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct CurrentResearch {
+    pub name: String,
+    pub progress: f64,
+    pub level: u32,
+    pub required_science: Vec<ScienceRequirement>,
+    pub labs_working: u32,
+    pub labs_idle: u32,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct ScienceRequirement {
+    pub name: String,
+    pub count: u32,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct AvailableResearch {
+    pub name: String,
+    pub can_research: bool,
+    pub required_science: Vec<ScienceRequirement>,
+    pub prerequisites: Vec<String>,
+    pub unlocks: Vec<String>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct ResearchStatusResult {
+    pub current_research: Option<CurrentResearch>,
+    pub completed_research: Vec<String>,
+    pub available_research: Vec<AvailableResearch>,
+
+    #[serde(default)]
+    pub research_queue: Vec<String>,
+}
+
+// ============================================================================
+// get_technology_info
+// ============================================================================
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct TechPrerequisite {
+    pub name: String,
+    pub researched: bool,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct TechEffect {
+    pub r#type: String,
+
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub recipe: Option<String>,
+
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub modifier: Option<f64>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct TechnologyInfoResult {
+    pub name: String,
+    pub level: u32,
+    pub researched: bool,
+    pub enabled: bool,
+    pub prerequisites: Vec<TechPrerequisite>,
+    pub research_unit_ingredients: Vec<ScienceRequirement>,
+    pub research_unit_count: u32,
+    pub research_unit_energy: f64,
+    pub effects: Vec<TechEffect>,
+    pub can_research_now: bool,
+}
+
+// ============================================================================
 // Unit tests
 // ============================================================================
 

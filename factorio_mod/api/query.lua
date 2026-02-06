@@ -477,4 +477,123 @@ function query.get_production_stats(params)
     }
 end
 
+-- Get research status - current research, completed, available
+function query.get_research_status(params)
+    local player_index = global.ai_agent.player_index
+    local player = game.players[player_index]
+
+    if not player or not player.valid then
+        return {success = false, error = "PlayerNotFound", message = "Player not found"}
+    end
+
+    local force = player.force
+    local result = {
+        current_research = nil,
+        completed_research = {},
+        available_research = {},
+        research_queue = {}
+    }
+
+    -- Current research
+    if force.current_research then
+        local tech = force.current_research
+        local progress = force.research_progress or 0
+
+        -- Count science consumed vs required
+        local required_science = {}
+        local science_consumed = {}
+        for _, ingredient in pairs(tech.research_unit_ingredients) do
+            table.insert(required_science, {
+                name = ingredient.name,
+                count = ingredient.amount * tech.research_unit_count
+            })
+        end
+
+        -- Count working and idle labs
+        local labs_working = 0
+        local labs_idle = 0
+        local surface = player.surface
+        local lab_entities = surface.find_entities_filtered{
+            type = "lab",
+            force = force
+        }
+        for _, lab in pairs(lab_entities) do
+            if lab.valid then
+                if lab.status == defines.entity_status.working then
+                    labs_working = labs_working + 1
+                else
+                    labs_idle = labs_idle + 1
+                end
+            end
+        end
+
+        result.current_research = {
+            name = tech.name,
+            progress = progress,
+            level = tech.level or 1,
+            required_science = required_science,
+            labs_working = labs_working,
+            labs_idle = labs_idle
+        }
+    end
+
+    -- Completed research
+    for name, tech in pairs(force.technologies) do
+        if tech.researched then
+            table.insert(result.completed_research, name)
+        end
+    end
+
+    -- Available research (not researched, prerequisites met)
+    for name, tech in pairs(force.technologies) do
+        if not tech.researched and tech.enabled then
+            local prereqs_met = true
+            local prerequisites = {}
+            for _, prereq in pairs(tech.prerequisites) do
+                table.insert(prerequisites, prereq.name)
+                if not prereq.researched then
+                    prereqs_met = false
+                end
+            end
+
+            if prereqs_met then
+                local required_science = {}
+                for _, ingredient in pairs(tech.research_unit_ingredients) do
+                    table.insert(required_science, {
+                        name = ingredient.name,
+                        count = ingredient.amount * tech.research_unit_count
+                    })
+                end
+
+                -- Determine unlocks
+                local unlocks = {}
+                if tech.effects then
+                    for _, effect in pairs(tech.effects) do
+                        if effect.type == "unlock-recipe" then
+                            table.insert(unlocks, effect.recipe)
+                        end
+                    end
+                end
+
+                table.insert(result.available_research, {
+                    name = tech.name,
+                    can_research = true,
+                    required_science = required_science,
+                    prerequisites = prerequisites,
+                    unlocks = unlocks
+                })
+            end
+        end
+    end
+
+    -- Research queue
+    if force.research_queue then
+        for _, tech in pairs(force.research_queue) do
+            table.insert(result.research_queue, tech.name)
+        end
+    end
+
+    return {success = true, result = result}
+end
+
 return query
