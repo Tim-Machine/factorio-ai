@@ -41,15 +41,38 @@
 
 ---
 
-### 📝 Phase 3 & 4: Stories Created (25 stories)
+### 📝 Phase 3: First Production Chain (0/8 stories)
 
-All Phase 3 (8 stories) and Phase 4 (9 stories) stories have been created with:
-- Complete specifications
-- Implementation guides
-- Testing requirements
-- Acceptance criteria
+| Story | Title | Status | Deliverable |
+|-------|-------|--------|-------------|
+| 3-1 | Zone Management (Graph) | 📝 Story Created | Spatial zone organization in Neo4j |
+| 3-2 | trace_production_chain Tool | 📝 Story Created | Production chain graph traversal |
+| 3-3 | find_producers/consumers Tools | 📝 Story Created | Building discovery by item flow |
+| 3-4 | Production Planning Logic | 📝 Story Created | Capacity analysis & build plans |
+| 3-5 | Multi-Step Action Sequences | 📝 Story Created | Atomic compound operations |
+| 3-6 | insert_item / take_item Actions | 📝 Story Created | Entity inventory transfers |
+| 3-7 | Production Rate Monitoring | 📝 Story Created | Real-time rate tracking |
+| 3-8 | Test Scenario: Iron Smelting | 📝 Story Created | End-to-end miner→furnace→chest |
 
-See `stories/README.md` for complete list.
+**Goal**: Agent builds miner → furnace → chest setup autonomously
+
+---
+
+### 📝 Phase 4: Green Science Automation (0/9 stories)
+
+| Story | Title | Status | Deliverable |
+|-------|-------|--------|-------------|
+| 4-1 | Belt Placement Logic | 📝 Story Created | Intelligent belt routing |
+| 4-2 | Inserter Placement | 📝 Story Created | Auto-connect buildings with inserters |
+| 4-3 | Multi-Zone Planning | 📝 Story Created | Cross-zone production coordination |
+| 4-4 | find_bottlenecks Tool | 📝 Story Created | Bottleneck detection via graph |
+| 4-5 | Bottleneck Resolution Logic | 📝 Story Created | Auto-resolve production issues |
+| 4-6 | set_recipe Action | 📝 Story Created | Dynamic recipe configuration |
+| 4-7 | Research Planning Tools | 📝 Story Created | Tech tree analysis & planning |
+| 4-8 | start_research Action | 📝 Story Created | Programmatic research control |
+| 4-9 | Test Scenario: Green Science | 📝 Story Created | End-to-end green science chain |
+
+**Goal**: Agent automates complete green science production
 
 ---
 
@@ -169,8 +192,8 @@ factorio_mod/
 
 ### Story Progress
 
-**Total Stories Created**: 33 (Phases 1-4)
-**Stories Completed**: 9/33 (27%)
+**Total Stories Created**: 34 (Phases 1-4)
+**Stories Completed**: 9/34 (26%)
 **Phase 1**: 7/7 (100%) ✅
 **Phase 2**: 2/10 (20%)
 **Phase 3**: 0/8 (0%)
@@ -306,7 +329,7 @@ Starting agent loop...
 **Phase 2**: ✅ ✅ ⏳ ⏳ ⏳ ⏳ ⏳ ⏳ ⏳ ⏳ **20% Complete**
 
 **Total Implementation Time**: ~12-18 hours of development work
-**Stories Completed**: 9/33 stories (27%)
+**Stories Completed**: 9/34 stories (26%)
 **Functional Milestone**: Agent can autonomously query and navigate the game world! 🎮🤖
 
 ---
