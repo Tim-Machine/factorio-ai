@@ -391,6 +391,139 @@ commands.add_command("ai-test-recipe", "Test get_recipe knowledge tool", functio
     player.print(result)
 end)
 
+-- Test insert_item command
+commands.add_command("ai-test-insert", "Test insert_item action (inserts coal into nearest entity)", function(cmd)
+    local player = game.players[cmd.player_index]
+
+    -- Find nearest entity with inventory
+    local entities = player.surface.find_entities_filtered{
+        position = player.position,
+        radius = player.reach_distance,
+        force = player.force,
+        limit = 5
+    }
+
+    local target = nil
+    for _, e in pairs(entities) do
+        if e.valid and e.unit_number and (e.type == "furnace" or e.type == "container" or e.type == "mining-drill") then
+            target = e
+            break
+        end
+    end
+
+    if not target then
+        player.print("No suitable entity in reach to insert into")
+        return
+    end
+
+    player.print(string.format("Inserting coal into: %s (id: %d)", target.name, target.unit_number))
+
+    local request = game.table_to_json({
+        endpoint = "action/insert_item",
+        params = {
+            entity_id = target.unit_number,
+            items = {{name = "coal", count = 5}},
+            inventory_type = "fuel"
+        }
+    })
+
+    local result = remote.call("ai_agent", "execute", request)
+    player.print("=== Insert Item Result ===")
+    player.print(result)
+end)
+
+-- Test take_item command
+commands.add_command("ai-test-take", "Test take_item action (takes from nearest entity)", function(cmd)
+    local player = game.players[cmd.player_index]
+
+    local entities = player.surface.find_entities_filtered{
+        position = player.position,
+        radius = player.reach_distance,
+        force = player.force,
+        limit = 5
+    }
+
+    local target = nil
+    for _, e in pairs(entities) do
+        if e.valid and e.unit_number and (e.type == "furnace" or e.type == "container") then
+            target = e
+            break
+        end
+    end
+
+    if not target then
+        player.print("No suitable entity in reach to take from")
+        return
+    end
+
+    player.print(string.format("Taking from: %s (id: %d)", target.name, target.unit_number))
+
+    local request = game.table_to_json({
+        endpoint = "action/take_item",
+        params = {
+            entity_id = target.unit_number,
+            items = {{name = "iron-plate", count = 50}},
+            inventory_type = "output"
+        }
+    })
+
+    local result = remote.call("ai_agent", "execute", request)
+    player.print("=== Take Item Result ===")
+    player.print(result)
+end)
+
+-- Test get_inventory command
+commands.add_command("ai-test-inventory", "Test get_inventory (shows nearest entity inventory)", function(cmd)
+    local player = game.players[cmd.player_index]
+
+    local entities = player.surface.find_entities_filtered{
+        position = player.position,
+        radius = player.reach_distance,
+        force = player.force,
+        limit = 5
+    }
+
+    local target = nil
+    for _, e in pairs(entities) do
+        if e.valid and e.unit_number then
+            target = e
+            break
+        end
+    end
+
+    if not target then
+        player.print("No entity in reach")
+        return
+    end
+
+    local request = game.table_to_json({
+        endpoint = "action/get_inventory",
+        params = {
+            entity_id = target.unit_number
+        }
+    })
+
+    local result = remote.call("ai_agent", "execute", request)
+    player.print("=== Get Inventory Result ===")
+    player.print(result)
+end)
+
+-- Test get_production_stats command
+commands.add_command("ai-test-production", "Test get_production_stats (iron-plate stats)", function(cmd)
+    local player = game.players[cmd.player_index]
+
+    local request = game.table_to_json({
+        endpoint = "query/get_production_stats",
+        params = {
+            item_name = "iron-plate"
+        }
+    })
+
+    local result = remote.call("ai_agent", "execute", request)
+    player.print("=== Production Stats Result ===")
+    player.print(result)
+end)
+
 -- Test check_can_place command
 commands.add_command("ai-test-can-place", "Test check_can_place validation tool", function(cmd)
     local player = game.players[cmd.player_index]

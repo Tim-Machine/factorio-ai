@@ -250,6 +250,31 @@ pub struct CheckCanPlaceResult {
 }
 
 // ============================================================================
+// get_production_stats
+// ============================================================================
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct GetProductionStatsParams {
+    pub item_name: String,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct ProductionFlow {
+    pub total: u64,
+    pub rate: f64,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct ProductionStatsResult {
+    pub item_name: String,
+    pub production: ProductionFlow,
+    pub consumption: ProductionFlow,
+    pub net_rate: f64,
+    pub current_storage: u64,
+    pub trend: String,
+}
+
+// ============================================================================
 // Unit tests
 // ============================================================================
 
@@ -372,5 +397,21 @@ mod tests {
         assert!(result.can_place);
         assert!(result.in_inventory);
         assert_eq!(result.warnings.len(), 1);
+    }
+
+    #[test]
+    fn test_production_stats_deserialization() {
+        let json = serde_json::json!({
+            "item_name": "iron-plate",
+            "production": {"total": 1250, "rate": 20.83},
+            "consumption": {"total": 980, "rate": 16.33},
+            "net_rate": 4.5,
+            "current_storage": 8500,
+            "trend": "increasing"
+        });
+        let result: ProductionStatsResult = serde_json::from_value(json).unwrap();
+        assert_eq!(result.item_name, "iron-plate");
+        assert_eq!(result.net_rate, 4.5);
+        assert_eq!(result.trend, "increasing");
     }
 }

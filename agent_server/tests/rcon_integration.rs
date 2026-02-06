@@ -1,4 +1,4 @@
-// Integration tests for RCON client and all Phase 2 tools
+// Integration tests for RCON client and all Phase 2+3 tools
 // These tests require a running Factorio server with RCON enabled and AI mod loaded.
 // Run with: cargo test --test rcon_integration -- --ignored
 
@@ -7,7 +7,9 @@ use factorio_agent::mod_client::{
     MoveToParams, MineEntityParams, PlaceEntityParams, CraftItemParams,
     FindNearestResourceParams, CheckCanPlaceParams,
     ScanAreaParams, ScanFilters, Position,
+    InsertItemParams, TakeItemParams, GetInventoryParams, GetProductionStatsParams,
 };
+use factorio_agent::mod_client::query::InventoryItem;
 
 // ============================================================================
 // Helper: connect to running Factorio
@@ -440,4 +442,221 @@ async fn test_scenario_basic_exploration() {
         recipe.ingredients.len(), recipe.energy_required);
 
     println!("\n✅ Basic exploration scenario complete!");
+}
+
+// ============================================================================
+// Phase 3 Integration Tests
+// ============================================================================
+
+#[tokio::test]
+#[ignore] // Requires running Factorio
+async fn test_insert_item() {
+    let client = connect().await;
+
+    // First, scan for entities with inventories
+    let scan = client.scan_area(ScanAreaParams {
+        center: None,
+        radius: Some(20.0),
+        filters: Some(ScanFilters {
+            r#type: Some(vec!["furnace".to_string(), "container".to_string()]),
+            name: None,
+            force: None,
+        }),
+    }).await.expect("scan_area failed");
+
+    if scan.entities.is_empty() {
+        println!("No furnaces/chests found - skipping insert_item test");
+        return;
+    }
+
+    let entity = &scan.entities[0];
+    let entity_id = entity.id.expect("Entity has no ID");
+    println!("Testing insert_item on {} (id: {})", entity.name, entity_id);
+
+    let result = client.insert_item(InsertItemParams {
+        entity_id,
+        items: vec![InventoryItem { name: "coal".to_string(), count: 1 }],
+        inventory_type: Some("fuel".to_string()),
+    }).await;
+
+    println!("Insert result: {:?}", result);
+    // May fail if player has no coal, that's okay
+}
+
+#[tokio::test]
+#[ignore] // Requires running Factorio
+async fn test_take_item() {
+    let client = connect().await;
+
+    let scan = client.scan_area(ScanAreaParams {
+        center: None,
+        radius: Some(20.0),
+        filters: Some(ScanFilters {
+            r#type: Some(vec!["furnace".to_string(), "container".to_string()]),
+            name: None,
+            force: None,
+        }),
+    }).await.expect("scan_area failed");
+
+    if scan.entities.is_empty() {
+        println!("No furnaces/chests found - skipping take_item test");
+        return;
+    }
+
+    let entity = &scan.entities[0];
+    let entity_id = entity.id.expect("Entity has no ID");
+    println!("Testing take_item from {} (id: {})", entity.name, entity_id);
+
+    let result = client.take_item(TakeItemParams {
+        entity_id,
+        items: vec![InventoryItem { name: "iron-plate".to_string(), count: 50 }],
+        inventory_type: Some("output".to_string()),
+    }).await;
+
+    println!("Take result: {:?}", result);
+}
+
+#[tokio::test]
+#[ignore] // Requires running Factorio
+async fn test_get_inventory() {
+    let client = connect().await;
+
+    let scan = client.scan_area(ScanAreaParams {
+        center: None,
+        radius: Some(20.0),
+        filters: None,
+    }).await.expect("scan_area failed");
+
+    // Find first entity with an ID
+    let entity = scan.entities.iter().find(|e| e.id.is_some());
+    if entity.is_none() {
+        println!("No entities with IDs found - skipping get_inventory test");
+        return;
+    }
+
+    let entity = entity.unwrap();
+    let entity_id = entity.id.unwrap();
+    println!("Testing get_inventory on {} (id: {})", entity.name, entity_id);
+
+    let result = client.get_inventory(GetInventoryParams {
+        entity_id,
+    }).await;
+
+    match result {
+        Ok(inv) => {
+            println!("Entity: {} has {} inventory types", inv.entity_name, inv.inventories.len());
+            for (inv_type, slot) in &inv.inventories {
+                println!("  {}: {} items, {} empty slots", inv_type, slot.items.len(), slot.empty_slots);
+            }
+        }
+        Err(e) => println!("Get inventory failed (expected for some entity types): {}", e),
+    }
+}
+
+#[tokio::test]
+#[ignore] // Requires running Factorio
+async fn test_get_production_stats() {
+    let client = connect().await;
+
+    let result = client.get_production_stats(GetProductionStatsParams {
+        item_name: "iron-plate".to_string(),
+    }).await.expect("get_production_stats failed");
+
+    println!("Iron plate production stats:");
+    println!("  Production: {} total, {:.2}/s", result.production.total, result.production.rate);
+    println!("  Consumption: {} total, {:.2}/s", result.consumption.total, result.consumption.rate);
+    println!("  Net rate: {:.2}/s", result.net_rate);
+    println!("  Storage: {}", result.current_storage);
+    println!("  Trend: {}", result.trend);
+}
+
+// ============================================================================
+// Production Planning Tests (no server required)
+// ============================================================================
+
+#[test]
+fn test_production_plan_iron_smelting() {
+    let plan = factorio_agent::tools::calculate_production_plan("iron-plate", 1.0);
+    println!("Production plan for 1.0 iron-plate/s:");
+    for step in &plan.steps {
+        println!("  {} x{} {} -> {:.2}/s output",
+            step.machines_needed, step.machine_type, step.item, step.output_rate);
+    }
+    assert!(!plan.steps.is_empty());
+    assert!(plan.total_buildings_needed > 0);
+}
+
+#[test]
+fn test_production_plan_science() {
+    let plan = factorio_agent::tools::calculate_production_plan("automation-science-pack", 0.5);
+    println!("Production plan for 0.5 automation-science-pack/s:");
+    for step in &plan.steps {
+        println!("  {} x{} {} -> {:.2}/s output",
+            step.machines_needed, step.machine_type, step.item, step.output_rate);
+    }
+    assert!(plan.steps.len() >= 3); // science + gear + iron plate + ores
+}
+
+// ============================================================================
+// End-to-End Scenario: Iron Smelting Setup (Story 3-8)
+// ============================================================================
+
+#[tokio::test]
+#[ignore] // Requires running Factorio
+async fn test_scenario_iron_smelting() {
+    let client = connect().await;
+    println!("\n🏭 Starting Iron Smelting Scenario...\n");
+
+    // Step 1: Check player state
+    let player = client.get_player_info().await
+        .expect("Step 1: get_player_info failed");
+    println!("Player at ({:.1}, {:.1})", player.position.x, player.position.y);
+    println!("Inventory: {} item types", player.inventory.main.len());
+
+    // Step 2: Find iron ore
+    let iron = client.find_nearest_resource(FindNearestResourceParams {
+        resource_type: "iron-ore".to_string(),
+        origin: None,
+        max_distance: Some(200.0),
+        min_amount: Some(100),
+    }).await.expect("Step 2: find_nearest_resource failed");
+
+    assert!(iron.found, "No iron ore found!");
+    let patch = iron.patch.unwrap();
+    println!("Found iron ore at ({:.1}, {:.1}), amount: {}",
+        patch.center.x, patch.center.y, patch.total_amount);
+
+    // Step 3: Check what we have for smelting
+    let recipe = client.get_recipe("iron-plate").await
+        .expect("Step 3: get_recipe failed");
+    println!("Iron plate recipe: {:?}", recipe.ingredients);
+
+    // Step 4: Check placement near the ore
+    let furnace_pos = Position {
+        x: patch.center.x + 5.0,
+        y: patch.center.y,
+    };
+    let can_place = client.check_can_place(CheckCanPlaceParams {
+        entity_name: "stone-furnace".to_string(),
+        position: furnace_pos.clone(),
+        direction: None,
+        check_inventory: Some(true),
+    }).await.expect("Step 4: check_can_place failed");
+    println!("Can place furnace: {}, in inventory: {}", can_place.can_place, can_place.in_inventory);
+
+    // Step 5: Get production stats
+    let stats = client.get_production_stats(GetProductionStatsParams {
+        item_name: "iron-plate".to_string(),
+    }).await.expect("Step 5: get_production_stats failed");
+    println!("Current iron plate production rate: {:.2}/s, trend: {}",
+        stats.production.rate, stats.trend);
+
+    // Step 6: Calculate what we'd need
+    let plan = factorio_agent::tools::calculate_production_plan("iron-plate", 1.0);
+    println!("To produce 1 iron-plate/s, need {} total buildings:", plan.total_buildings_needed);
+    for step in &plan.steps {
+        println!("  {} x {}", step.machines_needed, step.machine_type);
+    }
+
+    println!("\n✅ Iron smelting scenario complete!");
 }

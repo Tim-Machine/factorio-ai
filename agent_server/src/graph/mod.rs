@@ -7,6 +7,7 @@ use tracing::{info, debug};
 pub mod queries;
 pub mod schema;
 pub mod sync;
+pub mod zones;
 
 pub struct GraphClient {
     graph: Graph,

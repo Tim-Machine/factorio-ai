@@ -436,4 +436,323 @@ function action.craft_item(params)
     }
 end
 
+-- Insert items from player inventory into an entity's inventory
+function action.insert_item(params)
+    local player_index = global.ai_agent.player_index
+    local player = game.players[player_index]
+
+    if not player or not player.valid then
+        return {success = false, error = "PlayerNotFound", message = "Player not found"}
+    end
+
+    -- Find entity
+    if not params.entity_id then
+        return {success = false, error = "InvalidParams", message = "Must provide entity_id"}
+    end
+
+    if not params.items or #params.items == 0 then
+        return {success = false, error = "InvalidParams", message = "Must provide items array"}
+    end
+
+    -- Find entity by unit_number
+    local entity = nil
+    local surface = player.surface
+    local entities = surface.find_entities_filtered{
+        position = player.position,
+        radius = 100
+    }
+    for _, e in pairs(entities) do
+        if e.valid and e.unit_number == params.entity_id then
+            entity = e
+            break
+        end
+    end
+
+    if not entity or not entity.valid then
+        return {success = false, error = "EntityNotFound", message = "Entity not found"}
+    end
+
+    -- Check reach distance
+    local distance = util.calculate_distance(player.position, entity.position)
+    if distance > player.reach_distance + 1 then
+        return {
+            success = false,
+            error = "OutOfReach",
+            message = string.format("Entity is %.1f tiles away, reach is %.1f", distance, player.reach_distance)
+        }
+    end
+
+    -- Determine target inventory
+    local inventory_type = params.inventory_type or "input"
+    local target_inv = nil
+
+    if inventory_type == "fuel" then
+        target_inv = entity.get_fuel_inventory()
+    elseif inventory_type == "input" then
+        -- Try input first, then main for chests
+        target_inv = entity.get_inventory(defines.inventory.furnace_source)
+            or entity.get_inventory(defines.inventory.assembling_machine_input)
+            or entity.get_inventory(defines.inventory.chest)
+    elseif inventory_type == "main" then
+        target_inv = entity.get_inventory(defines.inventory.chest)
+    else
+        -- Auto-detect based on entity type
+        if entity.type == "furnace" then
+            target_inv = entity.get_fuel_inventory() or entity.get_inventory(defines.inventory.furnace_source)
+        elseif entity.type == "container" or entity.type == "logistic-container" then
+            target_inv = entity.get_inventory(defines.inventory.chest)
+        elseif entity.type == "assembling-machine" then
+            target_inv = entity.get_inventory(defines.inventory.assembling_machine_input)
+        end
+    end
+
+    if not target_inv or not target_inv.valid then
+        return {success = false, error = "NoInventory", message = "Entity has no suitable inventory"}
+    end
+
+    local player_inv = player.get_main_inventory()
+    if not player_inv or not player_inv.valid then
+        return {success = false, error = "NoPlayerInventory", message = "Player has no inventory"}
+    end
+
+    local items_inserted = {}
+    local items_remaining = {}
+    local inventory_full = false
+
+    for _, item_req in pairs(params.items) do
+        local item_name = item_req.name
+        local item_count = item_req.count or 1
+
+        -- Check player has items
+        local player_has = player_inv.get_item_count(item_name)
+        local to_insert = math.min(item_count, player_has)
+
+        if to_insert > 0 then
+            local inserted = target_inv.insert({name = item_name, count = to_insert})
+            if inserted > 0 then
+                player_inv.remove({name = item_name, count = inserted})
+                table.insert(items_inserted, {name = item_name, count = inserted})
+            end
+            if inserted < to_insert then
+                inventory_full = true
+                table.insert(items_remaining, {name = item_name, count = to_insert - inserted})
+            end
+        else
+            table.insert(items_remaining, {name = item_name, count = item_count})
+        end
+    end
+
+    return {
+        success = true,
+        result = {
+            entity_id = entity.unit_number,
+            items_inserted = items_inserted,
+            items_remaining = items_remaining,
+            inventory_full = inventory_full
+        }
+    }
+end
+
+-- Take items from an entity's inventory to player inventory
+function action.take_item(params)
+    local player_index = global.ai_agent.player_index
+    local player = game.players[player_index]
+
+    if not player or not player.valid then
+        return {success = false, error = "PlayerNotFound", message = "Player not found"}
+    end
+
+    if not params.entity_id then
+        return {success = false, error = "InvalidParams", message = "Must provide entity_id"}
+    end
+
+    if not params.items or #params.items == 0 then
+        return {success = false, error = "InvalidParams", message = "Must provide items array"}
+    end
+
+    -- Find entity by unit_number
+    local entity = nil
+    local surface = player.surface
+    local entities = surface.find_entities_filtered{
+        position = player.position,
+        radius = 100
+    }
+    for _, e in pairs(entities) do
+        if e.valid and e.unit_number == params.entity_id then
+            entity = e
+            break
+        end
+    end
+
+    if not entity or not entity.valid then
+        return {success = false, error = "EntityNotFound", message = "Entity not found"}
+    end
+
+    -- Check reach distance
+    local distance = util.calculate_distance(player.position, entity.position)
+    if distance > player.reach_distance + 1 then
+        return {
+            success = false,
+            error = "OutOfReach",
+            message = string.format("Entity is %.1f tiles away, reach is %.1f", distance, player.reach_distance)
+        }
+    end
+
+    -- Determine source inventory
+    local inventory_type = params.inventory_type or "output"
+    local source_inv = nil
+
+    if inventory_type == "output" then
+        source_inv = entity.get_inventory(defines.inventory.furnace_result)
+            or entity.get_inventory(defines.inventory.assembling_machine_output)
+            or entity.get_inventory(defines.inventory.chest)
+    elseif inventory_type == "main" then
+        source_inv = entity.get_inventory(defines.inventory.chest)
+    elseif inventory_type == "fuel" then
+        source_inv = entity.get_fuel_inventory()
+    else
+        -- Auto-detect
+        if entity.type == "furnace" then
+            source_inv = entity.get_inventory(defines.inventory.furnace_result)
+        elseif entity.type == "container" or entity.type == "logistic-container" then
+            source_inv = entity.get_inventory(defines.inventory.chest)
+        elseif entity.type == "assembling-machine" then
+            source_inv = entity.get_inventory(defines.inventory.assembling_machine_output)
+        end
+    end
+
+    if not source_inv or not source_inv.valid then
+        return {success = false, error = "NoInventory", message = "Entity has no suitable inventory"}
+    end
+
+    local player_inv = player.get_main_inventory()
+    if not player_inv or not player_inv.valid then
+        return {success = false, error = "NoPlayerInventory", message = "Player has no inventory"}
+    end
+
+    local items_taken = {}
+    local items_remaining_in_entity = {}
+    local player_inventory_full = false
+
+    for _, item_req in pairs(params.items) do
+        local item_name = item_req.name
+        local item_count = item_req.count or 1
+
+        -- Check entity has items
+        local entity_has = source_inv.get_item_count(item_name)
+        local to_take = math.min(item_count, entity_has)
+
+        if to_take > 0 then
+            local inserted = player_inv.insert({name = item_name, count = to_take})
+            if inserted > 0 then
+                source_inv.remove({name = item_name, count = inserted})
+                table.insert(items_taken, {name = item_name, count = inserted})
+            end
+            if inserted < to_take then
+                player_inventory_full = true
+            end
+            -- Report remaining in entity
+            local remaining = source_inv.get_item_count(item_name)
+            if remaining > 0 then
+                table.insert(items_remaining_in_entity, {name = item_name, count = remaining})
+            end
+        end
+    end
+
+    return {
+        success = true,
+        result = {
+            entity_id = entity.unit_number,
+            items_taken = items_taken,
+            items_remaining_in_entity = items_remaining_in_entity,
+            player_inventory_full = player_inventory_full
+        }
+    }
+end
+
+-- Get entity inventory contents (for production monitoring)
+function action.get_inventory(params)
+    local player_index = global.ai_agent.player_index
+    local player = game.players[player_index]
+
+    if not player or not player.valid then
+        return {success = false, error = "PlayerNotFound", message = "Player not found"}
+    end
+
+    if not params.entity_id then
+        return {success = false, error = "InvalidParams", message = "Must provide entity_id"}
+    end
+
+    -- Find entity by unit_number
+    local entity = nil
+    local surface = player.surface
+    local entities = surface.find_entities_filtered{
+        position = player.position,
+        radius = 100
+    }
+    for _, e in pairs(entities) do
+        if e.valid and e.unit_number == params.entity_id then
+            entity = e
+            break
+        end
+    end
+
+    if not entity or not entity.valid then
+        return {success = false, error = "EntityNotFound", message = "Entity not found"}
+    end
+
+    local inventories = {}
+
+    -- Try all known inventory types
+    local inv_types = {
+        {name = "main", def = defines.inventory.chest},
+        {name = "input", def = defines.inventory.furnace_source},
+        {name = "output", def = defines.inventory.furnace_result},
+        {name = "assembler_input", def = defines.inventory.assembling_machine_input},
+        {name = "assembler_output", def = defines.inventory.assembling_machine_output},
+    }
+
+    for _, inv_type in pairs(inv_types) do
+        local inv = entity.get_inventory(inv_type.def)
+        if inv and inv.valid then
+            local items = {}
+            local contents = inv.get_contents()
+            for item_name, count in pairs(contents) do
+                table.insert(items, {name = item_name, count = count})
+            end
+            if #items > 0 or inv_type.name == "main" then
+                inventories[inv_type.name] = {
+                    size = #inv,
+                    items = items,
+                    empty_slots = #inv - util.table_size(contents)
+                }
+            end
+        end
+    end
+
+    -- Fuel inventory
+    local fuel_inv = entity.get_fuel_inventory()
+    if fuel_inv and fuel_inv.valid then
+        local items = {}
+        local contents = fuel_inv.get_contents()
+        for item_name, count in pairs(contents) do
+            table.insert(items, {name = item_name, count = count})
+        end
+        inventories["fuel"] = {
+            size = #fuel_inv,
+            items = items,
+            empty_slots = #fuel_inv - util.table_size(contents)
+        }
+    end
+
+    return {
+        success = true,
+        result = {
+            entity_id = entity.unit_number,
+            entity_name = entity.name,
+            inventories = inventories
+        }
+    }
+end
+
 return action

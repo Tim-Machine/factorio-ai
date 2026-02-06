@@ -151,6 +151,77 @@ pub struct CraftItemResult {
 }
 
 // ============================================================================
+// insert_item
+// ============================================================================
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct InsertItemParams {
+    pub entity_id: u64,
+    pub items: Vec<InventoryItem>,
+
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub inventory_type: Option<String>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct InsertItemResult {
+    pub entity_id: u64,
+    pub items_inserted: Vec<InventoryItem>,
+
+    #[serde(default)]
+    pub items_remaining: Vec<InventoryItem>,
+
+    pub inventory_full: bool,
+}
+
+// ============================================================================
+// take_item
+// ============================================================================
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct TakeItemParams {
+    pub entity_id: u64,
+    pub items: Vec<InventoryItem>,
+
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub inventory_type: Option<String>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct TakeItemResult {
+    pub entity_id: u64,
+    pub items_taken: Vec<InventoryItem>,
+
+    #[serde(default)]
+    pub items_remaining_in_entity: Vec<InventoryItem>,
+
+    pub player_inventory_full: bool,
+}
+
+// ============================================================================
+// get_inventory (query for entity inventory)
+// ============================================================================
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct GetInventoryParams {
+    pub entity_id: u64,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct InventorySlot {
+    pub size: u32,
+    pub items: Vec<InventoryItem>,
+    pub empty_slots: u32,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct GetInventoryResult {
+    pub entity_id: u64,
+    pub entity_name: String,
+    pub inventories: std::collections::HashMap<String, InventorySlot>,
+}
+
+// ============================================================================
 // Unit tests
 // ============================================================================
 

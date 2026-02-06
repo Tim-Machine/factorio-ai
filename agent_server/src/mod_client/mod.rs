@@ -14,12 +14,16 @@ pub use query::{
     FindNearestResourceParams, FindNearestResourceResult,
     RecipeInfo,
     CheckCanPlaceParams, CheckCanPlaceResult,
+    GetProductionStatsParams, ProductionStatsResult,
 };
 pub use action::{
     MoveToParams, MoveToResult,
     MineEntityParams, MineEntityResult,
     PlaceEntityParams, PlaceEntityResult,
     CraftItemParams, CraftItemResult,
+    InsertItemParams, InsertItemResult,
+    TakeItemParams, TakeItemResult,
+    GetInventoryParams, GetInventoryResult,
 };
 
 pub struct ModClient {
@@ -307,6 +311,30 @@ impl ModClient {
         Ok(result)
     }
 
+    pub async fn insert_item(&self, params: InsertItemParams) -> Result<InsertItemResult> {
+        let response = self
+            .action("insert_item", serde_json::to_value(params)?)
+            .await?;
+        let result: InsertItemResult = serde_json::from_value(response)?;
+        Ok(result)
+    }
+
+    pub async fn take_item(&self, params: TakeItemParams) -> Result<TakeItemResult> {
+        let response = self
+            .action("take_item", serde_json::to_value(params)?)
+            .await?;
+        let result: TakeItemResult = serde_json::from_value(response)?;
+        Ok(result)
+    }
+
+    pub async fn get_inventory(&self, params: GetInventoryParams) -> Result<GetInventoryResult> {
+        let response = self
+            .action("get_inventory", serde_json::to_value(params)?)
+            .await?;
+        let result: GetInventoryResult = serde_json::from_value(response)?;
+        Ok(result)
+    }
+
     // ========================================================================
     // Validation tools
     // ========================================================================
@@ -316,6 +344,14 @@ impl ModClient {
             .validation("check_can_place", serde_json::to_value(params)?)
             .await?;
         let result: CheckCanPlaceResult = serde_json::from_value(response)?;
+        Ok(result)
+    }
+
+    pub async fn get_production_stats(&self, params: GetProductionStatsParams) -> Result<ProductionStatsResult> {
+        let response = self
+            .query("get_production_stats", serde_json::to_value(params)?)
+            .await?;
+        let result: ProductionStatsResult = serde_json::from_value(response)?;
         Ok(result)
     }
 }

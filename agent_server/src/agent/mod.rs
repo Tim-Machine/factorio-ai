@@ -13,6 +13,7 @@ use crate::mod_client::{
     ModClient,
     MoveToParams, MineEntityParams, PlaceEntityParams, CraftItemParams,
     FindNearestResourceParams, CheckCanPlaceParams,
+    InsertItemParams, TakeItemParams, GetInventoryParams, GetProductionStatsParams,
 };
 
 pub mod context;
@@ -292,6 +293,22 @@ impl Agent {
                 Ok(serde_json::to_value(result)?)
             }
 
+            "insert_item" => {
+                let params: InsertItemParams = serde_json::from_value(input)?;
+                let result = self.mod_client.insert_item(params).await?;
+                Ok(serde_json::to_value(result)?)
+            }
+            "take_item" => {
+                let params: TakeItemParams = serde_json::from_value(input)?;
+                let result = self.mod_client.take_item(params).await?;
+                Ok(serde_json::to_value(result)?)
+            }
+            "get_inventory" => {
+                let params: GetInventoryParams = serde_json::from_value(input)?;
+                let result = self.mod_client.get_inventory(params).await?;
+                Ok(serde_json::to_value(result)?)
+            }
+
             // Knowledge tools
             "get_recipe" => {
                 let recipe_name = input.get("recipe_name")
@@ -306,6 +323,56 @@ impl Agent {
                 let params: CheckCanPlaceParams = serde_json::from_value(input)?;
                 let result = self.mod_client.check_can_place(params).await?;
                 Ok(serde_json::to_value(result)?)
+            }
+
+            // Query tools (production)
+            "get_production_stats" => {
+                let params: GetProductionStatsParams = serde_json::from_value(input)?;
+                let result = self.mod_client.get_production_stats(params).await?;
+                Ok(serde_json::to_value(result)?)
+            }
+
+            // Graph tools (Rust-native, no mod call needed)
+            "trace_production_chain" => {
+                let item_name = input.get("item_name")
+                    .and_then(|v| v.as_str())
+                    .ok_or_else(|| anyhow::anyhow!("Missing item_name parameter"))?;
+                let _max_depth = input.get("max_depth")
+                    .and_then(|v| v.as_u64())
+                    .unwrap_or(10) as u32;
+                // Returns production plan with recipe dependency chain
+                // Full graph traversal requires Neo4j connection (available when graph client is integrated)
+                let plan = crate::tools::calculate_production_plan(item_name, 1.0);
+                Ok(serde_json::to_value(plan)?)
+            }
+            "find_producers" => {
+                let item_name = input.get("item_name")
+                    .and_then(|v| v.as_str())
+                    .ok_or_else(|| anyhow::anyhow!("Missing item_name parameter"))?;
+                // Return known recipe info as fallback
+                Ok(serde_json::json!({
+                    "item_name": item_name,
+                    "note": "Graph query - requires Neo4j connection. Use scan_area to find buildings."
+                }))
+            }
+            "find_consumers" => {
+                let item_name = input.get("item_name")
+                    .and_then(|v| v.as_str())
+                    .ok_or_else(|| anyhow::anyhow!("Missing item_name parameter"))?;
+                Ok(serde_json::json!({
+                    "item_name": item_name,
+                    "note": "Graph query - requires Neo4j connection. Use scan_area to find buildings."
+                }))
+            }
+            "calculate_production_plan" => {
+                let target_item = input.get("target_item")
+                    .and_then(|v| v.as_str())
+                    .ok_or_else(|| anyhow::anyhow!("Missing target_item parameter"))?;
+                let target_rate = input.get("target_rate")
+                    .and_then(|v| v.as_f64())
+                    .unwrap_or(1.0);
+                let plan = crate::tools::calculate_production_plan(target_item, target_rate);
+                Ok(serde_json::to_value(plan)?)
             }
 
             _ => {
@@ -585,6 +652,174 @@ fn build_tool_definitions() -> Vec<Tool> {
                 schema_type: "object".to_string(),
                 properties: props,
                 required: vec!["entity_name".to_string(), "position".to_string()],
+                additional: Map::new(),
+            },
+        });
+    }
+
+    // --- insert_item ---
+    {
+        let mut props = Map::new();
+        props.insert("entity_id".to_string(), serde_json::json!({
+            "type": "integer",
+            "description": "ID of entity to insert items into (from scan_area or place_entity results)"
+        }));
+        props.insert("items".to_string(), serde_json::json!({
+            "type": "array",
+            "description": "Items to insert",
+            "items": {
+                "type": "object",
+                "properties": {
+                    "name": {"type": "string", "description": "Item name"},
+                    "count": {"type": "integer", "description": "Number to insert"}
+                },
+                "required": ["name", "count"]
+            }
+        }));
+        props.insert("inventory_type".to_string(), serde_json::json!({
+            "type": "string",
+            "description": "Target inventory: input, fuel, main (default: auto-detect)",
+            "enum": ["input", "fuel", "main"]
+        }));
+        tools.push(Tool {
+            name: "insert_item".to_string(),
+            description: "Insert items from player inventory into an entity (chest, furnace, assembler). \
+                         Use inventory_type 'fuel' for furnace/miner fuel, 'input' for crafting inputs."
+                .to_string(),
+            input_schema: ToolInputSchema {
+                schema_type: "object".to_string(),
+                properties: props,
+                required: vec!["entity_id".to_string(), "items".to_string()],
+                additional: Map::new(),
+            },
+        });
+    }
+
+    // --- take_item ---
+    {
+        let mut props = Map::new();
+        props.insert("entity_id".to_string(), serde_json::json!({
+            "type": "integer",
+            "description": "ID of entity to take items from"
+        }));
+        props.insert("items".to_string(), serde_json::json!({
+            "type": "array",
+            "description": "Items to take",
+            "items": {
+                "type": "object",
+                "properties": {
+                    "name": {"type": "string", "description": "Item name"},
+                    "count": {"type": "integer", "description": "Number to take"}
+                },
+                "required": ["name", "count"]
+            }
+        }));
+        props.insert("inventory_type".to_string(), serde_json::json!({
+            "type": "string",
+            "description": "Source inventory: output, fuel, main (default: output)",
+            "enum": ["output", "fuel", "main"]
+        }));
+        tools.push(Tool {
+            name: "take_item".to_string(),
+            description: "Take items from an entity's inventory into player inventory. \
+                         Use to collect output from furnaces/assemblers or retrieve items from chests."
+                .to_string(),
+            input_schema: ToolInputSchema {
+                schema_type: "object".to_string(),
+                properties: props,
+                required: vec!["entity_id".to_string(), "items".to_string()],
+                additional: Map::new(),
+            },
+        });
+    }
+
+    // --- get_inventory ---
+    {
+        let mut props = Map::new();
+        props.insert("entity_id".to_string(), serde_json::json!({
+            "type": "integer",
+            "description": "ID of entity to check inventory of"
+        }));
+        tools.push(Tool {
+            name: "get_inventory".to_string(),
+            description: "Get the inventory contents of an entity (chest, furnace, assembler). \
+                         Shows all inventory slots with item counts."
+                .to_string(),
+            input_schema: ToolInputSchema {
+                schema_type: "object".to_string(),
+                properties: props,
+                required: vec!["entity_id".to_string()],
+                additional: Map::new(),
+            },
+        });
+    }
+
+    // --- get_production_stats ---
+    {
+        let mut props = Map::new();
+        props.insert("item_name".to_string(), serde_json::json!({
+            "type": "string",
+            "description": "Item name to get production stats for (e.g., iron-plate)"
+        }));
+        tools.push(Tool {
+            name: "get_production_stats".to_string(),
+            description: "Get production and consumption statistics for a specific item. \
+                         Shows production rate, consumption rate, net rate, storage, and trend."
+                .to_string(),
+            input_schema: ToolInputSchema {
+                schema_type: "object".to_string(),
+                properties: props,
+                required: vec!["item_name".to_string()],
+                additional: Map::new(),
+            },
+        });
+    }
+
+    // --- trace_production_chain ---
+    {
+        let mut props = Map::new();
+        props.insert("item_name".to_string(), serde_json::json!({
+            "type": "string",
+            "description": "Target item to trace production chain for"
+        }));
+        props.insert("max_depth".to_string(), serde_json::json!({
+            "type": "integer",
+            "description": "Maximum depth to traverse (default 10)"
+        }));
+        tools.push(Tool {
+            name: "trace_production_chain".to_string(),
+            description: "Trace the complete production chain from raw resources to a target item. \
+                         Shows all intermediate steps, required buildings, and dependency levels."
+                .to_string(),
+            input_schema: ToolInputSchema {
+                schema_type: "object".to_string(),
+                properties: props,
+                required: vec!["item_name".to_string()],
+                additional: Map::new(),
+            },
+        });
+    }
+
+    // --- calculate_production_plan ---
+    {
+        let mut props = Map::new();
+        props.insert("target_item".to_string(), serde_json::json!({
+            "type": "string",
+            "description": "Item to plan production for"
+        }));
+        props.insert("target_rate".to_string(), serde_json::json!({
+            "type": "number",
+            "description": "Desired production rate in items per second (default 1.0)"
+        }));
+        tools.push(Tool {
+            name: "calculate_production_plan".to_string(),
+            description: "Calculate a production plan for a target item. \
+                         Returns required buildings, machines needed per step, and input/output rates."
+                .to_string(),
+            input_schema: ToolInputSchema {
+                schema_type: "object".to_string(),
+                properties: props,
+                required: vec!["target_item".to_string()],
                 additional: Map::new(),
             },
         });

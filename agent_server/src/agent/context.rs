@@ -20,19 +20,27 @@ pub async fn build_context(
     context.push_str("QUERY TOOLS (read-only):\n");
     context.push_str("- get_player_info: Get position, inventory, health, crafting queue\n");
     context.push_str("- scan_area: Find entities (buildings, resources, trees) within a radius\n");
-    context.push_str("- find_nearest_resource: Locate nearest ore patch by type (iron-ore, copper-ore, coal, stone)\n\n");
+    context.push_str("- find_nearest_resource: Locate nearest ore patch by type (iron-ore, copper-ore, coal, stone)\n");
+    context.push_str("- get_inventory: Get contents of an entity's inventory (chest, furnace, assembler)\n");
+    context.push_str("- get_production_stats: Get production/consumption rates for an item\n\n");
 
     context.push_str("ACTION TOOLS (modify game state):\n");
     context.push_str("- move_to: Walk to a position (pathfinds around obstacles)\n");
     context.push_str("- mine_entity: Mine a resource/tree/rock or deconstruct a building (must be in reach)\n");
     context.push_str("- place_entity: Place a building from inventory (must have item and be in reach)\n");
-    context.push_str("- craft_item: Queue manual crafting of items (checks ingredients)\n\n");
+    context.push_str("- craft_item: Queue manual crafting of items (checks ingredients)\n");
+    context.push_str("- insert_item: Insert items from player inventory into an entity (fuel, input, chest)\n");
+    context.push_str("- take_item: Take items from an entity's output/chest into player inventory\n\n");
 
     context.push_str("KNOWLEDGE TOOLS (game reference):\n");
     context.push_str("- get_recipe: Look up recipe details (ingredients, products, crafting time)\n\n");
 
     context.push_str("VALIDATION TOOLS (check before acting):\n");
     context.push_str("- check_can_place: Verify if an entity can be placed at a location\n\n");
+
+    context.push_str("PLANNING TOOLS (analysis & strategy):\n");
+    context.push_str("- trace_production_chain: Show full dependency chain for an item (raw resources to final product)\n");
+    context.push_str("- calculate_production_plan: Calculate buildings needed for target production rate\n\n");
 
     // Current goal
     if let Some(goal) = current_goal {
@@ -111,11 +119,14 @@ pub async fn build_context(
 mod tests {
     #[test]
     fn test_context_contains_tool_descriptions() {
-        // Verify all Phase 2 tool names that should be in the context
+        // Verify all Phase 3 tool names that should be in the context
         let tool_names = vec![
             "get_player_info", "scan_area", "find_nearest_resource",
+            "get_inventory", "get_production_stats",
             "move_to", "mine_entity", "place_entity", "craft_item",
+            "insert_item", "take_item",
             "get_recipe", "check_can_place",
+            "trace_production_chain", "calculate_production_plan",
         ];
 
         // Build a representative context string (matching build_context output)
@@ -123,16 +134,23 @@ mod tests {
             QUERY TOOLS (read-only):\n\
             - get_player_info: Get position, inventory, health, crafting queue\n\
             - scan_area: Find entities (buildings, resources, trees) within a radius\n\
-            - find_nearest_resource: Locate nearest ore patch by type\n\n\
+            - find_nearest_resource: Locate nearest ore patch by type\n\
+            - get_inventory: Get contents of an entity's inventory\n\
+            - get_production_stats: Get production/consumption rates for an item\n\n\
             ACTION TOOLS (modify game state):\n\
             - move_to: Walk to a position\n\
             - mine_entity: Mine a resource/tree/rock or deconstruct a building\n\
             - place_entity: Place a building from inventory\n\
-            - craft_item: Queue manual crafting of items\n\n\
+            - craft_item: Queue manual crafting of items\n\
+            - insert_item: Insert items from player inventory into an entity\n\
+            - take_item: Take items from an entity into player inventory\n\n\
             KNOWLEDGE TOOLS (game reference):\n\
             - get_recipe: Look up recipe details\n\n\
             VALIDATION TOOLS (check before acting):\n\
-            - check_can_place: Verify if an entity can be placed";
+            - check_can_place: Verify if an entity can be placed\n\n\
+            PLANNING TOOLS (analysis & strategy):\n\
+            - trace_production_chain: Show full dependency chain\n\
+            - calculate_production_plan: Calculate buildings needed";
 
         for tool_name in &tool_names {
             assert!(context.contains(tool_name),
@@ -142,12 +160,15 @@ mod tests {
 
     #[test]
     fn test_tool_definition_count() {
-        // Phase 2 should have 9 tools total
+        // Phase 3 should have 15 tools total
         let tool_names = vec![
             "get_player_info", "scan_area", "find_nearest_resource",
+            "get_inventory", "get_production_stats",
             "move_to", "mine_entity", "place_entity", "craft_item",
+            "insert_item", "take_item",
             "get_recipe", "check_can_place",
+            "trace_production_chain", "calculate_production_plan",
         ];
-        assert_eq!(tool_names.len(), 9);
+        assert_eq!(tool_names.len(), 15);
     }
 }

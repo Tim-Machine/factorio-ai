@@ -1,0 +1,111 @@
+# Test Scenario: Iron Smelting - Automated Production
+# Phase 3 end-to-end validation scenario (Story 3-8)
+#
+# Goal: Build automated miner → furnace → chest iron plate production
+# This validates Phase 3 tools: insert_item, take_item, get_inventory,
+# get_production_stats, production planning, and multi-step sequences.
+#
+# Prerequisites:
+# - Factorio game with AI mod loaded
+# - Player has some starting materials or has completed Phase 2 scenario
+# - RCON enabled on port 27015
+
+name: "Iron Smelting - Automated"
+description: >
+  The AI agent builds an automated iron plate production setup:
+  burner-mining-drill on iron ore → stone-furnace → chest.
+  Validates Phase 3 tools: inventory management, production monitoring,
+  and planning logic.
+
+goal: "Build automated iron plate production: miner → furnace → chest"
+
+time_limit: 900  # seconds (15 minutes)
+
+success_criteria:
+  - type: entity_placed
+    entity: burner-mining-drill
+    min_count: 1
+    description: "At least 1 burner mining drill placed on iron ore"
+
+  - type: entity_placed
+    entity: stone-furnace
+    min_count: 1
+    description: "At least 1 stone furnace placed and fueled"
+
+  - type: production_rate
+    item: iron-plate
+    min_rate: 0.1
+    description: "Iron plates being produced at > 0.1/s"
+
+  - type: inventory_contains
+    item: iron-plate
+    min_count: 10
+    description: "At least 10 iron plates in storage"
+
+expected_tool_usage:
+  required:
+    - find_nearest_resource  # Find iron ore and coal
+    - move_to                # Navigate to locations
+    - mine_entity            # Mine resources manually
+    - craft_item             # Craft buildings
+    - place_entity           # Place miner, furnace, chest
+    - insert_item            # Fuel miner and furnace
+    - get_recipe             # Look up recipes
+    - get_production_stats   # Monitor output
+  optional:
+    - take_item              # Collect produced plates
+    - get_inventory          # Check entity inventories
+    - scan_area              # Explore surroundings
+    - check_can_place        # Validate before placing
+    - trace_production_chain # Understand dependencies
+    - calculate_production_plan  # Plan building counts
+
+expected_sequence:
+  1: "Get player info, scan surroundings"
+  2: "Plan production: calculate_production_plan for iron-plate"
+  3: "Find nearest iron ore patch"
+  4: "Find nearest coal patch (for fuel)"
+  5: "Mine stone (for furnace) and materials for miner"
+  6: "Craft stone-furnace and burner-mining-drill"
+  7: "Move to iron ore patch"
+  8: "Place burner-mining-drill on iron ore"
+  9: "Insert coal into miner (fuel)"
+  10: "Place stone-furnace near miner output"
+  11: "Insert coal into furnace (fuel)"
+  12: "Place chest near furnace output (optional)"
+  13: "Wait for mining and smelting to begin"
+  14: "Monitor production: get_production_stats"
+  15: "Verify iron plates accumulating"
+
+evaluation_metrics:
+  - name: goal_completion
+    description: "Is automated iron plate production running?"
+    weight: 1.0
+
+  - name: production_stability
+    description: "Is production sustained over 60 seconds?"
+    weight: 0.4
+    observation_period: 60  # seconds
+
+  - name: fuel_management
+    description: "Did the agent properly fuel all burner buildings?"
+    weight: 0.3
+
+  - name: time_efficiency
+    description: "How quickly was production established?"
+    weight: 0.2
+    target: 300  # seconds
+
+  - name: action_efficiency
+    description: "Minimize wasted actions"
+    weight: 0.1
+    max_actions: 150
+
+difficulty: beginner
+category: basic_automation
+tags:
+  - phase3
+  - smelting
+  - mining
+  - automation
+  - production_chain

@@ -376,4 +376,105 @@ function query.find_nearest_resource(params)
     }
 end
 
+-- Get production statistics for an item
+function query.get_production_stats(params)
+    local player_index = global.ai_agent.player_index
+    local player = game.players[player_index]
+
+    if not player or not player.valid then
+        return {success = false, error = "PlayerNotFound", message = "Player not found"}
+    end
+
+    if not params.item_name then
+        return {success = false, error = "InvalidParams", message = "Must provide item_name"}
+    end
+
+    local force = player.force
+    local item_name = params.item_name
+
+    -- Get production and consumption stats from force statistics
+    local item_production_stats = force.item_production_statistics
+    local fluid_production_stats = force.fluid_production_statistics
+
+    -- Try item stats first, then fluid
+    local production_count = item_production_stats.get_input_count(item_name)
+    local consumption_count = item_production_stats.get_output_count(item_name)
+
+    if production_count == 0 and consumption_count == 0 then
+        -- Try as fluid
+        production_count = fluid_production_stats.get_input_count(item_name)
+        consumption_count = fluid_production_stats.get_output_count(item_name)
+    end
+
+    -- Estimate rates from flow statistics (per 5 seconds by default)
+    local flow_precision_index = 1  -- 5 second precision
+    local production_flow = item_production_stats.get_flow_count{
+        name = item_name,
+        input = true,
+        precision_index = flow_precision_index,
+        count = false
+    }
+    local consumption_flow = item_production_stats.get_flow_count{
+        name = item_name,
+        input = false,
+        precision_index = flow_precision_index,
+        count = false
+    }
+
+    -- Count storage: scan nearby chests and machines
+    local total_stored = 0
+    local surface = player.surface
+    local storage_entities = surface.find_entities_filtered{
+        position = player.position,
+        radius = 200,
+        force = player.force
+    }
+
+    for _, entity in pairs(storage_entities) do
+        if entity.valid then
+            -- Check all possible inventories
+            local invs_to_check = {
+                defines.inventory.chest,
+                defines.inventory.furnace_result,
+                defines.inventory.furnace_source,
+                defines.inventory.assembling_machine_input,
+                defines.inventory.assembling_machine_output,
+            }
+            for _, inv_type in pairs(invs_to_check) do
+                local inv = entity.get_inventory(inv_type)
+                if inv and inv.valid then
+                    total_stored = total_stored + inv.get_item_count(item_name)
+                end
+            end
+        end
+    end
+
+    -- Determine trend
+    local net_rate = production_flow - consumption_flow
+    local trend = "stable"
+    if net_rate > 0.1 then
+        trend = "increasing"
+    elseif net_rate < -0.1 then
+        trend = "decreasing"
+    end
+
+    return {
+        success = true,
+        result = {
+            item_name = item_name,
+            production = {
+                total = production_count,
+                rate = production_flow
+            },
+            consumption = {
+                total = consumption_count,
+                rate = consumption_flow
+            },
+            net_rate = net_rate,
+            current_storage = total_stored,
+            trend = trend
+        }
+    }
+end
+
 return query
