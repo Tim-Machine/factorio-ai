@@ -442,6 +442,10 @@ function action.insert_item(params)
         return {success = false, error = "PlayerNotFound", message = "Player not found"}
     end
 
+    if not player.character or not player.character.valid then
+        return {success = false, error = "NoCharacter", message = "Player has no character (may need to respawn)"}
+    end
+
     -- Find entity
     if not params.entity_id then
         return {success = false, error = "InvalidParams", message = "Must provide entity_id"}
@@ -479,32 +483,42 @@ function action.insert_item(params)
         }
     end
 
-    -- Determine target inventory
+    -- Determine target inventory using type-checking (not or-chaining)
     local inventory_type = params.inventory_type or "input"
     local target_inv = nil
 
     if inventory_type == "fuel" then
         target_inv = entity.get_fuel_inventory()
     elseif inventory_type == "input" then
-        -- Try input first, then main for chests
-        target_inv = entity.get_inventory(defines.inventory.furnace_source)
-            or entity.get_inventory(defines.inventory.assembling_machine_input)
-            or entity.get_inventory(defines.inventory.chest)
+        -- Type-specific input resolution
+        if entity.type == "furnace" then
+            target_inv = entity.get_inventory(defines.inventory.furnace_source)
+        elseif entity.type == "assembling-machine" then
+            target_inv = entity.get_inventory(defines.inventory.assembling_machine_input)
+        elseif entity.type == "container" or entity.type == "logistic-container" then
+            target_inv = entity.get_inventory(defines.inventory.chest)
+        elseif entity.type == "mining-drill" then
+            target_inv = entity.get_fuel_inventory()
+        elseif entity.type == "lab" then
+            target_inv = entity.get_inventory(defines.inventory.lab_input)
+        end
     elseif inventory_type == "main" then
         target_inv = entity.get_inventory(defines.inventory.chest)
     else
         -- Auto-detect based on entity type
         if entity.type == "furnace" then
-            target_inv = entity.get_fuel_inventory() or entity.get_inventory(defines.inventory.furnace_source)
+            target_inv = entity.get_fuel_inventory()
         elseif entity.type == "container" or entity.type == "logistic-container" then
             target_inv = entity.get_inventory(defines.inventory.chest)
         elseif entity.type == "assembling-machine" then
             target_inv = entity.get_inventory(defines.inventory.assembling_machine_input)
+        elseif entity.type == "mining-drill" then
+            target_inv = entity.get_fuel_inventory()
         end
     end
 
     if not target_inv or not target_inv.valid then
-        return {success = false, error = "NoInventory", message = "Entity has no suitable inventory"}
+        return {success = false, error = "NoInventory", message = "Entity has no suitable inventory for type: " .. entity.type}
     end
 
     local player_inv = player.get_main_inventory()
@@ -559,6 +573,10 @@ function action.take_item(params)
         return {success = false, error = "PlayerNotFound", message = "Player not found"}
     end
 
+    if not player.character or not player.character.valid then
+        return {success = false, error = "NoCharacter", message = "Player has no character (may need to respawn)"}
+    end
+
     if not params.entity_id then
         return {success = false, error = "InvalidParams", message = "Must provide entity_id"}
     end
@@ -595,26 +613,37 @@ function action.take_item(params)
         }
     end
 
-    -- Determine source inventory
+    -- Determine source inventory using type-checking (not or-chaining)
     local inventory_type = params.inventory_type or "output"
     local source_inv = nil
 
     if inventory_type == "output" then
-        source_inv = entity.get_inventory(defines.inventory.furnace_result)
-            or entity.get_inventory(defines.inventory.assembling_machine_output)
-            or entity.get_inventory(defines.inventory.chest)
+        -- Type-specific output resolution
+        if entity.type == "furnace" then
+            source_inv = entity.get_inventory(defines.inventory.furnace_result)
+        elseif entity.type == "assembling-machine" then
+            source_inv = entity.get_inventory(defines.inventory.assembling_machine_output)
+        elseif entity.type == "mining-drill" then
+            source_inv = entity.get_inventory(defines.inventory.mining_drill_output)
+        elseif entity.type == "container" or entity.type == "logistic-container" then
+            source_inv = entity.get_inventory(defines.inventory.chest)
+        elseif entity.type == "lab" then
+            source_inv = entity.get_inventory(defines.inventory.lab_input)
+        end
     elseif inventory_type == "main" then
         source_inv = entity.get_inventory(defines.inventory.chest)
     elseif inventory_type == "fuel" then
         source_inv = entity.get_fuel_inventory()
     else
-        -- Auto-detect
+        -- Auto-detect fallback (same type-checking approach)
         if entity.type == "furnace" then
             source_inv = entity.get_inventory(defines.inventory.furnace_result)
         elseif entity.type == "container" or entity.type == "logistic-container" then
             source_inv = entity.get_inventory(defines.inventory.chest)
         elseif entity.type == "assembling-machine" then
             source_inv = entity.get_inventory(defines.inventory.assembling_machine_output)
+        elseif entity.type == "mining-drill" then
+            source_inv = entity.get_inventory(defines.inventory.mining_drill_output)
         end
     end
 
@@ -955,12 +984,12 @@ function action.rotate_entity(params)
                 entity.belt_to_ground_type = "input"
             end
         else
-            -- Rotate 180 degrees
-            entity.direction = (entity.direction + 4) % 8
+            -- Rotate 180 degrees (Factorio 2.0: 16 directions, so +8 = 180°)
+            entity.direction = (entity.direction + 8) % 16
         end
     else
-        -- Rotate clockwise (default)
-        entity.direction = (entity.direction + 2) % 8
+        -- Rotate clockwise 90° (Factorio 2.0: 16 directions, so +4 = 90°)
+        entity.direction = (entity.direction + 4) % 16
     end
 
     -- Map direction number back to string
@@ -1048,6 +1077,105 @@ function action.start_research(params)
             prerequisites_met = true,
             already_researched = false,
             started = true
+        }
+    }
+end
+
+-- Clear all removable obstacles (trees, rocks) in an area. Skips cliffs.
+function action.clear_obstacles(params)
+    local player_index = storage.ai_agent.player_index or 1
+    local player = game.players[player_index]
+
+    if not player or not player.valid then
+        return {
+            success = false,
+            error = "PlayerNotFound",
+            message = "Player not found or invalid"
+        }
+    end
+
+    local surface = player.surface
+    local center_x = params.center and params.center.x or player.position.x
+    local center_y = params.center and params.center.y or player.position.y
+    local radius = params.radius or 30
+
+    -- Clamp radius
+    if radius > 100 then radius = 100 end
+    if radius <= 0 then radius = 30 end
+
+    local area = {
+        {center_x - radius, center_y - radius},
+        {center_x + radius, center_y + radius}
+    }
+
+    local cleared = {}
+    local failed = {}
+    local skipped = {}
+
+    -- Find removable obstacles (trees and rocks)
+    local trees = surface.find_entities_filtered{
+        area = area,
+        type = "tree"
+    }
+    local rocks = surface.find_entities_filtered{
+        area = area,
+        name = {"rock-big", "rock-huge", "sand-rock-big"}
+    }
+
+    -- Combine into a single list
+    local to_clear = {}
+    for _, tree in pairs(trees) do table.insert(to_clear, tree) end
+    for _, rock in pairs(rocks) do table.insert(to_clear, rock) end
+
+    -- Mine each obstacle
+    for _, entity in pairs(to_clear) do
+        if entity.valid then
+            local mine_success = player.mine_entity(entity, true)
+            if mine_success then
+                table.insert(cleared, {
+                    entity_id = entity.unit_number,
+                    type = entity.type == "tree" and "tree" or "rock",
+                    name = entity.name,
+                    position = {x = entity.position.x, y = entity.position.y}
+                })
+            else
+                table.insert(failed, {
+                    entity_id = entity.unit_number,
+                    type = entity.type == "tree" and "tree" or "rock",
+                    name = entity.name,
+                    position = {x = entity.position.x, y = entity.position.y},
+                    reason = "Mining failed"
+                })
+            end
+        end
+    end
+
+    -- Report cliffs as skipped
+    local cliffs = surface.find_entities_filtered{
+        area = area,
+        type = "cliff"
+    }
+    for _, cliff in pairs(cliffs) do
+        table.insert(skipped, {
+            entity_id = cliff.unit_number,
+            type = "cliff",
+            name = cliff.name,
+            position = {x = cliff.position.x, y = cliff.position.y},
+            reason = "Requires cliff explosives"
+        })
+    end
+
+    return {
+        success = true,
+        result = {
+            cleared = cleared,
+            failed = failed,
+            skipped = skipped,
+            counts = {
+                cleared = #cleared,
+                failed = #failed,
+                skipped = #skipped
+            }
         }
     }
 end

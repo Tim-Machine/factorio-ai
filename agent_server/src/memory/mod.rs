@@ -187,6 +187,9 @@ pub struct WorkingMemory {
     #[allow(dead_code)]
     pub completed_sequences: Vec<ActionSequence>,
     pub recent_actions: Vec<(String, serde_json::Value)>,
+    /// Tool names per LLM response batch, for loop detection at the response level.
+    /// Each entry is the sorted list of tool names from one LLM response.
+    pub recent_batches: Vec<Vec<String>>,
 }
 
 impl WorkingMemory {
@@ -199,6 +202,7 @@ impl WorkingMemory {
         self.active_sequences.push(sequence);
     }
 
+    #[allow(dead_code)]
     pub fn get_active_sequence(&self) -> Option<&ActionSequence> {
         self.active_sequences.last()
     }
@@ -215,11 +219,57 @@ impl WorkingMemory {
         }
     }
 
+    /// Record a single tool action (kept for backward compat / unit tests).
+    #[allow(dead_code)]
     pub fn record_action(&mut self, tool: String, result: serde_json::Value) {
         self.recent_actions.push((tool, result));
         // Keep last 50 actions
         if self.recent_actions.len() > 50 {
             self.recent_actions.remove(0);
+        }
+    }
+
+    /// Record a batch of tool calls from a single LLM response.
+    /// Stores individual actions for history, and one batch entry for loop detection.
+    pub fn record_action_batch(&mut self, tools: Vec<(String, serde_json::Value)>) {
+        // Record individual actions for history
+        for (tool, result) in &tools {
+            self.recent_actions.push((tool.clone(), result.clone()));
+        }
+
+        // Record one batch entry for loop detection (sorted for stable comparison)
+        let mut batch_names: Vec<String> = tools.iter().map(|(t, _)| t.clone()).collect();
+        batch_names.sort();
+        self.recent_batches.push(batch_names);
+
+        // Keep bounded
+        while self.recent_actions.len() > 50 {
+            self.recent_actions.remove(0);
+        }
+        while self.recent_batches.len() > 20 {
+            self.recent_batches.remove(0);
+        }
+    }
+
+    /// Detect if the agent is stuck in a loop at the LLM response level.
+    /// Returns the tool name if the last `window` **batches** have identical tool sets.
+    /// This prevents false positives from parallel calls in a single response
+    /// (e.g., 3 find_nearest_resource calls for different resources in one response).
+    pub fn detect_loop(&self, window: usize) -> Option<String> {
+        if self.recent_batches.len() < window {
+            return None;
+        }
+        let last_n: Vec<&Vec<String>> = self.recent_batches
+            .iter()
+            .rev()
+            .take(window)
+            .collect();
+        // Check if all batches are identical
+        if last_n.iter().all(|batch| *batch == last_n[0]) {
+            // Return a representative tool name for the warning message
+            Some(last_n[0].join(", "))
+        } else {
+            None
         }
     }
 }
@@ -280,7 +330,70 @@ mod tests {
         memory.start_sequence(seq);
         assert!(memory.get_active_sequence().is_some());
 
-        memory.record_action("move_to".to_string(), serde_json::json!({}));
+        memory.record_action_batch(vec![
+            ("move_to".to_string(), serde_json::json!({})),
+        ]);
         assert_eq!(memory.recent_actions.len(), 1);
+        assert_eq!(memory.recent_batches.len(), 1);
+    }
+
+    #[test]
+    fn test_detect_loop_parallel_calls_no_false_positive() {
+        // 3 parallel find_nearest_resource calls in ONE response should NOT trigger
+        let mut memory = WorkingMemory::new();
+        memory.record_action_batch(vec![
+            ("find_nearest_resource".to_string(), serde_json::json!({"resource_type": "iron-ore"})),
+            ("find_nearest_resource".to_string(), serde_json::json!({"resource_type": "coal"})),
+            ("find_nearest_resource".to_string(), serde_json::json!({"resource_type": "stone"})),
+        ]);
+        // Only 1 batch, so detect_loop(3) should NOT fire
+        assert!(memory.detect_loop(3).is_none());
+    }
+
+    #[test]
+    fn test_detect_loop_repeated_batches_triggers() {
+        // 3 separate responses each calling find_nearest_resource once SHOULD trigger
+        let mut memory = WorkingMemory::new();
+        memory.record_action_batch(vec![
+            ("find_nearest_resource".to_string(), serde_json::json!({})),
+        ]);
+        memory.record_action_batch(vec![
+            ("find_nearest_resource".to_string(), serde_json::json!({})),
+        ]);
+        memory.record_action_batch(vec![
+            ("find_nearest_resource".to_string(), serde_json::json!({})),
+        ]);
+        assert!(memory.detect_loop(3).is_some());
+        let stuck = memory.detect_loop(3).unwrap();
+        assert!(stuck.contains("find_nearest_resource"));
+    }
+
+    #[test]
+    fn test_detect_loop_mixed_batches_no_trigger() {
+        // Different tools across responses should NOT trigger
+        let mut memory = WorkingMemory::new();
+        memory.record_action_batch(vec![
+            ("find_nearest_resource".to_string(), serde_json::json!({})),
+        ]);
+        memory.record_action_batch(vec![
+            ("place_entity".to_string(), serde_json::json!({})),
+        ]);
+        memory.record_action_batch(vec![
+            ("insert_item".to_string(), serde_json::json!({})),
+        ]);
+        assert!(memory.detect_loop(3).is_none());
+    }
+
+    #[test]
+    fn test_detect_loop_identical_multi_tool_batches() {
+        // Same multi-tool batch repeated 3 times SHOULD trigger
+        let mut memory = WorkingMemory::new();
+        for _ in 0..3 {
+            memory.record_action_batch(vec![
+                ("check_can_place".to_string(), serde_json::json!({})),
+                ("scan_area".to_string(), serde_json::json!({})),
+            ]);
+        }
+        assert!(memory.detect_loop(3).is_some());
     }
 }

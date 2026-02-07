@@ -9,6 +9,11 @@ local action_handlers = require("api.action")
 local knowledge_handlers = require("api.knowledge")
 local validation_handlers = require("api.validation")
 
+-- GUI modules
+local gui_state = require("gui.state")
+local gui_main = require("gui.main")
+local gui_events = require("gui.events")
+
 -- Initialize storage state (persists across saves)
 script.on_init(function()
     util.log("Factorio AI Agent mod initializing...")
@@ -18,8 +23,12 @@ script.on_init(function()
         player_index = 1,
         version = "0.1.0",
         initialized_at = game.tick,
-        request_count = 0
+        request_count = 0,
+        paused = false,
     }
+
+    -- Initialize GUI state
+    gui_state.initialize()
 
     util.log("Initialization complete")
 end)
@@ -29,9 +38,24 @@ script.on_load(function()
     util.log("Factorio AI Agent mod loaded")
 end)
 
+-- Player joined: create GUI if needed
+script.on_event(defines.events.on_player_joined_game, function(event)
+    local player = game.players[event.player_index]
+    if player and player.valid then
+        gui_state.ensure()
+        local prefs = gui_state.get_player_prefs(player.index)
+        if prefs.visible then
+            gui_main.create(player)
+        end
+    end
+end)
+
 -- Configuration changes
 script.on_configuration_changed(function(data)
     util.log("Configuration changed, mod version: " .. storage.ai_agent.version)
+
+    -- Ensure GUI state exists after configuration changes
+    gui_state.ensure()
 
     -- Handle version migrations if needed
     if data.mod_changes and data.mod_changes["factorio-ai-agent"] then
@@ -39,6 +63,9 @@ script.on_configuration_changed(function(data)
         local new_version = data.mod_changes["factorio-ai-agent"].new_version
         util.log(string.format("Migrating from %s to %s", old_version or "none", new_version))
     end
+
+    -- Rebuild GUIs after config change
+    gui_main.create_all()
 end)
 
 -- Periodic tick (every second)
@@ -47,6 +74,26 @@ script.on_nth_tick(60, function(event)
         -- API requests are processed via RCON remote interface
         -- No periodic processing needed
     end
+end)
+
+-- GUI update tick (every 30 ticks = ~0.5 seconds)
+script.on_nth_tick(30, function(event)
+    gui_main.update_all()
+end)
+
+-- Hotkey handler (Shift+A toggle)
+script.on_event("ai-toggle-gui", function(event)
+    gui_events.on_toggle_gui(event)
+end)
+
+-- GUI click handler
+script.on_event(defines.events.on_gui_click, function(event)
+    gui_events.on_gui_click(event)
+end)
+
+-- GUI dropdown selection handler
+script.on_event(defines.events.on_gui_selection_state_changed, function(event)
+    gui_events.on_gui_selection_state_changed(event)
 end)
 
 -- Movement update tick (every 10 ticks, ~6 times per second)
@@ -218,7 +265,105 @@ remote.add_interface("ai_agent", {
             enabled = storage.ai_agent.enabled,
             request_count = storage.ai_agent.request_count
         })
-    end
+    end,
+
+    -- GUI: Update status display (called by agent server via RCON)
+    update_status = function(json_str)
+        gui_state.ensure()
+        local success, data = pcall(helpers.json_to_table, json_str)
+        if not success or not data then
+            return helpers.table_to_json({success = false, error = "Invalid JSON"})
+        end
+
+        local gs = storage.ai_agent.gui_state
+        if data.status then gs.status = data.status end
+        if data.current_action then gs.current_action = data.current_action end
+        if data.current_goal then gs.current_goal = data.current_goal end
+        if data.api_connected ~= nil then gs.api_connected = data.api_connected end
+        gs.last_decision_tick = game.tick
+
+        return helpers.table_to_json({success = true})
+    end,
+
+    -- GUI: Update action queue (called by agent server via RCON)
+    update_action_queue = function(json_str)
+        gui_state.ensure()
+        local success, data = pcall(helpers.json_to_table, json_str)
+        if not success or not data then
+            return helpers.table_to_json({success = false, error = "Invalid JSON"})
+        end
+
+        if data.queue then
+            storage.ai_agent.action_queue = data.queue
+        end
+
+        return helpers.table_to_json({success = true})
+    end,
+
+    -- GUI: Log a decision (called by agent server via RCON)
+    log_decision = function(json_str)
+        gui_state.ensure()
+        local success, data = pcall(helpers.json_to_table, json_str)
+        if not success or not data then
+            return helpers.table_to_json({success = false, error = "Invalid JSON"})
+        end
+
+        data.tick = game.tick
+        gui_state.add_decision(data)
+
+        return helpers.table_to_json({success = true})
+    end,
+
+    -- GUI: Add an alert (called by agent server via RCON)
+    add_alert = function(json_str)
+        gui_state.ensure()
+        local success, data = pcall(helpers.json_to_table, json_str)
+        if not success or not data then
+            return helpers.table_to_json({success = false, error = "Invalid JSON"})
+        end
+
+        data.tick = game.tick
+        gui_state.add_alert(data)
+
+        return helpers.table_to_json({success = true})
+    end,
+
+    -- GUI: Get GUI control state (agent server reads pause/stop/speed settings)
+    get_gui_state = function()
+        gui_state.ensure()
+        return helpers.table_to_json({
+            success = true,
+            result = {
+                enabled = storage.ai_agent.enabled,
+                paused = storage.ai_agent.paused or false,
+                decision_interval = storage.ai_agent.gui_state and storage.ai_agent.gui_state.decision_interval or 5,
+                status = storage.ai_agent.gui_state and storage.ai_agent.gui_state.status or "disconnected",
+            }
+        })
+    end,
+
+    -- GUI: Set agent control state (from GUI actions, also callable via RCON)
+    set_agent_control = function(json_str)
+        gui_state.ensure()
+        local success, data = pcall(helpers.json_to_table, json_str)
+        if not success or not data then
+            return helpers.table_to_json({success = false, error = "Invalid JSON"})
+        end
+
+        if data.enabled ~= nil then
+            storage.ai_agent.enabled = data.enabled
+        end
+        if data.paused ~= nil then
+            storage.ai_agent.paused = data.paused
+        end
+        if data.decision_interval then
+            if storage.ai_agent.gui_state then
+                storage.ai_agent.gui_state.decision_interval = data.decision_interval
+            end
+        end
+
+        return helpers.table_to_json({success = true})
+    end,
 })
 
 -- Health check command
@@ -665,4 +810,93 @@ commands.add_command("ai-test-tech-info", "Test get_technology_info knowledge to
     local result = remote.call("ai_agent", "execute", request)
     player.print("=== Technology Info Result ===")
     player.print(result)
+end)
+
+-- ============================================================================
+-- Phase 7: GUI Test Commands
+-- ============================================================================
+
+-- Test GUI creation
+commands.add_command("ai-test-gui-create", "Test: Create AI GUI panel", function(cmd)
+    local player = game.players[cmd.player_index]
+    gui_state.ensure()
+    local prefs = gui_state.get_player_prefs(player.index)
+    prefs.visible = true
+    prefs.minimized = false
+    gui_main.destroy(player)
+    gui_main.create(player)
+    player.print("GUI panel created")
+end)
+
+-- Test GUI update with sample data
+commands.add_command("ai-test-gui-update", "Test: Push sample data to GUI", function(cmd)
+    local player = game.players[cmd.player_index]
+    gui_state.ensure()
+
+    -- Set sample status
+    storage.ai_agent.gui_state.status = "running"
+    storage.ai_agent.gui_state.current_action = "Placing stone-furnace at (10, -5)"
+    storage.ai_agent.gui_state.current_goal = "Build automated iron smelting setup"
+    storage.ai_agent.gui_state.last_decision_tick = game.tick
+    storage.ai_agent.gui_state.api_connected = true
+    storage.ai_agent.enabled = true
+
+    -- Sample action queue
+    storage.ai_agent.action_queue = {
+        {action = "place_entity", summary = "Place stone-furnace", status = "executing", description = "Placing furnace at (10, -5)"},
+        {action = "move_to", summary = "Move to iron ore", status = "queued", description = "Walk to iron patch"},
+        {action = "place_entity", summary = "Place burner-mining-drill", status = "queued", description = "Place drill on iron ore"},
+        {action = "insert_item", summary = "Fuel drill with coal", status = "blocked", description = "Waiting for drill placement"},
+        {action = "craft_item", summary = "Craft transport-belt x10", status = "queued"},
+    }
+
+    -- Sample decision history
+    gui_state.add_decision({
+        action = "place_entity: stone-furnace",
+        outcome = "success",
+        reasoning = "Need furnace for iron smelting",
+        category = "Build",
+    })
+    gui_state.add_decision({
+        action = "move_to: (25, -10)",
+        outcome = "success",
+        reasoning = "Moving to iron ore patch for mining drill placement",
+        category = "Logistics",
+    })
+    gui_state.add_decision({
+        action = "craft_item: burner-mining-drill",
+        outcome = "failure",
+        reasoning = "Attempted to craft drill but missing iron plates",
+        category = "Build",
+    })
+
+    -- Sample alerts
+    gui_state.add_alert({
+        severity = "info",
+        message = "Agent started new goal",
+        details = "Goal: Build automated iron smelting",
+    })
+    gui_state.add_alert({
+        severity = "warning",
+        message = "Low iron plate count (2 remaining)",
+        details = "Consider mining more iron ore",
+    })
+    gui_state.add_alert({
+        severity = "error",
+        message = "Failed to place entity: collision",
+        details = "stone-furnace at (5, 3) blocked by existing entity",
+    })
+
+    -- Rebuild GUI
+    gui_main.rebuild(player)
+    player.print("GUI updated with sample data")
+end)
+
+-- Test GUI destroy
+commands.add_command("ai-test-gui-destroy", "Test: Destroy AI GUI panel", function(cmd)
+    local player = game.players[cmd.player_index]
+    gui_main.destroy(player)
+    local prefs = gui_state.get_player_prefs(player.index)
+    prefs.visible = false
+    player.print("GUI panel destroyed")
 end)

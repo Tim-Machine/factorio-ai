@@ -20,18 +20,25 @@ use async_openai::{
     },
 };
 use std::sync::Arc;
+use std::sync::atomic::{AtomicU64, Ordering};
 use std::time::{Duration, Instant};
 use tokio::sync::RwLock;
 use tracing::{debug, info, instrument, warn};
 
+use crate::execution::action_queue::{ActionPlan, PlanStatus};
+use crate::execution::error_handler;
+use crate::execution::plan_validator::PlanValidator;
+use crate::execution::progress_reporter::ProgressReporter;
+use crate::execution::queue_executor::QueueExecutor;
 use crate::graph::GraphClient;
 use crate::memory::WorkingMemory;
 use crate::mod_client::{
-    ModClient, ScanAreaResult, Position,
+    ModClient, ScanAreaResult, Position, GuiQueueItem,
     MoveToParams, MineEntityParams, PlaceEntityParams, CraftItemParams,
     FindNearestResourceParams, CheckCanPlaceParams,
     InsertItemParams, TakeItemParams, GetInventoryParams, GetProductionStatsParams,
     SetRecipeParams, RotateEntityParams, StartResearchParams,
+    ScanObstaclesParams, ClearObstaclesParams,
 };
 
 pub mod context;
@@ -63,6 +70,19 @@ pub struct Agent {
     conversation_history: Arc<RwLock<Vec<ChatCompletionRequestMessage>>>,
     /// Flag set when LLM calls goal_complete - stops all further API calls
     goal_completed: Arc<RwLock<bool>>,
+
+    // Phase 4.5: Action queue system
+    queue_executor: Arc<QueueExecutor>,
+    plan_validator: Arc<PlanValidator>,
+    progress_reporter: Arc<RwLock<ProgressReporter>>,
+
+    /// Monotonic decision step counter for log correlation
+    decision_step_count: Arc<AtomicU64>,
+
+    /// Max tool-use rounds per decision step (from config)
+    max_tool_rounds: usize,
+    /// Whether to write full LLM request/response JSON to logs/ directory
+    llm_debug_log: bool,
 }
 
 impl Clone for Agent {
@@ -80,6 +100,12 @@ impl Clone for Agent {
             system_prompt: self.system_prompt.clone(),
             conversation_history: Arc::clone(&self.conversation_history),
             goal_completed: Arc::clone(&self.goal_completed),
+            queue_executor: Arc::clone(&self.queue_executor),
+            plan_validator: Arc::clone(&self.plan_validator),
+            progress_reporter: Arc::clone(&self.progress_reporter),
+            decision_step_count: Arc::clone(&self.decision_step_count),
+            max_tool_rounds: self.max_tool_rounds,
+            llm_debug_log: self.llm_debug_log,
         }
     }
 }
@@ -92,6 +118,8 @@ impl Agent {
         mod_client: Arc<ModClient>,
         graph_client: Arc<GraphClient>,
         tick_rate: f64,
+        max_tool_rounds: usize,
+        llm_debug_log: bool,
     ) -> Result<Self> {
         info!("Initializing agent...");
 
@@ -103,6 +131,11 @@ impl Agent {
         info!("Grok API client configured (base: {})", grok_api_base);
 
         let system_prompt = context::build_system_prompt();
+
+        // Phase 4.5: Initialize action queue system
+        let queue_executor = Arc::new(QueueExecutor::new(Arc::clone(&mod_client)));
+        let plan_validator = Arc::new(PlanValidator::new());
+        let progress_reporter = Arc::new(RwLock::new(ProgressReporter::new()));
 
         Ok(Self {
             client: Arc::new(client),
@@ -117,6 +150,12 @@ impl Agent {
             system_prompt,
             conversation_history: Arc::new(RwLock::new(Vec::new())),
             goal_completed: Arc::new(RwLock::new(false)),
+            queue_executor,
+            plan_validator,
+            progress_reporter,
+            decision_step_count: Arc::new(AtomicU64::new(0)),
+            max_tool_rounds,
+            llm_debug_log,
         })
     }
 
@@ -137,6 +176,31 @@ impl Agent {
         {
             let mut state = self.state.write().await;
             *state = AgentState::Running;
+        }
+
+        // Per-run cleanup of LLM debug logs
+        if self.llm_debug_log {
+            let logs_dir = std::path::Path::new("logs");
+            if logs_dir.exists() {
+                if let Ok(entries) = std::fs::read_dir(logs_dir) {
+                    let mut removed = 0;
+                    for entry in entries.flatten() {
+                        let name = entry.file_name();
+                        let name_str = name.to_string_lossy();
+                        if name_str.starts_with("llm_step") && name_str.ends_with(".json") {
+                            if std::fs::remove_file(entry.path()).is_ok() {
+                                removed += 1;
+                            }
+                        }
+                    }
+                    if removed > 0 {
+                        info!("Cleaned up {} previous LLM debug log files", removed);
+                    }
+                }
+            } else {
+                std::fs::create_dir_all(logs_dir).ok();
+            }
+            info!("LLM debug logging enabled — writing to logs/ directory");
         }
 
         info!("Starting agent loop...");
@@ -264,12 +328,14 @@ impl Agent {
         }
 
         let start_time = Instant::now();
-        debug!("Starting decision step");
+        let step_num = self.decision_step_count.fetch_add(1, Ordering::Relaxed) + 1;
+        info!("══════ Decision Step {} ══════", step_num);
 
         let mut metrics = DecisionMetrics::new();
         let mut total_input_tokens: usize = 0;
         let mut total_output_tokens: usize = 0;
         let mut tool_call_count: usize = 0;
+        let mut round_count: usize = 0;
 
         // 1. Initialize conversation if empty (first step for this goal)
         {
@@ -299,7 +365,7 @@ impl Agent {
         }
 
         // 2. Tool-use conversation loop (LLM may call tools, we send results back)
-        let max_tool_rounds = 10; // Safety limit per decision step
+        let max_tool_rounds = self.max_tool_rounds;
         for _round in 0..max_tool_rounds {
             // Build API request from conversation history
             let tools = build_tool_definitions()?;
@@ -314,17 +380,69 @@ impl Agent {
                 .build()?;
             drop(history);
 
-            debug!("Sending request to Grok API (round {})...", _round + 1);
+            info!("Sending request to LLM API (round {})...", _round + 1);
+
+            // Debug: write full request to file
+            if self.llm_debug_log {
+                let history = self.conversation_history.read().await;
+                let log_data = serde_json::json!({
+                    "step": step_num,
+                    "round": _round + 1,
+                    "model": &self.model,
+                    "message_count": history.len(),
+                    "messages": *history,
+                });
+                drop(history);
+                let log_path = format!("logs/llm_step{}_round{}_request.json", step_num, _round + 1);
+                if let Err(e) = std::fs::write(&log_path, serde_json::to_string_pretty(&log_data).unwrap_or_default()) {
+                    debug!("Failed to write LLM debug log {}: {:?}", log_path, e);
+                } else {
+                    info!("LLM request logged to {}", log_path);
+                }
+            }
+
+            let llm_start = std::time::Instant::now();
             let response = self.client
                 .chat()
                 .create(request)
                 .await
                 .context("Grok API call failed")?;
+            let llm_elapsed = llm_start.elapsed();
+
+            // Debug: write full response to file
+            if self.llm_debug_log {
+                let log_data = serde_json::json!({
+                    "step": step_num,
+                    "round": _round + 1,
+                    "elapsed_ms": llm_elapsed.as_millis(),
+                    "usage": &response.usage,
+                    "choices": &response.choices,
+                });
+                let log_path = format!("logs/llm_step{}_round{}_response.json", step_num, _round + 1);
+                if let Err(e) = std::fs::write(&log_path, serde_json::to_string_pretty(&log_data).unwrap_or_default()) {
+                    debug!("Failed to write LLM debug log {}: {:?}", log_path, e);
+                } else {
+                    info!("LLM response logged to {}", log_path);
+                }
+            }
 
             // Track token usage across all rounds
             if let Some(usage) = &response.usage {
                 total_input_tokens += usage.prompt_tokens as usize;
                 total_output_tokens += usage.completion_tokens as usize;
+                info!(
+                    "LLM responded in {:.1}s | tokens: {} in / {} out | finish_reason: {:?}",
+                    llm_elapsed.as_secs_f64(),
+                    usage.prompt_tokens,
+                    usage.completion_tokens,
+                    response.choices.first().map(|c| &c.finish_reason),
+                );
+            } else {
+                info!(
+                    "LLM responded in {:.1}s | no usage data | finish_reason: {:?}",
+                    llm_elapsed.as_secs_f64(),
+                    response.choices.first().map(|c| &c.finish_reason),
+                );
             }
 
             // Get the first choice
@@ -352,14 +470,31 @@ impl Agent {
 
             // Check finish reason - if not tool_calls, this decision step is done
             if choice.finish_reason != Some(FinishReason::ToolCalls) {
-                debug!("LLM finished (finish_reason: {:?}), ending decision step", choice.finish_reason);
+                info!("LLM finished with {:?} — ending decision step (no more tool calls)", choice.finish_reason);
                 break;
             }
 
             // Extract tool calls and execute them
             let tool_calls = choice.message.tool_calls.clone().unwrap_or_default();
+            round_count += 1;
+
+            // Log round summary with tool names
+            {
+                let tool_names: Vec<String> = tool_calls.iter().filter_map(|tc| {
+                    match tc {
+                        ChatCompletionMessageToolCalls::Function(f) => Some(f.function.name.clone()),
+                        _ => None,
+                    }
+                }).collect();
+                info!("Round {}: LLM returned {} tool call(s): [{}]",
+                    round_count,
+                    tool_names.len(),
+                    tool_names.join(", ")
+                );
+            }
 
             let mut tool_result_messages: Vec<ChatCompletionRequestMessage> = Vec::new();
+            let mut batch_actions: Vec<(String, serde_json::Value)> = Vec::new();
 
             for tool_call_item in &tool_calls {
                 // Extract the function tool call from the enum
@@ -374,7 +509,12 @@ impl Agent {
                 let tool_input: serde_json::Value = serde_json::from_str(&func_call.function.arguments)
                     .unwrap_or(serde_json::json!({}));
 
-                info!("Executing tool: {} (id: {})", tool_name, tool_id);
+                let param_summary = summarize_tool_params(tool_name, &tool_input);
+                if param_summary.is_empty() {
+                    info!("Executing tool: {} [id: {}]", tool_name, tool_id);
+                } else {
+                    info!("Executing tool: {} ({}) [id: {}]", tool_name, param_summary, tool_id);
+                }
 
                 // Push current action to GUI (non-blocking, fire-and-forget)
                 let goal_text = self.current_goal.read().await.clone().unwrap_or_default();
@@ -406,10 +546,13 @@ impl Agent {
                     break;
                 }
 
-                // Execute regular tool
+                // Execute regular tool with timing
+                let tool_start = Instant::now();
                 match self.execute_tool(tool_name, tool_input.clone()).await {
                     Ok(result) => {
-                        info!("Tool {} succeeded", tool_name);
+                        let elapsed_ms = tool_start.elapsed().as_millis();
+                        info!("Tool {} succeeded in {}ms: {}", tool_name, elapsed_ms, summarize_tool_result(tool_name, &result));
+                        batch_actions.push((tool_name.to_string(), result.clone()));
                         let result_str = serde_json::to_string(&result)
                             .unwrap_or_else(|_| "{}".to_string());
                         tool_result_messages.push(ChatCompletionRequestMessage::Tool(
@@ -420,7 +563,9 @@ impl Agent {
                         ));
                     }
                     Err(e) => {
-                        warn!("Tool {} failed: {:?}", tool_name, e);
+                        let elapsed_ms = tool_start.elapsed().as_millis();
+                        warn!("Tool {} failed in {}ms: {:?}", tool_name, elapsed_ms, e);
+                        batch_actions.push((tool_name.to_string(), serde_json::json!({"error": e.to_string()})));
                         tool_result_messages.push(ChatCompletionRequestMessage::Tool(
                             ChatCompletionRequestToolMessageArgs::default()
                                 .content(format!("Error: {}", e))
@@ -430,28 +575,37 @@ impl Agent {
                     }
                 }
 
-                // Loop detection: check if agent is stuck
-                let memory = self.working_memory.read().await;
-                if let Some(stuck_tool) = memory.detect_loop(5) {
-                    drop(memory);
-                    warn!("Loop detected: {} called 5 times in a row. Force-stopping.", stuck_tool);
-                    *self.goal_completed.write().await = true;
-                    self.stop().await;
-                    break;
-                } else if let Some(stuck_tool) = memory.detect_loop(3) {
-                    drop(memory);
-                    warn!("Possible loop: {} called 3 times in a row. Nudging LLM.", stuck_tool);
-                    tool_result_messages.push(ChatCompletionRequestMessage::User(
-                        ChatCompletionRequestUserMessageArgs::default()
-                            .content(format!(
-                                "WARNING: You have called '{}' 3 times in a row. \
-                                 If the goal is complete, call goal_complete now. \
-                                 If stuck, try a different approach.",
-                                stuck_tool
-                            ))
-                            .build()?
-                    ));
-                }
+            }
+
+            // Record this round's actions as a batch for loop detection
+            if !batch_actions.is_empty() {
+                self.working_memory.write().await.record_action_batch(batch_actions);
+            }
+
+            // Loop detection: check at the LLM response batch level.
+            // Each "batch" is one LLM response's tool calls, so parallel calls
+            // (e.g., 3 find_nearest_resource in one response) count as one batch.
+            let memory = self.working_memory.read().await;
+            if let Some(stuck_tools) = memory.detect_loop(5) {
+                drop(memory);
+                warn!("Loop detected: [{}] repeated 5 responses in a row. Force-stopping.", stuck_tools);
+                *self.goal_completed.write().await = true;
+                self.stop().await;
+            } else if let Some(stuck_tools) = memory.detect_loop(3) {
+                drop(memory);
+                warn!("Possible loop: [{}] repeated 3 responses in a row. Nudging LLM.", stuck_tools);
+                tool_result_messages.push(ChatCompletionRequestMessage::User(
+                    ChatCompletionRequestUserMessageArgs::default()
+                        .content(format!(
+                            "WARNING: You have called [{}] 3 responses in a row. \
+                             If the goal is complete, call goal_complete now. \
+                             If stuck, try a different approach.",
+                            stuck_tools
+                        ))
+                        .build()?
+                ));
+            } else {
+                drop(memory);
             }
 
             // Append tool result messages to conversation history
@@ -472,13 +626,14 @@ impl Agent {
             let mut history = self.conversation_history.write().await;
             let max_messages = 30;
             if history.len() > max_messages {
+                let old_len = history.len();
                 let keep_start = 2.min(history.len()); // system + initial user
                 let keep_end = 20.min(history.len() - keep_start);
                 let start_msgs: Vec<ChatCompletionRequestMessage> = history[..keep_start].to_vec();
                 let end_msgs: Vec<ChatCompletionRequestMessage> = history[history.len() - keep_end..].to_vec();
                 *history = start_msgs;
                 history.extend(end_msgs);
-                debug!("Trimmed conversation history to {} messages", history.len());
+                info!("Trimmed conversation history: {} -> {} messages", old_len, history.len());
             }
         }
 
@@ -492,12 +647,16 @@ impl Agent {
 
         self.metrics.write().await.record(metrics.clone());
 
+        let history_len = self.conversation_history.read().await.len();
         info!(
-            "Decision step complete in {:.2}s, {} tokens used (${:.4}), {} tool calls",
+            "Decision Step {} complete: {} rounds, {} tool calls in {:.1}s | {} tokens (${:.4}) | history: {} messages",
+            step_num,
+            round_count,
+            metrics.tool_calls,
             metrics.decision_duration.as_secs_f64(),
             metrics.total_tokens,
             metrics.estimate_cost(),
-            metrics.tool_calls,
+            history_len,
         );
 
         // Push decision log entry to GUI
@@ -842,20 +1001,451 @@ impl Agent {
                 Ok(serde_json::to_value(plan)?)
             }
 
+            // Obstacle tools (Phase 4.5-9)
+            "scan_obstacles" => {
+                let params: ScanObstaclesParams = serde_json::from_value(input)?;
+                let result = self.mod_client.scan_obstacles(params).await?;
+                Ok(serde_json::to_value(result)?)
+            }
+            "clear_obstacles" => {
+                let params: ClearObstaclesParams = serde_json::from_value(input)?;
+                let result = self.mod_client.clear_obstacles(params).await?;
+                Ok(serde_json::to_value(result)?)
+            }
+
+            // Phase 4.5: Batch action plan execution
+            "submit_action_plan" => {
+                self.handle_submit_action_plan(input).await
+            }
+
             _ => {
                 anyhow::bail!("Unknown tool: {}", tool_name);
             }
         };
 
-        // Record action to working memory (Story 3-5)
-        if let Ok(ref result_value) = result {
-            self.working_memory.write().await.record_action(
-                tool_name.to_string(),
-                result_value.clone(),
-            );
+        // Note: action recording is now done at batch level in decision_step()
+        // via record_action_batch() for correct loop detection.
+        result
+    }
+
+    /// Handle the submit_action_plan tool call (Phase 4.5)
+    ///
+    /// 1. Parse ActionPlan from the tool arguments
+    /// 2. Validate the plan
+    /// 3. If invalid: return validation errors as the tool result
+    /// 4. If valid: execute all actions sequentially via QueueExecutor
+    /// 5. Return success/failure report as the tool result
+    async fn handle_submit_action_plan(
+        &self,
+        input: serde_json::Value,
+    ) -> Result<serde_json::Value> {
+        // 1. Parse the ActionPlan from the LLM's tool arguments
+        let plan: ActionPlan = serde_json::from_value(input.clone())
+            .map_err(|e| anyhow::anyhow!(
+                "Failed to parse action plan: {}. Ensure the plan has 'description' (string) and 'actions' (array of objects with sequence, action, params, description).",
+                e
+            ))?;
+
+        info!(
+            "Received action plan: '{}' with {} actions",
+            plan.description,
+            plan.actions.len()
+        );
+
+        // Push plan to GUI action queue
+        let gui_items: Vec<GuiQueueItem> = plan
+            .actions
+            .iter()
+            .map(|a| GuiQueueItem {
+                action: a.action.clone(),
+                summary: a.description.clone(),
+                status: "pending".to_string(),
+                description: Some(format!("Step {}: {}", a.sequence + 1, a.description)),
+            })
+            .collect();
+        if let Err(e) = self.mod_client.push_action_queue(&gui_items).await {
+            debug!("Failed to push action queue to GUI (non-fatal): {:?}", e);
         }
 
-        result
+        // 2. Validate the plan
+        let validation_result = self.plan_validator.validate(&plan);
+
+        if !validation_result.valid {
+            warn!(
+                "Plan validation failed with {} errors",
+                validation_result.errors.len()
+            );
+            self.progress_reporter
+                .write()
+                .await
+                .report_validation_failed(&plan.description, &validation_result);
+
+            // Return validation errors so the LLM can fix the plan
+            let error_report = validation_result.format_for_llm();
+            return Ok(serde_json::json!({
+                "status": "validation_failed",
+                "error": error_report
+            }));
+        }
+
+        // 3. Execute the plan
+        info!("Plan validated, executing {} actions...", plan.actions.len());
+
+        // Update GUI status
+        let goal_text = self.current_goal.read().await.clone().unwrap_or_default();
+        if let Err(e) = self
+            .mod_client
+            .push_status_update(
+                "running",
+                &format!("Executing plan: {}", plan.description),
+                &goal_text,
+            )
+            .await
+        {
+            debug!("Failed to push plan execution status (non-fatal): {:?}", e);
+        }
+
+        let execution_result = self.queue_executor.execute_plan(&plan).await;
+
+        // 4. Report and return result
+        match execution_result.status {
+            PlanStatus::Completed => {
+                self.progress_reporter
+                    .write()
+                    .await
+                    .report_success(&execution_result);
+
+                // Push completion to GUI
+                if let Err(e) = self
+                    .mod_client
+                    .push_decision_log(
+                        &format!("Plan completed: {}", plan.description),
+                        "success",
+                        &format!(
+                            "{} actions in {}ms",
+                            execution_result.completed, execution_result.duration_ms
+                        ),
+                    )
+                    .await
+                {
+                    debug!("Failed to push plan completion log (non-fatal): {:?}", e);
+                }
+
+                Ok(serde_json::json!({
+                    "status": "completed",
+                    "title": execution_result.title,
+                    "completed": execution_result.completed,
+                    "skipped_failures": execution_result.skipped_failures,
+                    "duration_ms": execution_result.duration_ms
+                }))
+            }
+            PlanStatus::Failed => {
+                self.progress_reporter
+                    .write()
+                    .await
+                    .report_execution_error(&execution_result);
+
+                // Build rich error report for the LLM
+                let error_report = error_handler::build_failure_report(&execution_result)
+                    .unwrap_or_else(|| "Plan execution failed (no details available)".to_string());
+
+                // Push failure to GUI
+                if let Err(e) = self
+                    .mod_client
+                    .push_alert(
+                        "warning",
+                        &format!("Plan failed: {}", execution_result.title),
+                        Some(&error_report),
+                    )
+                    .await
+                {
+                    debug!("Failed to push plan failure alert (non-fatal): {:?}", e);
+                }
+
+                Ok(serde_json::json!({
+                    "status": "failed",
+                    "error": error_report,
+                    "completed": execution_result.completed,
+                    "total": execution_result.total_actions,
+                    "remaining_actions": execution_result.remaining_actions.len()
+                }))
+            }
+            PlanStatus::ValidationFailed => {
+                // Shouldn't happen (we validated above), but handle gracefully
+                Ok(serde_json::json!({
+                    "status": "validation_failed",
+                    "error": "Plan failed validation during execution"
+                }))
+            }
+        }
+    }
+}
+
+// ============================================================================
+// Log summarization helpers
+// ============================================================================
+
+/// Summarize tool parameters into a compact one-line string for logging.
+/// NOTE: when adding new tools, add a match arm here for better log output.
+/// Unknown tools fall back to truncated JSON.
+fn summarize_tool_params(tool_name: &str, params: &serde_json::Value) -> String {
+    let p = params;
+    match tool_name {
+        "find_nearest_resource" => {
+            let resource = p.get("resource_type").and_then(|v| v.as_str()).unwrap_or("?");
+            let max_dist = p.get("max_distance").and_then(|v| v.as_f64());
+            match max_dist {
+                Some(d) => format!("resource_type={}, max_distance={}", resource, d),
+                None => format!("resource_type={}", resource),
+            }
+        }
+        "move_to" => {
+            if let Some(pos) = p.get("position") {
+                let x = pos.get("x").and_then(|v| v.as_f64()).unwrap_or(0.0);
+                let y = pos.get("y").and_then(|v| v.as_f64()).unwrap_or(0.0);
+                format!("pos=({:.0}, {:.0})", x, y)
+            } else {
+                let x = p.get("x").and_then(|v| v.as_f64()).unwrap_or(0.0);
+                let y = p.get("y").and_then(|v| v.as_f64()).unwrap_or(0.0);
+                format!("pos=({:.0}, {:.0})", x, y)
+            }
+        }
+        "place_entity" => {
+            let name = p.get("name").and_then(|v| v.as_str()).unwrap_or("?");
+            let pos_str = if let Some(pos) = p.get("position") {
+                let x = pos.get("x").and_then(|v| v.as_f64()).unwrap_or(0.0);
+                let y = pos.get("y").and_then(|v| v.as_f64()).unwrap_or(0.0);
+                format!("({:.0}, {:.0})", x, y)
+            } else {
+                "?".to_string()
+            };
+            let dir = p.get("direction").and_then(|v| v.as_str());
+            match dir {
+                Some(d) => format!("name={}, pos={}, dir={}", name, pos_str, d),
+                None => format!("name={}, pos={}", name, pos_str),
+            }
+        }
+        "mine_entity" => {
+            if let Some(id) = p.get("entity_id").and_then(|v| v.as_u64()) {
+                format!("entity_id={}", id)
+            } else if let Some(pos) = p.get("position") {
+                let x = pos.get("x").and_then(|v| v.as_f64()).unwrap_or(0.0);
+                let y = pos.get("y").and_then(|v| v.as_f64()).unwrap_or(0.0);
+                format!("pos=({:.0}, {:.0})", x, y)
+            } else {
+                "?".to_string()
+            }
+        }
+        "craft_item" => {
+            let recipe = p.get("recipe").and_then(|v| v.as_str()).unwrap_or("?");
+            let count = p.get("count").and_then(|v| v.as_u64()).unwrap_or(1);
+            format!("recipe={}, count={}", recipe, count)
+        }
+        "insert_item" | "take_item" => {
+            let eid = p.get("entity_id").and_then(|v| v.as_u64()).map(|v| v.to_string()).unwrap_or("?".to_string());
+            let items_summary = if let Some(items) = p.get("items").and_then(|v| v.as_array()) {
+                items.iter().map(|item| {
+                    let name = item.get("name").and_then(|v| v.as_str()).unwrap_or("?");
+                    let count = item.get("count").and_then(|v| v.as_u64()).unwrap_or(0);
+                    format!("{} x{}", name, count)
+                }).collect::<Vec<_>>().join(", ")
+            } else {
+                "?".to_string()
+            };
+            format!("entity_id={}, items=[{}]", eid, items_summary)
+        }
+        "get_inventory" => {
+            let eid = p.get("entity_id").and_then(|v| v.as_u64()).map(|v| v.to_string()).unwrap_or("?".to_string());
+            format!("entity_id={}", eid)
+        }
+        "set_recipe" => {
+            let eid = p.get("entity_id").and_then(|v| v.as_u64()).map(|v| v.to_string()).unwrap_or("?".to_string());
+            let recipe = p.get("recipe").and_then(|v| v.as_str()).unwrap_or("?");
+            format!("entity_id={}, recipe={}", eid, recipe)
+        }
+        "rotate_entity" => {
+            let eid = p.get("entity_id").and_then(|v| v.as_u64()).map(|v| v.to_string()).unwrap_or("?".to_string());
+            let dir = p.get("direction").and_then(|v| v.as_str()).unwrap_or("?");
+            format!("entity_id={}, dir={}", eid, dir)
+        }
+        "check_can_place" => {
+            let name = p.get("entity_name").and_then(|v| v.as_str()).unwrap_or("?");
+            let pos_str = if let Some(pos) = p.get("position") {
+                let x = pos.get("x").and_then(|v| v.as_f64()).unwrap_or(0.0);
+                let y = pos.get("y").and_then(|v| v.as_f64()).unwrap_or(0.0);
+                format!("({:.0}, {:.0})", x, y)
+            } else {
+                "?".to_string()
+            };
+            format!("entity={}, pos={}", name, pos_str)
+        }
+        "scan_area" => {
+            let radius = p.get("radius").and_then(|v| v.as_f64());
+            match radius {
+                Some(r) => format!("radius={:.0}", r),
+                None => "defaults".to_string(),
+            }
+        }
+        "scan_obstacles" | "clear_obstacles" => {
+            let center_str = if let Some(c) = p.get("center") {
+                let x = c.get("x").and_then(|v| v.as_f64()).unwrap_or(0.0);
+                let y = c.get("y").and_then(|v| v.as_f64()).unwrap_or(0.0);
+                format!("center=({:.0}, {:.0})", x, y)
+            } else {
+                "center=player".to_string()
+            };
+            let radius = p.get("radius").and_then(|v| v.as_f64());
+            match radius {
+                Some(r) => format!("{}, radius={:.0}", center_str, r),
+                None => center_str,
+            }
+        }
+        "start_research" => {
+            let tech = p.get("technology").and_then(|v| v.as_str()).unwrap_or("?");
+            format!("technology={}", tech)
+        }
+        "get_recipe" => {
+            let name = p.get("recipe_name").and_then(|v| v.as_str()).unwrap_or("?");
+            format!("recipe_name={}", name)
+        }
+        "get_technology_info" => {
+            let name = p.get("technology_name").and_then(|v| v.as_str()).unwrap_or("?");
+            format!("technology_name={}", name)
+        }
+        "get_production_stats" => {
+            let name = p.get("item_name").and_then(|v| v.as_str()).unwrap_or("?");
+            format!("item_name={}", name)
+        }
+        "get_player_info" | "get_research_status" | "goal_complete" => {
+            String::new()
+        }
+        _ => {
+            // Fallback: truncated JSON
+            let s = params.to_string();
+            if s.len() > 120 {
+                format!("{}...", &s[..120])
+            } else {
+                s
+            }
+        }
+    }
+}
+
+/// Summarize tool result into a compact one-line string for logging.
+/// NOTE: when adding new tools, add a match arm here for better log output.
+/// Unknown tools fall back to truncated JSON.
+fn summarize_tool_result(tool_name: &str, result: &serde_json::Value) -> String {
+    let r = result;
+    match tool_name {
+        "find_nearest_resource" => {
+            let found = r.get("found").and_then(|v| v.as_bool()).unwrap_or(false);
+            if found {
+                let dist = r.get("patch")
+                    .and_then(|p| p.get("distance"))
+                    .and_then(|v| v.as_f64())
+                    .map(|d| format!(", distance={:.1}", d))
+                    .unwrap_or_default();
+                format!("found=true{}", dist)
+            } else {
+                "found=false".to_string()
+            }
+        }
+        "place_entity" => {
+            let eid = r.get("entity_id").and_then(|v| v.as_u64());
+            let name = r.get("name").and_then(|v| v.as_str()).unwrap_or("?");
+            match eid {
+                Some(id) => format!("entity_id={}, name={}", id, name),
+                None => format!("name={}", name),
+            }
+        }
+        "mine_entity" => {
+            let mined = r.get("entity_mined").and_then(|v| v.as_str()).unwrap_or("?");
+            let items = r.get("items_received").and_then(|v| v.as_array())
+                .map(|arr| arr.iter().map(|item| {
+                    let name = item.get("name").and_then(|v| v.as_str()).unwrap_or("?");
+                    let count = item.get("count").and_then(|v| v.as_u64()).unwrap_or(0);
+                    format!("{} x{}", name, count)
+                }).collect::<Vec<_>>().join(", "))
+                .unwrap_or_default();
+            format!("mined={}, items=[{}]", mined, items)
+        }
+        "move_to" => {
+            let status = r.get("status").and_then(|v| v.as_str()).unwrap_or("?");
+            let dist = r.get("distance_traveled").and_then(|v| v.as_f64()).unwrap_or(0.0);
+            format!("status={}, distance={:.1}", status, dist)
+        }
+        "craft_item" => {
+            let recipe = r.get("recipe").and_then(|v| v.as_str()).unwrap_or("?");
+            let queued = r.get("count_queued").and_then(|v| v.as_u64()).unwrap_or(0);
+            let can = r.get("can_craft").and_then(|v| v.as_bool()).unwrap_or(false);
+            format!("recipe={}, queued={}, can_craft={}", recipe, queued, can)
+        }
+        "insert_item" | "take_item" => {
+            let items = r.get("items_inserted")
+                .or_else(|| r.get("items_taken"))
+                .and_then(|v| v.as_array())
+                .map(|arr| arr.iter().map(|item| {
+                    let name = item.get("name").and_then(|v| v.as_str()).unwrap_or("?");
+                    let count = item.get("count").and_then(|v| v.as_u64()).unwrap_or(0);
+                    format!("{} x{}", name, count)
+                }).collect::<Vec<_>>().join(", "))
+                .unwrap_or_default();
+            format!("[{}]", items)
+        }
+        "scan_area" => {
+            let entity_count = r.get("entities").and_then(|v| v.as_array()).map(|a| a.len()).unwrap_or(0);
+            let total = r.get("area_scanned")
+                .and_then(|a| a.get("total_in_area"))
+                .and_then(|v| v.as_u64())
+                .unwrap_or(entity_count as u64);
+            let capped = r.get("area_scanned")
+                .and_then(|a| a.get("capped"))
+                .and_then(|v| v.as_bool())
+                .unwrap_or(false);
+            if capped {
+                format!("entities={} (capped, {} total in area)", entity_count, total)
+            } else {
+                format!("entities={}", entity_count)
+            }
+        }
+        "scan_obstacles" => {
+            let total = r.get("total").and_then(|v| v.as_u64()).unwrap_or(0);
+            let counts = r.get("counts");
+            let trees = counts.and_then(|c| c.get("trees")).and_then(|v| v.as_u64()).unwrap_or(0);
+            let rocks = counts.and_then(|c| c.get("rocks")).and_then(|v| v.as_u64()).unwrap_or(0);
+            let cliffs = counts.and_then(|c| c.get("cliffs")).and_then(|v| v.as_u64()).unwrap_or(0);
+            format!("total={}, trees={}, rocks={}, cliffs={}", total, trees, rocks, cliffs)
+        }
+        "clear_obstacles" => {
+            let counts = r.get("counts");
+            let cleared = counts.and_then(|c| c.get("cleared")).and_then(|v| v.as_u64()).unwrap_or(0);
+            let failed = counts.and_then(|c| c.get("failed")).and_then(|v| v.as_u64()).unwrap_or(0);
+            let skipped = counts.and_then(|c| c.get("skipped")).and_then(|v| v.as_u64()).unwrap_or(0);
+            format!("cleared={}, failed={}, skipped={}", cleared, failed, skipped)
+        }
+        "check_can_place" => {
+            let can = r.get("can_place").and_then(|v| v.as_bool()).unwrap_or(false);
+            let reason = r.get("reason").and_then(|v| v.as_str());
+            match reason {
+                Some(msg) => format!("can_place={}, reason={}", can, msg),
+                None => format!("can_place={}", can),
+            }
+        }
+        "get_player_info" => {
+            let pos = r.get("position");
+            let x = pos.and_then(|p| p.get("x")).and_then(|v| v.as_f64()).unwrap_or(0.0);
+            let y = pos.and_then(|p| p.get("y")).and_then(|v| v.as_f64()).unwrap_or(0.0);
+            format!("pos=({:.0}, {:.0})", x, y)
+        }
+        _ => {
+            // Fallback: truncated JSON
+            let s = result.to_string();
+            if s.len() > 120 {
+                format!("{}...", &s[..120])
+            } else {
+                s
+            }
+        }
     }
 }
 
@@ -884,7 +1474,8 @@ fn build_tool_definitions() -> Result<Vec<ChatCompletionTools>> {
     // --- scan_area ---
     tools.push(make_tool("scan_area",
         "Scan an area for entities (buildings, resources, trees, etc.). \
-         Returns all entities within radius with their details.",
+         Returns up to 200 entities within radius, prioritizing player buildings > resources > natural terrain. \
+         Use filters to narrow results. If the area has more than 200 entities, lower-priority items (trees, rocks) are trimmed first.",
         serde_json::json!({
             "type": "object",
             "properties": {
@@ -898,14 +1489,14 @@ fn build_tool_definitions() -> Result<Vec<ChatCompletionTools>> {
                 },
                 "radius": {
                     "type": "number",
-                    "description": "Scan radius in tiles (max 100, default: player reach distance)"
+                    "description": "Scan radius in tiles (max 50, default 30). Use smaller radius for denser areas."
                 },
                 "filters": {
                     "type": "object",
-                    "description": "Optional filters for entity type, name, or force",
+                    "description": "Optional filters for entity type, name, or force. Use filters when you only need specific entity types.",
                     "properties": {
-                        "type": {"type": "array", "items": {"type": "string"}, "description": "Entity types to include"},
-                        "name": {"type": "array", "items": {"type": "string"}, "description": "Entity names to include"},
+                        "type": {"type": "array", "items": {"type": "string"}, "description": "Entity types to include (e.g. resource, mining-drill, furnace)"},
+                        "name": {"type": "array", "items": {"type": "string"}, "description": "Entity names to include (e.g. iron-ore, burner-mining-drill)"},
                         "force": {"type": "string", "description": "Force filter (player, enemy, neutral)"}
                     }
                 }
@@ -1398,6 +1989,99 @@ fn build_tool_definitions() -> Result<Vec<ChatCompletionTools>> {
                 "threshold": {"type": "number", "description": "Efficiency threshold below which buildings are flagged (default 0.5)"}
             },
             "required": []
+        })
+    )?);
+
+    // --- scan_obstacles (Phase 4.5-9) ---
+    tools.push(make_tool("scan_obstacles",
+        "Scan an area for obstacles (trees, rocks, cliffs). Returns a list of obstacles with \
+         positions and whether they can be removed. Use before placing buildings in new areas \
+         or after a placement failure due to obstructions.",
+        serde_json::json!({
+            "type": "object",
+            "properties": {
+                "center": {
+                    "type": "object",
+                    "description": "Center position to scan around (defaults to player position)",
+                    "properties": {
+                        "x": {"type": "number"},
+                        "y": {"type": "number"}
+                    },
+                    "required": ["x", "y"]
+                },
+                "radius": {"type": "number", "description": "Scan radius in tiles (default 30, max 100)"}
+            },
+            "required": []
+        })
+    )?);
+
+    // --- clear_obstacles (Phase 4.5-9) ---
+    tools.push(make_tool("clear_obstacles",
+        "Clear all removable obstacles (trees, rocks) in an area. Mines them automatically \
+         and collects resources. Cliffs cannot be removed and will be reported as skipped. \
+         Good as a non-critical step in action plans before building.",
+        serde_json::json!({
+            "type": "object",
+            "properties": {
+                "center": {
+                    "type": "object",
+                    "description": "Center position to clear around (defaults to player position)",
+                    "properties": {
+                        "x": {"type": "number"},
+                        "y": {"type": "number"}
+                    },
+                    "required": ["x", "y"]
+                },
+                "radius": {"type": "number", "description": "Clear radius in tiles (default 30, max 100)"}
+            },
+            "required": []
+        })
+    )?);
+
+    // --- submit_action_plan (Phase 4.5) ---
+    tools.push(make_tool("submit_action_plan",
+        "Submit a multi-step action plan for batch execution. All actions execute sequentially \
+         without further LLM calls. Use for known sequences of 3+ actions like setting up mining, \
+         building production chains, or placing multiple buildings. Returns success/failure report.",
+        serde_json::json!({
+            "type": "object",
+            "properties": {
+                "description": {
+                    "type": "string",
+                    "description": "High-level description of what this plan accomplishes"
+                },
+                "actions": {
+                    "type": "array",
+                    "description": "Ordered sequence of actions to execute",
+                    "items": {
+                        "type": "object",
+                        "properties": {
+                            "sequence": {
+                                "type": "integer",
+                                "description": "Position in sequence (0-indexed, must be sequential)"
+                            },
+                            "action": {
+                                "type": "string",
+                                "description": "Tool name to call (move_to, place_entity, mine_entity, craft_item, insert_item, take_item, scan_area, set_recipe, rotate_entity, start_research)"
+                            },
+                            "params": {
+                                "type": "object",
+                                "description": "Parameters for the tool call (same format as calling the tool directly)"
+                            },
+                            "description": {
+                                "type": "string",
+                                "description": "Human-readable description of what this step does"
+                            },
+                            "critical": {
+                                "type": "boolean",
+                                "description": "If true (default), abort entire plan on failure. If false, log warning and continue."
+                            }
+                        },
+                        "required": ["sequence", "action", "params", "description"]
+                    }
+                }
+            },
+            "required": ["description", "actions"]
         })
     )?);
 

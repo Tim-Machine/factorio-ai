@@ -99,6 +99,8 @@ function query.get_player_info(params)
 end
 
 -- Scan area for entities
+-- Results are capped at MAX_ENTITIES to avoid flooding the LLM context.
+-- Entities are prioritized: player-placed buildings > resources > natural terrain.
 function query.scan_area(params)
     local player_index = storage.ai_agent.player_index or 1
     local player = game.players[player_index]
@@ -109,17 +111,16 @@ function query.scan_area(params)
 
     -- Get parameters
     local center = params.center or player.position
-    local radius = params.radius or player.reach_distance
+    local radius = params.radius or 30
     local filters = params.filters or {}
 
-    -- Validate radius
-    local MAX_RADIUS = 100
+    -- Clamp radius (soft cap at 50, no error -- just clamp)
+    local MAX_RADIUS = 50
     if radius > MAX_RADIUS then
-        return {
-            success = false,
-            error = "InvalidRadius",
-            message = string.format("Radius %d exceeds maximum %d", radius, MAX_RADIUS)
-        }
+        radius = MAX_RADIUS
+    end
+    if radius <= 0 then
+        radius = 30
     end
 
     -- Build search parameters
@@ -145,22 +146,78 @@ function query.scan_area(params)
     local surface = player.surface
     local entities = surface.find_entities_filtered(search_params)
 
+    -- Categorize entities by priority for capping
+    local MAX_ENTITIES = 200
+    local total_found = #entities
+
+    -- Separate into priority buckets
+    local player_entities = {}  -- Buildings, machines, belts, inserters, etc.
+    local resources = {}        -- Ore patches, resource nodes
+    local natural = {}          -- Trees, rocks, fish, etc.
+
+    -- Types considered "natural terrain" (low priority)
+    local natural_types = {
+        ["tree"] = true,
+        ["simple-entity"] = true,  -- rocks, boulders
+        ["fish"] = true,
+        ["cliff"] = true,
+        ["corpse"] = true,
+        ["particle"] = true,
+    }
+
+    for _, entity in pairs(entities) do
+        if entity.valid then
+            if entity.type == "resource" then
+                table.insert(resources, entity)
+            elseif natural_types[entity.type] then
+                table.insert(natural, entity)
+            else
+                table.insert(player_entities, entity)
+            end
+        end
+    end
+
+    -- Build the result list with priority: player_entities > resources > natural
+    local selected = {}
+    local remaining = MAX_ENTITIES
+
+    -- First: all player-placed entities (most important)
+    for _, entity in pairs(player_entities) do
+        if remaining <= 0 then break end
+        table.insert(selected, entity)
+        remaining = remaining - 1
+    end
+
+    -- Second: resources (ore patches)
+    for _, entity in pairs(resources) do
+        if remaining <= 0 then break end
+        table.insert(selected, entity)
+        remaining = remaining - 1
+    end
+
+    -- Third: natural terrain (trees, rocks) -- often the bulk
+    for _, entity in pairs(natural) do
+        if remaining <= 0 then break end
+        table.insert(selected, entity)
+        remaining = remaining - 1
+    end
+
     -- Serialize results
     local result = {
         entities = {},
         area_scanned = {
             center = center,
             radius = radius,
-            entity_count = #entities
+            entity_count = #selected,
+            total_in_area = total_found,
+            capped = total_found > MAX_ENTITIES
         }
     }
 
-    for _, entity in pairs(entities) do
-        if entity.valid then
-            local serialized = serialize_entity_detailed(entity)
-            if serialized then
-                table.insert(result.entities, serialized)
-            end
+    for _, entity in pairs(selected) do
+        local serialized = serialize_entity_detailed(entity)
+        if serialized then
+            table.insert(result.entities, serialized)
         end
     end
 
@@ -590,6 +647,99 @@ function query.get_research_status(params)
     end
 
     return {success = true, result = result}
+end
+
+-- Scan area for obstacles (trees, rocks, cliffs)
+function query.scan_obstacles(params)
+    local player_index = storage.ai_agent.player_index or 1
+    local player = game.players[player_index]
+
+    if not player or not player.valid then
+        return {
+            success = false,
+            error = "PlayerNotFound",
+            message = "Player not found or invalid"
+        }
+    end
+
+    local surface = player.surface
+    local center_x = params.center and params.center.x or player.position.x
+    local center_y = params.center and params.center.y or player.position.y
+    local radius = params.radius or 30
+
+    -- Clamp radius
+    if radius > 100 then radius = 100 end
+    if radius <= 0 then radius = 30 end
+
+    local area = {
+        {center_x - radius, center_y - radius},
+        {center_x + radius, center_y + radius}
+    }
+
+    local obstacles = {}
+
+    -- Trees
+    local trees = surface.find_entities_filtered{
+        area = area,
+        type = "tree"
+    }
+    for _, tree in pairs(trees) do
+        table.insert(obstacles, {
+            entity_id = tree.unit_number,
+            type = "tree",
+            name = tree.name,
+            position = {x = tree.position.x, y = tree.position.y},
+            can_be_removed = true,
+            health = tree.health or 0
+        })
+    end
+
+    -- Rocks (simple-entity type with rock names)
+    local rocks = surface.find_entities_filtered{
+        area = area,
+        name = {"rock-big", "rock-huge", "sand-rock-big"}
+    }
+    for _, rock in pairs(rocks) do
+        table.insert(obstacles, {
+            entity_id = rock.unit_number,
+            type = "rock",
+            name = rock.name,
+            position = {x = rock.position.x, y = rock.position.y},
+            can_be_removed = true,
+            health = rock.health or 0
+        })
+    end
+
+    -- Cliffs
+    local cliffs = surface.find_entities_filtered{
+        area = area,
+        type = "cliff"
+    }
+    for _, cliff in pairs(cliffs) do
+        table.insert(obstacles, {
+            entity_id = cliff.unit_number,
+            type = "cliff",
+            name = cliff.name,
+            position = {x = cliff.position.x, y = cliff.position.y},
+            can_be_removed = false,
+            health = 0
+        })
+    end
+
+    return {
+        success = true,
+        result = {
+            obstacles = obstacles,
+            counts = {
+                trees = #trees,
+                rocks = #rocks,
+                cliffs = #cliffs
+            },
+            total = #obstacles,
+            center = {x = center_x, y = center_y},
+            radius = radius
+        }
+    }
 end
 
 return query

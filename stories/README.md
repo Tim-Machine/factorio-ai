@@ -117,6 +117,36 @@ Each story includes:
 
 ---
 
+## Phase 4.5: Action Queue & Optimized Execution (Week 10)
+
+**Goal**: Reduce LLM calls by 10-100x through multi-step action plans
+
+| Story | Title | Status | Effort | Depends On |
+|-------|-------|--------|--------|------------|
+| 4.5-1 | [Action Queue Data Structure](4.5-1-action-queue-data-structure.md) | ⏳ Not Started | 3-4h | Phase 2 |
+| 4.5-2 | [Plan Generation Prompt Engineering](4.5-2-plan-generation-prompts.md) | ⏳ Not Started | 4-6h | 4.5-1 |
+| 4.5-3 | [Sequential Queue Executor](4.5-3-queue-executor.md) | ⏳ Not Started | 6-8h | 4.5-1 |
+| 4.5-4 | [Error Handling & Plan Refactoring](4.5-4-error-handling-refactoring.md) | ⏳ Not Started | 4-6h | 4.5-3 |
+| 4.5-5 | [Plan Validation (Pre-flight Checks)](4.5-5-plan-validation.md) | ⏳ Not Started | 4-5h | 4.5-3 |
+| 4.5-6 | [Progress Reporting & Status Messages](4.5-6-progress-reporting.md) | ⏳ Not Started | 3-4h | 4.5-3 |
+| 4.5-7 | [Agent Loop Integration](4.5-7-agent-loop-integration.md) | ⏳ Not Started | 4-6h | All 4.5-1 to 4.5-6 |
+| 4.5-8 | [Test Scenario: Iron Setup (Queued)](4.5-8-test-iron-setup-queued.md) | ⏳ Not Started | 4-6h | All Phase 4.5 |
+| 4.5-9 | [Obstacle Detection & Clearing](4.5-9-obstacle-detection-clearing.md) | ⏳ Not Started | 6-8h | 2-1 (scan_area) |
+
+**Deliverable**: LLM generates multi-step plans (1-100+ actions) that execute without additional LLM calls. Includes obstacle detection/clearing for placement operations.
+
+**Total Estimated Effort**: 38-53 hours (5-7 days)
+
+**Key Benefits**:
+- 💰 **10-100x cost reduction** (1 API call instead of 50)
+- ⚡ **10x faster execution** (no LLM latency between actions)
+- 🎯 **Perfect for Executor agent** (Phase 5 multi-agent)
+- 🛠️ **Obstacle handling** (scan and clear trees/rocks before building)
+
+**Note**: This is a stopgap optimization before multi-agent system. Action queue will be used by Executor agent in Phase 5.
+
+---
+
 ## Phase 5: Multi-Agent Architecture Retrofit
 
 **Goal**: Retrofit multi-agent system (Overseer, Planner, Critics, Executor)
@@ -176,11 +206,44 @@ Each story includes:
 
 ---
 
-## Phase 7+: Advanced Features
+## Phase 7: In-Game GUI (Player Interface)
+
+**Goal**: In-game GUI for monitoring and controlling the AI agent
+
+| Story | Title | Status | Effort | Depends On |
+|-------|-------|--------|--------|------------|
+| 7-1 | [GUI Framework & State Infrastructure](7-1-gui-framework.md) | ✅ Complete | 4-6h | Phase 4.5 |
+| 7-2 | [AI Control Panel](7-2-control-panel.md) | ✅ Complete | 4-6h | 7-1 |
+| 7-3 | [Current Status Display](7-3-status-display.md) | ✅ Complete | 3-4h | 7-1 |
+| 7-4 | [Action Queue / Todo List Display](7-4-action-queue.md) | ✅ Complete | 5-7h | 7-1 |
+| 7-5 | [Decision History Log](7-5-decision-history.md) | ✅ Complete | 5-7h | 7-1 |
+| 7-6 | [Error & Warning Panel](7-6-alerts-panel.md) | ✅ Complete | 3-4h | 7-1 |
+| 7-7 | [Agent Server RCON Push Endpoints](7-7-rcon-push-endpoints.md) | ✅ Complete | 4-6h | 7-2 - 7-6 |
+| 7-8 | [Collapsible Side Panel Layout](7-8-side-panel-layout.md) | ✅ Complete | 4-5h | 7-2 - 7-6 |
+| 7-9 | [GUI End-to-End Test Scenario](7-9-gui-e2e-test.md) | ✅ Complete | 4-6h | All Phase 7 |
+
+**Deliverable**: In-game side panel with AI controls, status display, action queue, decision history, and error/warning alerts. Agent server pushes real-time updates via RCON.
+
+**Total Estimated Effort**: 36-51 hours (5-7 days)
+
+**Key Features**:
+- Shift+A hotkey to toggle side panel
+- Enable/Disable/Pause/Stop controls
+- Speed control (2s/5s/10s decision intervals)
+- Real-time status display with stall warnings
+- Action queue with status symbols
+- Decision history with category filters
+- Alert panel with severity levels and dismiss
+- Collapsible sections with persistent preferences
+- Minimizable to single-line status bar
+
+---
+
+## Phase 8+: Advanced Features
 
 **Goals**: Scaling, red science, oil processing, optimization, logistics bots
 
-Stories TBD (will create as Phase 6 completes)
+Stories TBD (will create as Phase 7 completes)
 
 ---
 
@@ -338,10 +401,12 @@ Links to relevant documentation
 ### Current Progress: Planning Phase ✅
 
 - ✅ All documentation complete
-- ✅ Stories created for Phase 1, 2, 3, 4, 5, & 6 (all 54 stories!)
+- ✅ Stories created for Phase 1, 2, 3, 4, 4.5, 5, & 6 (all 63 stories!)
 - ✅ Multi-agent architecture designed (AGENT_PERSONAS.md, MULTI_AGENT_WORKFLOW.md)
 - ✅ Evaluation system designed (docs/evaluation/)
+- ✅ Action queue optimization designed (Phase 4.5)
 - ⏳ Phases 1-4 implemented (single-agent system)
+- ⏳ Phase 4.5 ready to start (action queue optimization)
 - ⏳ Phase 5 ready to start (multi-agent retrofit)
 - ⏳ Phase 6 ready to start (evaluation & observation)
 
@@ -367,6 +432,10 @@ All stories not started
 
 All stories not started
 
+### Phase 4.5 Progress: 0/9 (0%)
+
+All stories not started (action queue optimization - 10-100x cost reduction)
+
 ### Phase 5 Progress: 0/10 (0%)
 
 All stories not started (retrofit phase - adds multi-agent architecture)
@@ -374,6 +443,18 @@ All stories not started (retrofit phase - adds multi-agent architecture)
 ### Phase 6 Progress: 0/10 (0%)
 
 All stories not started (evaluation & observation system)
+
+### Phase 7 Progress: 9/9 (100%)
+
+- ✅ 7-1: GUI Framework & State Infrastructure
+- ✅ 7-2: AI Control Panel
+- ✅ 7-3: Current Status Display
+- ✅ 7-4: Action Queue / Todo List Display
+- ✅ 7-5: Decision History Log
+- ✅ 7-6: Error & Warning Panel
+- ✅ 7-7: Agent Server RCON Push Endpoints
+- ✅ 7-8: Collapsible Side Panel Layout
+- ✅ 7-9: GUI End-to-End Test Scenario
 
 ---
 
@@ -434,6 +515,12 @@ All stories not started (evaluation & observation system)
 - Average: 6.7-8.4 hours per story
 - Estimated duration: 8-10 days (solo), 5-6 days (pair)
 
+### Phase 4.5
+- Stories: 9
+- Total effort: 38-53 hours
+- Average: 4.2-5.9 hours per story
+- Estimated duration: 5-7 days (solo), 3-4 days (pair)
+
 ### Phase 5
 - Stories: 10
 - Total effort: 64-84 hours
@@ -446,10 +533,16 @@ All stories not started (evaluation & observation system)
 - Average: 5.3-6.4 hours per story
 - Estimated duration: 7-8 days (solo), 4-5 days (pair)
 
-### All Phases Combined (1-6)
-- Stories: 54
-- Total effort: 291-382 hours
-- Duration: 36-48 days (solo), 22-29 days (pair)
+### Phase 7
+- Stories: 9
+- Total effort: 36-51 hours
+- Average: 4.0-5.7 hours per story
+- Estimated duration: 5-7 days (solo), 3-4 days (pair)
+
+### All Phases Combined (1-7)
+- Stories: 72
+- Total effort: 365-486 hours
+- Duration: 46-61 days (solo), 28-37 days (pair)
 
 ---
 

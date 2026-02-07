@@ -115,24 +115,19 @@ function util.table_size(tbl)
     return count
 end
 
--- Calculate direction from one position to another (0-7, Factorio direction enum)
+-- Calculate direction from one position to another (Factorio 2.0 direction enum, 0-15)
+-- Factorio 2.0 uses 16 directions: 0=N, 2=NE, 4=E, 6=SE, 8=S, 10=SW, 12=W, 14=NW
+-- (with odd values for intermediate directions like NNE=1, ENE=3, etc.)
 function util.calculate_direction(from, to)
     local dx = to.x - from.x
     local dy = to.y - from.y
-
-    -- Calculate angle in radians
-    local angle = math.atan2(dy, dx)
-
-    -- Convert to Factorio direction (0 = north, increases clockwise)
-    -- Factorio uses: 0=N, 1=NE, 2=E, 3=SE, 4=S, 5=SW, 6=W, 7=NW
-    -- atan2 gives: 0=E, increases counter-clockwise
 
     -- Adjust to match Factorio's coordinate system
     -- In Factorio: North is negative Y, East is positive X
     local factorio_angle = math.atan2(dx, -dy)
 
-    -- Convert to 0-8 range (8 directions)
-    local direction = math.floor((factorio_angle / (2 * math.pi) * 8) + 0.5) % 8
+    -- Convert to 0-15 range (16 directions for Factorio 2.0)
+    local direction = math.floor((factorio_angle / (2 * math.pi) * 16) + 0.5) % 16
 
     return direction
 end

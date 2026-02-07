@@ -4,6 +4,7 @@ use tracing::info;
 
 mod agent;
 mod config;
+mod execution;
 mod graph;
 mod memory;
 mod mod_client;
@@ -90,6 +91,8 @@ async fn main() -> Result<()> {
         mod_client.clone(),
         graph_client.clone(),
         config.agent_tick_rate,
+        config.max_tool_rounds,
+        config.llm_debug_log,
     )
     .await?;
 

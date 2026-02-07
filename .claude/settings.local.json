@@ -17,7 +17,10 @@
       "Bash(git mv:*)",
       "Bash(ls:*)",
       "Bash(git add:*)",
-      "Bash(cat:*)"
+      "Bash(cat:*)",
+      "Bash(git status:*)",
+      "WebFetch(domain:github.com)",
+      "WebFetch(domain:docs.mem0.ai)"
     ]
   }
 }

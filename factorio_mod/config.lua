@@ -21,6 +21,13 @@ local config = {
 
     -- Performance
     entity_update_interval = 60, -- ticks (1 second)
+
+    -- GUI settings
+    gui_update_interval = 30,     -- ticks (~0.5 seconds)
+    gui_max_history = 50,         -- max decision history entries
+    gui_max_alerts = 50,          -- max alert entries
+    gui_max_queue_display = 10,   -- max action queue items to display
+    gui_stall_threshold = 1800,   -- ticks (30 seconds) before stall warning
 }
 
 return config

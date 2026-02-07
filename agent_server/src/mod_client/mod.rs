@@ -1,6 +1,7 @@
 // Mod client - Communication with Factorio mod via RCON
 
 use anyhow::{Result, bail, anyhow};
+use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use std::time::Duration;
 use tracing::{debug, error};
@@ -19,6 +20,7 @@ pub use query::{
     GetProductionStatsParams, ProductionStatsResult,
     ResearchStatusResult,
     TechnologyInfoResult,
+    ScanObstaclesParams, ScanObstaclesResult,
 };
 pub use action::{
     MoveToParams, MoveToResult,
@@ -31,7 +33,11 @@ pub use action::{
     SetRecipeParams, SetRecipeResult,
     RotateEntityParams, RotateEntityResult,
     StartResearchParams, StartResearchResult,
+    ClearObstaclesParams, ClearObstaclesResult,
 };
+
+// GUI types (Phase 7)
+// GuiControlState and GuiQueueItem are defined at the bottom of this file
 
 pub struct ModClient {
     rcon: rcon::RconClient,
@@ -255,8 +261,21 @@ impl ModClient {
             .and_then(|v| v.as_u64())
             .ok_or_else(|| anyhow!("Missing movement_id in response"))?;
 
+        // Rust-side safety timeout: api_timeout + 5s buffer
+        // This prevents infinite polling if the Lua side never reports back
+        let timeout_secs = self.api_timeout.as_secs() + 5;
+        let deadline = std::time::Instant::now() + Duration::from_secs(timeout_secs);
+
         // Poll for completion
         loop {
+            if std::time::Instant::now() > deadline {
+                return Err(anyhow!(
+                    "move_to timed out after {}s (Rust-side safety limit, Lua timeout: {}s)",
+                    timeout_secs,
+                    self.api_timeout.as_secs()
+                ));
+            }
+
             tokio::time::sleep(Duration::from_millis(500)).await;
 
             let status_response = self.action(
@@ -268,48 +287,58 @@ impl ModClient {
                 .and_then(|v| v.as_str())
                 .ok_or_else(|| anyhow!("Missing status in movement status response"))?;
 
-            if status_str == "completed" {
-                let final_position = status_response.get("final_position")
-                    .ok_or_else(|| anyhow!("Missing final_position"))?
-                    .clone();
-                let distance_traveled = status_response.get("distance_traveled")
-                    .and_then(|v| v.as_f64())
-                    .ok_or_else(|| anyhow!("Missing distance_traveled"))? as f32;
-                let time_taken = status_response.get("time_taken")
-                    .and_then(|v| v.as_f64())
-                    .ok_or_else(|| anyhow!("Missing time_taken"))? as f32;
-                let path_blocked = status_response.get("path_blocked")
-                    .and_then(|v| v.as_bool())
-                    .unwrap_or(false);
+            match status_str {
+                "completed" => {
+                    let final_position = status_response.get("final_position")
+                        .ok_or_else(|| anyhow!("Missing final_position"))?
+                        .clone();
+                    let distance_traveled = status_response.get("distance_traveled")
+                        .and_then(|v| v.as_f64())
+                        .ok_or_else(|| anyhow!("Missing distance_traveled"))? as f32;
+                    let time_taken = status_response.get("time_taken")
+                        .and_then(|v| v.as_f64())
+                        .ok_or_else(|| anyhow!("Missing time_taken"))? as f32;
+                    let path_blocked = status_response.get("path_blocked")
+                        .and_then(|v| v.as_bool())
+                        .unwrap_or(false);
 
-                return Ok(MoveToResult {
-                    status: "completed".to_string(),
-                    final_position: serde_json::from_value(final_position)?,
-                    distance_traveled,
-                    time_taken,
-                    path_blocked,
-                });
-            } else if status_str == "timeout" {
-                let final_position = status_response.get("final_position")
-                    .ok_or_else(|| anyhow!("Missing final_position"))?
-                    .clone();
-                let distance_traveled = status_response.get("distance_traveled")
-                    .and_then(|v| v.as_f64())
-                    .unwrap_or(0.0) as f32;
-                let time_taken = status_response.get("time_taken")
-                    .and_then(|v| v.as_f64())
-                    .unwrap_or(0.0) as f32;
+                    return Ok(MoveToResult {
+                        status: "completed".to_string(),
+                        final_position: serde_json::from_value(final_position)?,
+                        distance_traveled,
+                        time_taken,
+                        path_blocked,
+                    });
+                }
+                "timeout" => {
+                    let final_position = status_response.get("final_position")
+                        .ok_or_else(|| anyhow!("Missing final_position"))?
+                        .clone();
+                    let distance_traveled = status_response.get("distance_traveled")
+                        .and_then(|v| v.as_f64())
+                        .unwrap_or(0.0) as f32;
+                    let time_taken = status_response.get("time_taken")
+                        .and_then(|v| v.as_f64())
+                        .unwrap_or(0.0) as f32;
 
-                return Ok(MoveToResult {
-                    status: "timeout".to_string(),
-                    final_position: serde_json::from_value(final_position)?,
-                    distance_traveled,
-                    time_taken,
-                    path_blocked: false,
-                });
+                    return Ok(MoveToResult {
+                        status: "timeout".to_string(),
+                        final_position: serde_json::from_value(final_position)?,
+                        distance_traveled,
+                        time_taken,
+                        path_blocked: false,
+                    });
+                }
+                "moving" | "pending" => {
+                    // Still in progress, continue polling
+                }
+                other => {
+                    return Err(anyhow!(
+                        "move_to received unexpected status: '{}'. Full response: {:?}",
+                        other, status_response
+                    ));
+                }
             }
-
-            // Still moving, keep polling
         }
     }
 
@@ -436,4 +465,125 @@ impl ModClient {
         let result: TechnologyInfoResult = serde_json::from_value(response)?;
         Ok(result)
     }
+
+    // ========================================================================
+    // Obstacle tools (Phase 4.5-9)
+    // ========================================================================
+
+    pub async fn scan_obstacles(&self, params: ScanObstaclesParams) -> Result<ScanObstaclesResult> {
+        let response = self
+            .query("scan_obstacles", serde_json::to_value(params)?)
+            .await?;
+        let result: ScanObstaclesResult = serde_json::from_value(response)?;
+        Ok(result)
+    }
+
+    pub async fn clear_obstacles(&self, params: ClearObstaclesParams) -> Result<ClearObstaclesResult> {
+        let response = self
+            .action("clear_obstacles", serde_json::to_value(params)?)
+            .await?;
+        let result: ClearObstaclesResult = serde_json::from_value(response)?;
+        Ok(result)
+    }
+
+    // ========================================================================
+    // GUI push methods (Phase 7)
+    // ========================================================================
+
+    /// Push a status update to the in-game GUI
+    pub async fn push_status_update(&self, status: &str, current_action: &str, current_goal: &str) -> Result<()> {
+        let data = serde_json::json!({
+            "status": status,
+            "current_action": current_action,
+            "current_goal": current_goal,
+            "api_connected": true,
+        });
+        let json_str = serde_json::to_string(&data)?;
+        let response = self.rcon.call_remote("ai_agent", "update_status", &json_str).await?;
+        debug!("push_status_update response: {}", response);
+        Ok(())
+    }
+
+    /// Push action queue state to the in-game GUI
+    #[allow(dead_code)] // Used when action queue system (Phase 4.5) is active
+    pub async fn push_action_queue(&self, queue: &[GuiQueueItem]) -> Result<()> {
+        let data = serde_json::json!({
+            "queue": queue,
+        });
+        let json_str = serde_json::to_string(&data)?;
+        let response = self.rcon.call_remote("ai_agent", "update_action_queue", &json_str).await?;
+        debug!("push_action_queue response: {}", response);
+        Ok(())
+    }
+
+    /// Push a decision log entry to the in-game GUI
+    pub async fn push_decision_log(&self, action: &str, outcome: &str, reasoning: &str) -> Result<()> {
+        let data = serde_json::json!({
+            "action": action,
+            "outcome": outcome,
+            "reasoning": reasoning,
+        });
+        let json_str = serde_json::to_string(&data)?;
+        let response = self.rcon.call_remote("ai_agent", "log_decision", &json_str).await?;
+        debug!("push_decision_log response: {}", response);
+        Ok(())
+    }
+
+    /// Push an alert to the in-game GUI
+    pub async fn push_alert(&self, severity: &str, message: &str, details: Option<&str>) -> Result<()> {
+        let mut data = serde_json::json!({
+            "severity": severity,
+            "message": message,
+        });
+        if let Some(d) = details {
+            data["details"] = serde_json::Value::String(d.to_string());
+        }
+        let json_str = serde_json::to_string(&data)?;
+        let response = self.rcon.call_remote("ai_agent", "add_alert", &json_str).await?;
+        debug!("push_alert response: {}", response);
+        Ok(())
+    }
+
+    /// Get the GUI control state (pause/stop/speed) from the mod
+    pub async fn get_gui_state(&self) -> Result<GuiControlState> {
+        let response_str = self.rcon
+            .call_remote("ai_agent", "get_gui_state", "")
+            .await?;
+
+        let response: Value = serde_json::from_str(&response_str)?;
+
+        if let Some(false) = response.get("success").and_then(|v| v.as_bool()) {
+            let error = response.get("error")
+                .and_then(|v| v.as_str())
+                .unwrap_or("Unknown error");
+            bail!("get_gui_state failed: {}", error);
+        }
+
+        let result = response.get("result")
+            .ok_or_else(|| anyhow!("Response missing result field"))?
+            .clone();
+
+        let state: GuiControlState = serde_json::from_value(result)?;
+        Ok(state)
+    }
+}
+
+/// GUI control state returned from the mod
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct GuiControlState {
+    pub enabled: bool,
+    pub paused: bool,
+    pub decision_interval: u32,
+    pub status: String,
+}
+
+/// Queue item for GUI display
+#[allow(dead_code)] // Used when action queue system (Phase 4.5) is active
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct GuiQueueItem {
+    pub action: String,
+    pub summary: String,
+    pub status: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub description: Option<String>,
 }

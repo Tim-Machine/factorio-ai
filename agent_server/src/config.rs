@@ -19,12 +19,14 @@ pub struct Config {
     pub grok_model: String,
     pub grok_api_base: String,
 
-    // Qdrant (Vector DB) - reserved for Phase 5 multi-agent integration
+    // Qdrant (Vector DB) - reserved for Phase 5 multi-agent / mem0 integration
     #[allow(dead_code)]
     pub qdrant_url: String,
 
     // Agent settings
     pub agent_tick_rate: f64,
+    pub max_tool_rounds: usize,
+    pub llm_debug_log: bool,
     pub log_level: String,
 }
 
@@ -66,6 +68,14 @@ impl Config {
                 .unwrap_or_else(|_| "2.0".to_string())
                 .parse()
                 .context("Invalid AGENT_TICK_RATE")?,
+            max_tool_rounds: env::var("MAX_TOOL_ROUNDS")
+                .unwrap_or_else(|_| "20".to_string())
+                .parse()
+                .context("Invalid MAX_TOOL_ROUNDS")?,
+            llm_debug_log: env::var("LLM_DEBUG_LOG")
+                .unwrap_or_else(|_| "false".to_string())
+                .parse()
+                .unwrap_or(false),
             log_level: env::var("LOG_LEVEL").unwrap_or_else(|_| "info".to_string()),
         })
     }

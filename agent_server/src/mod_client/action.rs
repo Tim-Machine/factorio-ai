@@ -1,5 +1,5 @@
 use serde::{Deserialize, Serialize};
-use super::query::{Position, InventoryItem};
+use super::query::{Position, InventoryItem, deserialize_lua_array};
 
 // ============================================================================
 // move_to
@@ -46,6 +46,7 @@ pub struct MineEntityResult {
     pub entity_mined: String,
     pub entity_type: String,
     pub position: Position,
+    #[serde(deserialize_with = "deserialize_lua_array", default)]
     pub items_received: Vec<InventoryItem>,
     pub entity_destroyed: bool,
 }
@@ -113,10 +114,10 @@ pub struct CraftItemResult {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub crafting_time: Option<f32>,
 
-    #[serde(default)]
+    #[serde(deserialize_with = "deserialize_lua_array", default)]
     pub missing_ingredients: Vec<MissingIngredient>,
 
-    #[serde(default)]
+    #[serde(deserialize_with = "deserialize_lua_array", default)]
     pub ingredients_available: Vec<IngredientInfo>,
 }
 
@@ -136,9 +137,10 @@ pub struct InsertItemParams {
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct InsertItemResult {
     pub entity_id: u64,
+    #[serde(deserialize_with = "deserialize_lua_array", default)]
     pub items_inserted: Vec<InventoryItem>,
 
-    #[serde(default)]
+    #[serde(deserialize_with = "deserialize_lua_array", default)]
     pub items_remaining: Vec<InventoryItem>,
 
     pub inventory_full: bool,
@@ -160,9 +162,10 @@ pub struct TakeItemParams {
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct TakeItemResult {
     pub entity_id: u64,
+    #[serde(deserialize_with = "deserialize_lua_array", default)]
     pub items_taken: Vec<InventoryItem>,
 
-    #[serde(default)]
+    #[serde(deserialize_with = "deserialize_lua_array", default)]
     pub items_remaining_in_entity: Vec<InventoryItem>,
 
     pub player_inventory_full: bool,
@@ -180,6 +183,7 @@ pub struct GetInventoryParams {
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct InventorySlot {
     pub size: u32,
+    #[serde(deserialize_with = "deserialize_lua_array", default)]
     pub items: Vec<InventoryItem>,
     pub empty_slots: u32,
 }
@@ -207,7 +211,7 @@ pub struct SetRecipeResult {
     pub old_recipe: Option<String>,
     pub new_recipe: String,
 
-    #[serde(default)]
+    #[serde(deserialize_with = "deserialize_lua_array", default)]
     pub items_returned: Vec<InventoryItem>,
 }
 
@@ -248,6 +252,60 @@ pub struct StartResearchResult {
     pub prerequisites_met: bool,
     pub already_researched: bool,
     pub started: bool,
+}
+
+// ============================================================================
+// clear_obstacles
+// ============================================================================
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct ClearObstaclesParams {
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub center: Option<Position>,
+
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub radius: Option<f32>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct ClearedObstacle {
+    pub entity_id: Option<u64>,
+
+    #[serde(rename = "type")]
+    pub obstacle_type: String,
+
+    pub name: String,
+    pub position: Position,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct SkippedObstacle {
+    pub entity_id: Option<u64>,
+
+    #[serde(rename = "type")]
+    pub obstacle_type: String,
+
+    pub name: String,
+    pub position: Position,
+    pub reason: String,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct ClearObstacleCounts {
+    pub cleared: u32,
+    pub failed: u32,
+    pub skipped: u32,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct ClearObstaclesResult {
+    #[serde(deserialize_with = "deserialize_lua_array", default)]
+    pub cleared: Vec<ClearedObstacle>,
+    #[serde(deserialize_with = "deserialize_lua_array", default)]
+    pub failed: Vec<ClearedObstacle>,
+    #[serde(deserialize_with = "deserialize_lua_array", default)]
+    pub skipped: Vec<SkippedObstacle>,
+    pub counts: ClearObstacleCounts,
 }
 
 // ============================================================================
@@ -372,5 +430,59 @@ mod tests {
         assert_eq!(result.entity_id, Some(12345));
         assert_eq!(result.name, "stone-furnace");
         assert!(result.item_consumed);
+    }
+
+    #[test]
+    fn test_clear_obstacles_result_deserialization() {
+        let json = serde_json::json!({
+            "cleared": [
+                {
+                    "entity_id": 101,
+                    "type": "tree",
+                    "name": "tree-01",
+                    "position": {"x": 10.5, "y": 20.5}
+                },
+                {
+                    "entity_id": 102,
+                    "type": "rock",
+                    "name": "rock-big",
+                    "position": {"x": 15.0, "y": 25.0}
+                }
+            ],
+            "failed": [],
+            "skipped": [
+                {
+                    "entity_id": null,
+                    "type": "cliff",
+                    "name": "cliff",
+                    "position": {"x": 18.0, "y": 22.0},
+                    "reason": "Requires cliff explosives"
+                }
+            ],
+            "counts": {"cleared": 2, "failed": 0, "skipped": 1}
+        });
+        let result: ClearObstaclesResult = serde_json::from_value(json).unwrap();
+        assert_eq!(result.cleared.len(), 2);
+        assert_eq!(result.failed.len(), 0);
+        assert_eq!(result.skipped.len(), 1);
+        assert_eq!(result.counts.cleared, 2);
+        assert_eq!(result.counts.skipped, 1);
+        assert_eq!(result.cleared[0].obstacle_type, "tree");
+        assert_eq!(result.skipped[0].reason, "Requires cliff explosives");
+    }
+
+    #[test]
+    fn test_clear_obstacles_result_empty_lua_tables() {
+        // Lua empty table {} comes as JSON object {} instead of array []
+        let json = serde_json::json!({
+            "cleared": {},
+            "failed": {},
+            "skipped": {},
+            "counts": {"cleared": 0, "failed": 0, "skipped": 0}
+        });
+        let result: ClearObstaclesResult = serde_json::from_value(json).unwrap();
+        assert!(result.cleared.is_empty());
+        assert!(result.failed.is_empty());
+        assert!(result.skipped.is_empty());
     }
 }

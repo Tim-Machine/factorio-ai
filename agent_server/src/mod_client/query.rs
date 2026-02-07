@@ -13,37 +13,36 @@ pub struct InventoryItem {
     pub count: u32,
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct Inventory {
-    /// Main inventory items. Lua empty tables `{}` serialize as JSON `{}` (object)
-    /// rather than `[]` (array), so we use a custom deserializer to handle both.
-    #[serde(deserialize_with = "deserialize_item_list", default)]
-    pub main: Vec<InventoryItem>,
-}
-
-/// Deserialize a list of InventoryItems that may come as a JSON array `[]`
-/// or a JSON object `{}` (Lua's empty table serializes as `{}`).
-fn deserialize_item_list<'de, D>(deserializer: D) -> Result<Vec<InventoryItem>, D::Error>
+/// Generic deserializer for Lua arrays that may come as JSON `[]`, `{}` (empty Lua table),
+/// or `null`. Lua's `helpers.table_to_json()` serializes empty tables `{}` as JSON objects
+/// `{}` instead of arrays `[]`, which breaks serde's default Vec deserialization.
+///
+/// Used across query.rs and action.rs for all Vec fields in Lua responses.
+pub(super) fn deserialize_lua_array<'de, D, T>(deserializer: D) -> Result<Vec<T>, D::Error>
 where
     D: serde::Deserializer<'de>,
+    T: serde::de::DeserializeOwned,
 {
     use serde_json::Value;
     let value = Value::deserialize(deserializer)?;
     match value {
-        Value::Array(arr) => {
-            let mut items = Vec::new();
-            for v in arr {
-                items.push(serde_json::from_value(v).map_err(serde::de::Error::custom)?);
-            }
-            Ok(items)
-        }
-        Value::Object(_) => {
-            // Empty Lua table `{}` serializes as JSON `{}` — treat as empty list
-            Ok(Vec::new())
-        }
-        Value::Null => Ok(Vec::new()),
-        _ => Err(serde::de::Error::custom("expected array or object for inventory")),
+        Value::Array(arr) => arr
+            .into_iter()
+            .map(|v| serde_json::from_value(v).map_err(serde::de::Error::custom))
+            .collect(),
+        Value::Object(_) | Value::Null => Ok(Vec::new()),
+        _ => Err(serde::de::Error::custom(
+            "expected array, object, or null for Lua array field",
+        )),
     }
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct Inventory {
+    /// Main inventory items. Lua empty tables `{}` serialize as JSON `{}` (object)
+    /// rather than `[]` (array), so we use a custom deserializer to handle both.
+    #[serde(deserialize_with = "deserialize_lua_array", default)]
+    pub main: Vec<InventoryItem>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -65,7 +64,7 @@ pub struct PlayerInfo {
     pub reach_distance: f32,
 
     /// Crafting queue may be an empty Lua table `{}` which serializes as JSON `{}`
-    #[serde(deserialize_with = "deserialize_crafting_queue", default)]
+    #[serde(deserialize_with = "deserialize_lua_array", default)]
     pub crafting_queue: Vec<CraftingQueueItem>,
 
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -76,26 +75,6 @@ pub struct PlayerInfo {
 
     #[serde(skip_serializing_if = "Option::is_none")]
     pub selected_entity: Option<u64>,
-}
-
-/// Deserialize crafting queue that may come as `[]` or `{}` from Lua
-fn deserialize_crafting_queue<'de, D>(deserializer: D) -> Result<Vec<CraftingQueueItem>, D::Error>
-where
-    D: serde::Deserializer<'de>,
-{
-    use serde_json::Value;
-    let value = Value::deserialize(deserializer)?;
-    match value {
-        Value::Array(arr) => {
-            let mut items = Vec::new();
-            for v in arr {
-                items.push(serde_json::from_value(v).map_err(serde::de::Error::custom)?);
-            }
-            Ok(items)
-        }
-        Value::Object(_) | Value::Null => Ok(Vec::new()),
-        _ => Err(serde::de::Error::custom("expected array or object for crafting_queue")),
-    }
 }
 
 // scan_area data structures
@@ -130,8 +109,11 @@ pub struct Entity {
     pub name: String,
     pub r#type: String,
     pub position: Position,
+    #[serde(default)]
     pub direction: u8,
+    #[serde(default)]
     pub health: f32,
+    #[serde(default)]
     pub max_health: f32,
     pub force: String,
 
@@ -168,6 +150,7 @@ pub struct Entity {
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct ScanAreaResult {
+    #[serde(deserialize_with = "deserialize_lua_array", default)]
     pub entities: Vec<Entity>,
     pub area_scanned: AreaInfo,
 }
@@ -177,6 +160,10 @@ pub struct AreaInfo {
     pub center: Position,
     pub radius: f32,
     pub entity_count: usize,
+    #[serde(default)]
+    pub total_in_area: Option<usize>,
+    #[serde(default)]
+    pub capped: Option<bool>,
 }
 
 // ============================================================================
@@ -252,7 +239,7 @@ pub struct RecipeInfo {
     pub products: Vec<RecipeProduct>,
     pub energy_required: f32,
 
-    #[serde(default)]
+    #[serde(deserialize_with = "deserialize_lua_array", default)]
     pub crafting_machines: Vec<String>,
 
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -284,10 +271,10 @@ pub struct CheckCanPlaceResult {
     pub inventory_count: u32,
     pub in_reach: bool,
 
-    #[serde(default)]
+    #[serde(deserialize_with = "deserialize_lua_array", default)]
     pub collisions: Vec<String>,
 
-    #[serde(default)]
+    #[serde(deserialize_with = "deserialize_lua_array", default)]
     pub warnings: Vec<String>,
 
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -343,18 +330,23 @@ pub struct ScienceRequirement {
 pub struct AvailableResearch {
     pub name: String,
     pub can_research: bool,
+    #[serde(deserialize_with = "deserialize_lua_array", default)]
     pub required_science: Vec<ScienceRequirement>,
+    #[serde(deserialize_with = "deserialize_lua_array", default)]
     pub prerequisites: Vec<String>,
+    #[serde(deserialize_with = "deserialize_lua_array", default)]
     pub unlocks: Vec<String>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct ResearchStatusResult {
     pub current_research: Option<CurrentResearch>,
+    #[serde(deserialize_with = "deserialize_lua_array", default)]
     pub completed_research: Vec<String>,
+    #[serde(deserialize_with = "deserialize_lua_array", default)]
     pub available_research: Vec<AvailableResearch>,
 
-    #[serde(default)]
+    #[serde(deserialize_with = "deserialize_lua_array", default)]
     pub research_queue: Vec<String>,
 }
 
@@ -385,12 +377,58 @@ pub struct TechnologyInfoResult {
     pub level: u32,
     pub researched: bool,
     pub enabled: bool,
+    #[serde(deserialize_with = "deserialize_lua_array", default)]
     pub prerequisites: Vec<TechPrerequisite>,
+    #[serde(deserialize_with = "deserialize_lua_array", default)]
     pub research_unit_ingredients: Vec<ScienceRequirement>,
     pub research_unit_count: u32,
     pub research_unit_energy: f64,
+    #[serde(deserialize_with = "deserialize_lua_array", default)]
     pub effects: Vec<TechEffect>,
     pub can_research_now: bool,
+}
+
+// ============================================================================
+// scan_obstacles
+// ============================================================================
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct ScanObstaclesParams {
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub center: Option<Position>,
+
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub radius: Option<f32>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct Obstacle {
+    pub entity_id: Option<u64>,
+
+    #[serde(rename = "type")]
+    pub obstacle_type: String,
+
+    pub name: String,
+    pub position: Position,
+    pub can_be_removed: bool,
+    pub health: f32,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct ObstacleCounts {
+    pub trees: u32,
+    pub rocks: u32,
+    pub cliffs: u32,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct ScanObstaclesResult {
+    #[serde(deserialize_with = "deserialize_lua_array", default)]
+    pub obstacles: Vec<Obstacle>,
+    pub counts: ObstacleCounts,
+    pub total: u32,
+    pub center: Position,
+    pub radius: f32,
 }
 
 // ============================================================================
@@ -519,6 +557,28 @@ mod tests {
     }
 
     #[test]
+    fn test_check_can_place_result_lua_empty_tables() {
+        // Lua's helpers.table_to_json() serializes empty tables {} as JSON objects {}
+        // instead of arrays []. This must not crash deserialization.
+        let json = serde_json::json!({
+            "can_place": false,
+            "position": {"x": 10.0, "y": 20.0},
+            "direction": "north",
+            "in_inventory": true,
+            "inventory_count": 5,
+            "in_reach": false,
+            "collisions": {},
+            "warnings": {},
+            "reason": "Entity would collide"
+        });
+        let result: CheckCanPlaceResult = serde_json::from_value(json).unwrap();
+        assert!(!result.can_place);
+        assert!(result.collisions.is_empty());
+        assert!(result.warnings.is_empty());
+        assert_eq!(result.reason, Some("Entity would collide".to_string()));
+    }
+
+    #[test]
     fn test_production_stats_deserialization() {
         let json = serde_json::json!({
             "item_name": "iron-plate",
@@ -532,5 +592,65 @@ mod tests {
         assert_eq!(result.item_name, "iron-plate");
         assert_eq!(result.net_rate, 4.5);
         assert_eq!(result.trend, "increasing");
+    }
+
+    #[test]
+    fn test_scan_obstacles_result_deserialization() {
+        let json = serde_json::json!({
+            "obstacles": [
+                {
+                    "entity_id": 101,
+                    "type": "tree",
+                    "name": "tree-01",
+                    "position": {"x": 10.5, "y": 20.5},
+                    "can_be_removed": true,
+                    "health": 50.0
+                },
+                {
+                    "entity_id": 102,
+                    "type": "rock",
+                    "name": "rock-big",
+                    "position": {"x": 15.0, "y": 25.0},
+                    "can_be_removed": true,
+                    "health": 100.0
+                },
+                {
+                    "entity_id": null,
+                    "type": "cliff",
+                    "name": "cliff",
+                    "position": {"x": 18.0, "y": 22.0},
+                    "can_be_removed": false,
+                    "health": 0.0
+                }
+            ],
+            "counts": {"trees": 1, "rocks": 1, "cliffs": 1},
+            "total": 3,
+            "center": {"x": 15.0, "y": 22.0},
+            "radius": 30.0
+        });
+        let result: ScanObstaclesResult = serde_json::from_value(json).unwrap();
+        assert_eq!(result.obstacles.len(), 3);
+        assert_eq!(result.total, 3);
+        assert_eq!(result.counts.trees, 1);
+        assert_eq!(result.counts.rocks, 1);
+        assert_eq!(result.counts.cliffs, 1);
+        assert_eq!(result.obstacles[0].obstacle_type, "tree");
+        assert!(result.obstacles[0].can_be_removed);
+        assert!(!result.obstacles[2].can_be_removed);
+    }
+
+    #[test]
+    fn test_scan_obstacles_result_empty_obstacles() {
+        // Lua empty table {} comes as JSON object {} instead of array []
+        let json = serde_json::json!({
+            "obstacles": {},
+            "counts": {"trees": 0, "rocks": 0, "cliffs": 0},
+            "total": 0,
+            "center": {"x": 0.0, "y": 0.0},
+            "radius": 30.0
+        });
+        let result: ScanObstaclesResult = serde_json::from_value(json).unwrap();
+        assert!(result.obstacles.is_empty());
+        assert_eq!(result.total, 0);
     }
 }
