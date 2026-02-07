@@ -1,6 +1,6 @@
 use anyhow::Result;
 use std::sync::Arc;
-use tracing::{info, Level};
+use tracing::info;
 
 mod agent;
 mod config;
@@ -11,24 +11,38 @@ mod tools;
 
 #[tokio::main]
 async fn main() -> Result<()> {
-    // Initialize logging
+    // Load configuration from .env (before logging init so we can use log_level)
+    // Try CWD first, then fall back to the crate's source directory (agent_server/)
+    if dotenv::dotenv().is_err() {
+        let manifest_dir = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR"));
+        let env_path = manifest_dir.join(".env");
+        if env_path.exists() {
+            dotenv::from_path(&env_path).ok();
+        }
+    }
+
+    // Load configuration
+    let config = config::Config::from_env()?;
+
+    // Initialize logging using config log_level
+    let log_level = match config.log_level.to_lowercase().as_str() {
+        "trace" => tracing::Level::TRACE,
+        "debug" => tracing::Level::DEBUG,
+        "warn" | "warning" => tracing::Level::WARN,
+        "error" => tracing::Level::ERROR,
+        _ => tracing::Level::INFO,
+    };
     tracing_subscriber::fmt()
-        .with_max_level(Level::INFO)
+        .with_max_level(log_level)
         .with_target(false)
         .with_thread_ids(false)
         .with_file(true)
         .with_line_number(true)
         .init();
 
-    // Load configuration from .env
-    dotenv::dotenv().ok();
-
     info!("🤖 Factorio AI Agent starting...");
     info!("Version: {}", env!("CARGO_PKG_VERSION"));
-
-    // Load configuration
-    let config = config::Config::from_env()?;
-    info!("Configuration loaded successfully");
+    info!("Configuration loaded successfully (log_level: {})", config.log_level);
 
     // Initialize Neo4j
     info!("Connecting to Neo4j...");
@@ -46,10 +60,11 @@ async fn main() -> Result<()> {
 
     // Connect to Factorio mod via RCON
     info!("Connecting to Factorio mod via RCON...");
-    let mod_client = mod_client::ModClient::connect(
+    let mod_client = mod_client::ModClient::connect_with_timeout(
         &config.mod_rcon_host,
         config.mod_rcon_port,
         &config.mod_rcon_password,
+        config.mod_api_timeout,
     )
     .await?;
     info!("RCON connection established");
@@ -64,6 +79,7 @@ async fn main() -> Result<()> {
     }
 
     let mod_client = Arc::new(mod_client);
+    let graph_client = Arc::new(graph_client);
 
     // Initialize agent
     info!("Initializing agent...");
@@ -71,12 +87,13 @@ async fn main() -> Result<()> {
         config.claude_api_key.clone(),
         config.claude_model.clone(),
         mod_client.clone(),
+        graph_client.clone(),
         config.agent_tick_rate,
     )
     .await?;
 
     // Set initial goal
-    agent.set_goal("Check your current position and inventory using get_player_info tool".to_string()).await;
+    agent.set_goal("Smelt 100 iron/minute using smelters, hand crating doesn't count.".to_string()).await;
 
     info!("✅ Initialization complete");
     info!("Starting agent loop...");

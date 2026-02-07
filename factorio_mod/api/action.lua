@@ -6,7 +6,7 @@ local action = {}
 
 -- Move player to a target position
 function action.move_to(params)
-    local player_index = global.ai_agent.player_index
+    local player_index = storage.ai_agent.player_index
     local player = game.players[player_index]
 
     if not player or not player.valid then
@@ -55,11 +55,11 @@ function action.move_to(params)
     end
 
     -- Start movement
-    local movement_id = global.ai_agent.next_movement_id or 1
-    global.ai_agent.next_movement_id = movement_id + 1
+    local movement_id = storage.ai_agent.next_movement_id or 1
+    storage.ai_agent.next_movement_id = movement_id + 1
 
-    global.ai_agent.active_movements = global.ai_agent.active_movements or {}
-    global.ai_agent.active_movements[movement_id] = {
+    storage.ai_agent.active_movements = storage.ai_agent.active_movements or {}
+    storage.ai_agent.active_movements[movement_id] = {
         player_index = player_index,
         target = target,
         radius = radius,
@@ -90,11 +90,11 @@ end
 function action.get_movement_status(params)
     local movement_id = params.movement_id
 
-    if not global.ai_agent.active_movements then
+    if not storage.ai_agent.active_movements then
         return {success = false, error = "NoActiveMovements", message = "No active movements"}
     end
 
-    local movement = global.ai_agent.active_movements[movement_id]
+    local movement = storage.ai_agent.active_movements[movement_id]
     if not movement then
         return {success = false, error = "MovementNotFound", message = "Movement not found"}
     end
@@ -104,7 +104,7 @@ end
 
 -- Mine an entity (resource, tree, rock, building)
 function action.mine_entity(params)
-    local player_index = global.ai_agent.player_index
+    local player_index = storage.ai_agent.player_index
     local player = game.players[player_index]
 
     if not player or not player.valid then
@@ -173,10 +173,7 @@ function action.mine_entity(params)
     local inv_before = {}
     local main_inv = player.get_main_inventory()
     if main_inv and main_inv.valid then
-        local contents = main_inv.get_contents()
-        for name, count in pairs(contents) do
-            inv_before[name] = count
-        end
+        inv_before = util.contents_to_dict(main_inv.get_contents())
     end
 
     -- Mine the entity
@@ -194,8 +191,8 @@ function action.mine_entity(params)
     local items_received = {}
     local main_inv_after = player.get_main_inventory()
     if main_inv_after and main_inv_after.valid then
-        local contents = main_inv_after.get_contents()
-        for name, count in pairs(contents) do
+        local inv_after = util.contents_to_dict(main_inv_after.get_contents())
+        for name, count in pairs(inv_after) do
             local before_count = inv_before[name] or 0
             if count > before_count then
                 table.insert(items_received, {name = name, count = count - before_count})
@@ -217,7 +214,7 @@ end
 
 -- Place an entity (building, belt, inserter, etc.)
 function action.place_entity(params)
-    local player_index = global.ai_agent.player_index
+    local player_index = storage.ai_agent.player_index
     local player = game.players[player_index]
 
     if not player or not player.valid then
@@ -332,7 +329,7 @@ end
 
 -- Craft items using player's crafting queue
 function action.craft_item(params)
-    local player_index = global.ai_agent.player_index
+    local player_index = storage.ai_agent.player_index
     local player = game.players[player_index]
 
     if not player or not player.valid then
@@ -438,7 +435,7 @@ end
 
 -- Insert items from player inventory into an entity's inventory
 function action.insert_item(params)
-    local player_index = global.ai_agent.player_index
+    local player_index = storage.ai_agent.player_index
     local player = game.players[player_index]
 
     if not player or not player.valid then
@@ -555,7 +552,7 @@ end
 
 -- Take items from an entity's inventory to player inventory
 function action.take_item(params)
-    local player_index = global.ai_agent.player_index
+    local player_index = storage.ai_agent.player_index
     local player = game.players[player_index]
 
     if not player or not player.valid then
@@ -672,7 +669,7 @@ end
 
 -- Get entity inventory contents (for production monitoring)
 function action.get_inventory(params)
-    local player_index = global.ai_agent.player_index
+    local player_index = storage.ai_agent.player_index
     local player = game.players[player_index]
 
     if not player or not player.valid then
@@ -715,16 +712,19 @@ function action.get_inventory(params)
     for _, inv_type in pairs(inv_types) do
         local inv = entity.get_inventory(inv_type.def)
         if inv and inv.valid then
-            local items = {}
-            local contents = inv.get_contents()
-            for item_name, count in pairs(contents) do
-                table.insert(items, {name = item_name, count = count})
-            end
+            local items = util.serialize_inventory(inv)
             if #items > 0 or inv_type.name == "main" then
+                -- Count empty slots by iterating the inventory
+                local used_slots = 0
+                for i = 1, #inv do
+                    if inv[i].valid_for_read then
+                        used_slots = used_slots + 1
+                    end
+                end
                 inventories[inv_type.name] = {
                     size = #inv,
                     items = items,
-                    empty_slots = #inv - util.table_size(contents)
+                    empty_slots = #inv - used_slots
                 }
             end
         end
@@ -733,15 +733,17 @@ function action.get_inventory(params)
     -- Fuel inventory
     local fuel_inv = entity.get_fuel_inventory()
     if fuel_inv and fuel_inv.valid then
-        local items = {}
-        local contents = fuel_inv.get_contents()
-        for item_name, count in pairs(contents) do
-            table.insert(items, {name = item_name, count = count})
+        local items = util.serialize_inventory(fuel_inv)
+        local used_slots = 0
+        for i = 1, #fuel_inv do
+            if fuel_inv[i].valid_for_read then
+                used_slots = used_slots + 1
+            end
         end
         inventories["fuel"] = {
             size = #fuel_inv,
             items = items,
-            empty_slots = #fuel_inv - util.table_size(contents)
+            empty_slots = #fuel_inv - used_slots
         }
     end
 
@@ -757,7 +759,7 @@ end
 
 -- Set or change the recipe for a crafting machine (assembler/furnace/chemical plant)
 function action.set_recipe(params)
-    local player_index = global.ai_agent.player_index
+    local player_index = storage.ai_agent.player_index
     local player = game.players[player_index]
 
     if not player or not player.valid then
@@ -849,8 +851,8 @@ function action.set_recipe(params)
         for _, inv_def in pairs(inv_types) do
             local inv = entity.get_inventory(inv_def)
             if inv and inv.valid then
-                local contents = inv.get_contents()
-                for item_name, count in pairs(contents) do
+                local contents_dict = util.contents_to_dict(inv.get_contents())
+                for item_name, count in pairs(contents_dict) do
                     if player_inv and player_inv.valid then
                         local inserted = player_inv.insert({name = item_name, count = count})
                         if inserted > 0 then
@@ -889,7 +891,7 @@ end
 
 -- Rotate an entity to change its direction
 function action.rotate_entity(params)
-    local player_index = global.ai_agent.player_index
+    local player_index = storage.ai_agent.player_index
     local player = game.players[player_index]
 
     if not player or not player.valid then
@@ -981,7 +983,7 @@ end
 
 -- Start researching a technology
 function action.start_research(params)
-    local player_index = global.ai_agent.player_index
+    local player_index = storage.ai_agent.player_index
     local player = game.players[player_index]
 
     if not player or not player.valid then

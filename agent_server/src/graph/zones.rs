@@ -94,6 +94,7 @@ pub async fn assign_building_to_zone(
 }
 
 /// Auto-assign buildings to zones based on proximity
+#[allow(dead_code)]
 pub async fn auto_assign_buildings_to_zone(
     graph: &Graph,
     zone_id: &str,
@@ -134,6 +135,7 @@ pub async fn auto_assign_buildings_to_zone(
 }
 
 /// Update zone bounding box based on buildings within it
+#[allow(dead_code)]
 pub async fn update_zone_bounds(graph: &Graph, zone_id: &str) -> Result<()> {
     let cypher = "MATCH (z:Zone {id: $zone_id})<-[:LOCATED_IN]-(b:Building) \
                   WITH z, min(b.x) AS min_x, max(b.x) AS max_x, \

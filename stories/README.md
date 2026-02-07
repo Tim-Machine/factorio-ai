@@ -117,11 +117,70 @@ Each story includes:
 
 ---
 
-## Phase 5+: Advanced Features
+## Phase 5: Multi-Agent Architecture Retrofit
 
-**Goals**: Scaling, red science, oil processing, optimization
+**Goal**: Retrofit multi-agent system (Overseer, Planner, Critics, Executor)
 
-Stories TBD (will create as Phase 4 completes)
+| Story | Title | Status | Effort | Depends On |
+|-------|-------|--------|--------|------------|
+| 5-1 | [rs-graph-llm Integration](5-1-rs-graph-llm-integration.md) | ⏳ Not Started | 6-8h | All Phase 1-4 |
+| 5-2 | [Shared State & Tool Registry](5-2-shared-state-tool-registry.md) | ⏳ Not Started | 4-6h | 5-1 |
+| 5-3 | [Overseer Agent](5-3-overseer-agent.md) | ⏳ Not Started | 8-10h | 5-1, 5-2 |
+| 5-4 | [Planner Agent](5-4-planner-agent.md) | ⏳ Not Started | 8-10h | 5-1, 5-2 |
+| 5-5 | [Critic Pool (4 Critics)](5-5-critic-pool.md) | ⏳ Not Started | 10-12h | 5-1, 5-2 |
+| 5-6 | [Executor Agent](5-6-executor-agent.md) | ⏳ Not Started | 8-10h | 5-1, 5-2 |
+| 5-7 | [Workflow Graph & Orchestration](5-7-workflow-orchestration.md) | ⏳ Not Started | 6-8h | 5-3, 5-4, 5-5, 5-6 |
+| 5-8 | [Iteration & Feedback Loops](5-8-iteration-feedback-loops.md) | ⏳ Not Started | 4-6h | 5-7 |
+| 5-9 | [Multi-Agent Testing Framework](5-9-multi-agent-testing.md) | ⏳ Not Started | 6-8h | 5-7 |
+| 5-10 | [Test Scenario: Simple Goal](5-10-test-scenario-simple-goal.md) | ⏳ Not Started | 4-6h | All Phase 5 |
+
+**Deliverable**: Fully functional multi-agent system with Overseer, Planner, 4 Critics, and Executor working together through deliberation and debate.
+
+**Total Estimated Effort**: 64-84 hours (8-11 days)
+
+**Note**: This is a retrofit on top of existing single-agent system from Phases 1-4. Both systems can coexist during transition.
+
+---
+
+## Phase 6: Evaluation & Observation System (Weeks 12-15)
+
+**Goal**: Comprehensive evaluation and monitoring infrastructure with TimescaleDB, TensorBoard, and multi-dimensional scoring
+
+| Story | Title | Status | Effort | Depends On |
+|-------|-------|--------|--------|------------|
+| 6-1 | [TimescaleDB Setup and Schema](6-1-timescaledb-setup.md) | ⏳ Not Started | 4-6h | All Phase 5 |
+| 6-2 | [TelemetryCollector Implementation](6-2-telemetry-collector.md) | ⏳ Not Started | 6-8h | 6-1 |
+| 6-3 | [Research Milestone Tracking](6-3-research-milestone-tracking.md) | ⏳ Not Started | 4-6h | 6-2 |
+| 6-4 | [Production Milestone Tracking](6-4-production-milestone-tracking.md) | ⏳ Not Started | 4-6h | 6-2 |
+| 6-5 | [Multi-Dimensional Scoring Algorithm](6-5-multi-dimensional-scoring.md) | ⏳ Not Started | 8h | 6-2, 6-3, 6-4 |
+| 6-6 | [TensorBoard Integration](6-6-tensorboard-integration.md) | ⏳ Not Started | 6-8h | 6-5 |
+| 6-7 | [Analysis CLI Tools](6-7-analysis-cli-tools.md) | ⏳ Not Started | 6h | 6-6 |
+| 6-8 | [Baseline Recording and Comparison](6-8-baseline-recording-comparison.md) | ⏳ Not Started | 5-6h | 6-7 |
+| 6-9 | [Continuous Evaluation Integration](6-9-continuous-evaluation.md) | ⏳ Not Started | 6-8h | 6-8 |
+| 6-10 | [End-to-End Evaluation Test](6-10-evaluation-end-to-end-test.md) | ⏳ Not Started | 4-6h | 6-9 |
+
+**Deliverable**: Complete evaluation system with data collection, milestone tracking, 5-dimensional scoring, TensorBoard visualization, and automated regression detection.
+
+**Total Estimated Effort**: 53-64 hours (7-8 days)
+
+**Key Features**:
+- TimescaleDB for time-series data storage
+- LLM decision logging (every 2-5 seconds)
+- Factory snapshots (every 60 seconds)
+- Research and production milestone tracking
+- 5-dimensional agent quality scoring (Efficiency, Speed, Reliability, Cost, Autonomy)
+- TensorBoard dashboards for visualization
+- CLI tools for analysis and comparison
+- Baseline recording for tracking improvement
+- Automated regression detection
+
+---
+
+## Phase 7+: Advanced Features
+
+**Goals**: Scaling, red science, oil processing, optimization, logistics bots
+
+Stories TBD (will create as Phase 6 completes)
 
 ---
 
@@ -279,8 +338,12 @@ Links to relevant documentation
 ### Current Progress: Planning Phase ✅
 
 - ✅ All documentation complete
-- ✅ Stories created for Phase 1, 2, 3, & 4 (all 33 stories!)
-- ⏳ Ready to begin implementation
+- ✅ Stories created for Phase 1, 2, 3, 4, 5, & 6 (all 54 stories!)
+- ✅ Multi-agent architecture designed (AGENT_PERSONAS.md, MULTI_AGENT_WORKFLOW.md)
+- ✅ Evaluation system designed (docs/evaluation/)
+- ⏳ Phases 1-4 implemented (single-agent system)
+- ⏳ Phase 5 ready to start (multi-agent retrofit)
+- ⏳ Phase 6 ready to start (evaluation & observation)
 
 ### Phase 1 Progress: 0/7 (0%)
 
@@ -303,6 +366,14 @@ All stories not started
 ### Phase 4 Progress: 0/9 (0%)
 
 All stories not started
+
+### Phase 5 Progress: 0/10 (0%)
+
+All stories not started (retrofit phase - adds multi-agent architecture)
+
+### Phase 6 Progress: 0/10 (0%)
+
+All stories not started (evaluation & observation system)
 
 ---
 
@@ -351,10 +422,34 @@ All stories not started
 - Average: 4.1-5.6 hours per story
 - Estimated duration: 5-7 days (solo), 3-4 days (pair)
 
-### Phases 1+2 Combined
-- Stories: 17
-- Total effort: 65-93 hours
-- Duration: 8-12 days (solo), 5-7 days (pair)
+### Phase 3
+- Stories: 8
+- Total effort: 49-65 hours
+- Average: 6.1-8.1 hours per story
+- Estimated duration: 6-8 days (solo), 4-5 days (pair)
+
+### Phase 4
+- Stories: 9
+- Total effort: 60-76 hours
+- Average: 6.7-8.4 hours per story
+- Estimated duration: 8-10 days (solo), 5-6 days (pair)
+
+### Phase 5
+- Stories: 10
+- Total effort: 64-84 hours
+- Average: 6.4-8.4 hours per story
+- Estimated duration: 8-11 days (solo), 5-7 days (pair)
+
+### Phase 6
+- Stories: 10
+- Total effort: 53-64 hours
+- Average: 5.3-6.4 hours per story
+- Estimated duration: 7-8 days (solo), 4-5 days (pair)
+
+### All Phases Combined (1-6)
+- Stories: 54
+- Total effort: 291-382 hours
+- Duration: 36-48 days (solo), 22-29 days (pair)
 
 ---
 
@@ -381,27 +476,29 @@ If multiple stories are tightly coupled and total < 6 hours, consider merging.
 
 ## Creating More Stories
 
-### Phase 3 Stories (To Be Created)
-- Zone creation and management
-- Production chain analysis
-- Multi-step planning
-- Graph synchronization
-- Bottleneck detection
-- Test scenarios
+### Phase 7+ Stories (To Be Created)
 
-### Phase 4 Stories (To Be Created)
-- Belt and inserter logic
-- Multi-zone dependencies
-- Research automation
-- Complex production chains
-- Green science end-to-end
+Future phases will focus on:
 
-### Phase 5+ Stories (To Be Created)
-- Red science
-- Power management
-- Resource expansion
-- Oil processing
-- Advanced optimization
+**Advanced Production**:
+- Red science automation
+- Blue science (oil processing, chemical plants)
+- Production science (advanced manufacturing)
+- Utility science (high-tier tech)
+
+**Optimization & Scaling**:
+- Performance optimization
+- Large-scale factory planning
+- Resource patch migration
+- Train logistics
+- Logistics bots
+
+**Advanced Features**:
+- Circuit network logic
+- Advanced combinator logic
+- Nuclear power
+- Artillery
+- Space science (victory condition)
 
 ---
 

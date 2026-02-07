@@ -1,0 +1,74 @@
+{
+  "_comment": "Map generation settings for Factorio AI Agent",
+  "_comment2": "These settings control resource placement, terrain, and starting conditions",
+
+  "terrain_segmentation": 1,
+  "water": 1,
+  "width": 0,
+  "height": 0,
+  "starting_area": "big",
+  "peaceful_mode": true,
+
+  "autoplace_controls": {
+    "coal": {
+      "frequency": 1,
+      "size": 2,
+      "richness": 3
+    },
+    "stone": {
+      "frequency": 1,
+      "size": 2,
+      "richness": 3
+    },
+    "copper-ore": {
+      "frequency": 1,
+      "size": 2,
+      "richness": 3
+    },
+    "iron-ore": {
+      "frequency": 1,
+      "size": 2,
+      "richness": 3
+    },
+    "uranium-ore": {
+      "frequency": 1,
+      "size": 1.5,
+      "richness": 2
+    },
+    "crude-oil": {
+      "frequency": 1,
+      "size": 1.5,
+      "richness": 2
+    },
+    "trees": {
+      "frequency": 1,
+      "size": 1,
+      "richness": 1
+    },
+    "enemy-base": {
+      "frequency": 0,
+      "size": 0,
+      "richness": 0
+    }
+  },
+
+  "cliff_settings": {
+    "name": "cliff",
+    "cliff_elevation_0": 10,
+    "cliff_elevation_interval": 40,
+    "richness": 0.5
+  },
+
+  "property_expression_names": {
+    "control-setting:moisture:frequency:multiplier": "1",
+    "control-setting:moisture:bias": "0",
+    "control-setting:aux:frequency:multiplier": "1",
+    "control-setting:aux:bias": "0"
+  },
+
+  "starting_points": [
+    {"x": 0, "y": 0}
+  ],
+
+  "seed": null
+}

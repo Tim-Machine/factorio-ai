@@ -4,12 +4,16 @@
 -- Load modules
 local util = require("lib.util")
 local config = require("config")
+local query_handlers = require("api.query")
+local action_handlers = require("api.action")
+local knowledge_handlers = require("api.knowledge")
+local validation_handlers = require("api.validation")
 
--- Initialize global state (persists across saves)
+-- Initialize storage state (persists across saves)
 script.on_init(function()
     util.log("Factorio AI Agent mod initializing...")
 
-    global.ai_agent = {
+    storage.ai_agent = {
         enabled = false,
         player_index = 1,
         version = "0.1.0",
@@ -27,7 +31,7 @@ end)
 
 -- Configuration changes
 script.on_configuration_changed(function(data)
-    util.log("Configuration changed, mod version: " .. global.ai_agent.version)
+    util.log("Configuration changed, mod version: " .. storage.ai_agent.version)
 
     -- Handle version migrations if needed
     if data.mod_changes and data.mod_changes["factorio-ai-agent"] then
@@ -39,7 +43,7 @@ end)
 
 -- Periodic tick (every second)
 script.on_nth_tick(60, function(event)
-    if global.ai_agent.enabled then
+    if storage.ai_agent.enabled then
         -- API requests are processed via RCON remote interface
         -- No periodic processing needed
     end
@@ -47,9 +51,9 @@ end)
 
 -- Movement update tick (every 10 ticks, ~6 times per second)
 script.on_nth_tick(10, function(event)
-    if not global.ai_agent.active_movements then return end
+    if not storage.ai_agent.active_movements then return end
 
-    for movement_id, movement in pairs(global.ai_agent.active_movements) do
+    for movement_id, movement in pairs(storage.ai_agent.active_movements) do
         local player = game.players[movement.player_index]
 
         if player and player.valid then
@@ -92,11 +96,11 @@ script.on_nth_tick(10, function(event)
     end
 
     -- Clean up completed movements (after 60 seconds)
-    for movement_id, movement in pairs(global.ai_agent.active_movements) do
+    for movement_id, movement in pairs(storage.ai_agent.active_movements) do
         if movement.status ~= "moving" then
             local ticks_since_completion = game.tick - (movement.started_at + (movement.time_taken or 0) * 60)
             if ticks_since_completion > 3600 then  -- 60 seconds
-                global.ai_agent.active_movements[movement_id] = nil
+                storage.ai_agent.active_movements[movement_id] = nil
             end
         end
     end
@@ -109,10 +113,10 @@ end)
 local api = {}
 
 function api.handle_request(request_json)
-    local success, request = pcall(game.json_to_table, request_json)
+    local success, request = pcall(helpers.json_to_table, request_json)
 
     if not success then
-        return game.table_to_json({
+        return helpers.table_to_json({
             success = false,
             error = "Invalid JSON",
             message = request  -- Error message
@@ -121,7 +125,7 @@ function api.handle_request(request_json)
 
     -- Validate request structure
     if not request.endpoint or not request.params then
-        return game.table_to_json({
+        return helpers.table_to_json({
             success = false,
             error = "Invalid request structure",
             message = "Request must have 'endpoint' and 'params' fields"
@@ -135,7 +139,7 @@ function api.handle_request(request_json)
     end
 
     if #parts ~= 2 then
-        return game.table_to_json({
+        return helpers.table_to_json({
             success = false,
             error = "Invalid endpoint format",
             message = "Endpoint must be in format 'category/tool_name'"
@@ -148,19 +152,15 @@ function api.handle_request(request_json)
     -- Route to handler
     local handler
     if category == "query" then
-        local query_handlers = require("api.query")
         handler = query_handlers[tool_name]
     elseif category == "action" then
-        local action_handlers = require("api.action")
         handler = action_handlers[tool_name]
     elseif category == "knowledge" then
-        local knowledge_handlers = require("api.knowledge")
         handler = knowledge_handlers[tool_name]
     elseif category == "validation" then
-        local validation_handlers = require("api.validation")
         handler = validation_handlers[tool_name]
     else
-        return game.table_to_json({
+        return helpers.table_to_json({
             success = false,
             error = "Unknown category",
             message = "Category must be query, action, knowledge, or validation"
@@ -168,7 +168,7 @@ function api.handle_request(request_json)
     end
 
     if not handler then
-        return game.table_to_json({
+        return helpers.table_to_json({
             success = false,
             error = "Unknown tool",
             message = string.format("Tool %s not found in category %s", tool_name, category)
@@ -180,7 +180,7 @@ function api.handle_request(request_json)
 
     if not handler_success then
         util.log("Handler error: " .. tostring(result), "ERROR")
-        return game.table_to_json({
+        return helpers.table_to_json({
             success = false,
             error = "HandlerError",
             message = tostring(result)
@@ -188,7 +188,7 @@ function api.handle_request(request_json)
     end
 
     -- Increment request counter
-    global.ai_agent.request_count = global.ai_agent.request_count + 1
+    storage.ai_agent.request_count = storage.ai_agent.request_count + 1
 
     -- Log request if debug mode is enabled
     if config.debug_mode then
@@ -198,7 +198,7 @@ function api.handle_request(request_json)
     end
 
     -- Return result
-    return game.table_to_json(result)
+    return helpers.table_to_json(result)
 end
 
 -- Register remote interface (RCON access point)
@@ -210,13 +210,13 @@ remote.add_interface("ai_agent", {
 
     -- Health check
     health = function()
-        return game.table_to_json({
+        return helpers.table_to_json({
             success = true,
             status = "healthy",
-            version = global.ai_agent.version,
+            version = storage.ai_agent.version,
             tick = game.tick,
-            enabled = global.ai_agent.enabled,
-            request_count = global.ai_agent.request_count
+            enabled = storage.ai_agent.enabled,
+            request_count = storage.ai_agent.request_count
         })
     end
 })
@@ -231,7 +231,7 @@ end)
 commands.add_command("ai-status", "Show AI agent status", function(cmd)
     local player = game.players[cmd.player_index]
 
-    if not global.ai_agent then
+    if not storage.ai_agent then
         player.print("AI Agent: Not initialized")
         return
     end
@@ -242,20 +242,20 @@ commands.add_command("ai-status", "Show AI agent status", function(cmd)
         "Version: %s\n" ..
         "Requests Processed: %d\n" ..
         "Uptime: %d ticks",
-        tostring(global.ai_agent.enabled),
-        global.ai_agent.version,
-        global.ai_agent.request_count,
-        game.tick - global.ai_agent.initialized_at
+        tostring(storage.ai_agent.enabled),
+        storage.ai_agent.version,
+        storage.ai_agent.request_count,
+        game.tick - storage.ai_agent.initialized_at
     ))
 end)
 
 commands.add_command("ai-enable", "Enable AI agent control", function(cmd)
-    global.ai_agent.enabled = true
+    storage.ai_agent.enabled = true
     game.players[cmd.player_index].print("AI Agent: Enabled")
 end)
 
 commands.add_command("ai-disable", "Disable AI agent control", function(cmd)
-    global.ai_agent.enabled = false
+    storage.ai_agent.enabled = false
     game.players[cmd.player_index].print("AI Agent: Disabled")
 end)
 
@@ -263,7 +263,7 @@ end)
 commands.add_command("ai-test-player-info", "Test get_player_info tool", function(cmd)
     local player = game.players[cmd.player_index]
 
-    local request = game.table_to_json({
+    local request = helpers.table_to_json({
         endpoint = "query/get_player_info",
         params = {}
     })
@@ -279,7 +279,7 @@ commands.add_command("ai-test-move", "Test move_to action (moves 10 tiles north)
     local target_x = player.position.x
     local target_y = player.position.y - 10  -- North is negative Y
 
-    local request = game.table_to_json({
+    local request = helpers.table_to_json({
         endpoint = "action/move_to",
         params = {
             position = {x = target_x, y = target_y},
@@ -312,7 +312,7 @@ commands.add_command("ai-test-mine", "Test mine_entity action (mines nearest res
     local target = entities[1]
     player.print(string.format("Mining: %s (id: %s)", target.name, tostring(target.unit_number)))
 
-    local request = game.table_to_json({
+    local request = helpers.table_to_json({
         endpoint = "action/mine_entity",
         params = {
             position = {x = target.position.x, y = target.position.y}
@@ -328,7 +328,7 @@ end)
 commands.add_command("ai-test-craft", "Test craft_item action (crafts 1 wooden chest)", function(cmd)
     local player = game.players[cmd.player_index]
 
-    local request = game.table_to_json({
+    local request = helpers.table_to_json({
         endpoint = "action/craft_item",
         params = {
             recipe = "wooden-chest",
@@ -345,7 +345,7 @@ end)
 commands.add_command("ai-test-place", "Test place_entity action (places wooden chest 2 tiles east)", function(cmd)
     local player = game.players[cmd.player_index]
 
-    local request = game.table_to_json({
+    local request = helpers.table_to_json({
         endpoint = "action/place_entity",
         params = {
             name = "wooden-chest",
@@ -362,7 +362,7 @@ end)
 commands.add_command("ai-test-find-resource", "Test find_nearest_resource (finds iron ore)", function(cmd)
     local player = game.players[cmd.player_index]
 
-    local request = game.table_to_json({
+    local request = helpers.table_to_json({
         endpoint = "query/find_nearest_resource",
         params = {
             resource_type = "iron-ore",
@@ -379,7 +379,7 @@ end)
 commands.add_command("ai-test-recipe", "Test get_recipe knowledge tool", function(cmd)
     local player = game.players[cmd.player_index]
 
-    local request = game.table_to_json({
+    local request = helpers.table_to_json({
         endpoint = "knowledge/get_recipe",
         params = {
             recipe_name = "iron-gear-wheel"
@@ -418,7 +418,7 @@ commands.add_command("ai-test-insert", "Test insert_item action (inserts coal in
 
     player.print(string.format("Inserting coal into: %s (id: %d)", target.name, target.unit_number))
 
-    local request = game.table_to_json({
+    local request = helpers.table_to_json({
         endpoint = "action/insert_item",
         params = {
             entity_id = target.unit_number,
@@ -458,7 +458,7 @@ commands.add_command("ai-test-take", "Test take_item action (takes from nearest 
 
     player.print(string.format("Taking from: %s (id: %d)", target.name, target.unit_number))
 
-    local request = game.table_to_json({
+    local request = helpers.table_to_json({
         endpoint = "action/take_item",
         params = {
             entity_id = target.unit_number,
@@ -496,7 +496,7 @@ commands.add_command("ai-test-inventory", "Test get_inventory (shows nearest ent
         return
     end
 
-    local request = game.table_to_json({
+    local request = helpers.table_to_json({
         endpoint = "action/get_inventory",
         params = {
             entity_id = target.unit_number
@@ -512,7 +512,7 @@ end)
 commands.add_command("ai-test-production", "Test get_production_stats (iron-plate stats)", function(cmd)
     local player = game.players[cmd.player_index]
 
-    local request = game.table_to_json({
+    local request = helpers.table_to_json({
         endpoint = "query/get_production_stats",
         params = {
             item_name = "iron-plate"
@@ -528,7 +528,7 @@ end)
 commands.add_command("ai-test-can-place", "Test check_can_place validation tool", function(cmd)
     local player = game.players[cmd.player_index]
 
-    local request = game.table_to_json({
+    local request = helpers.table_to_json({
         endpoint = "validation/check_can_place",
         params = {
             entity_name = "stone-furnace",
@@ -569,7 +569,7 @@ commands.add_command("ai-test-set-recipe", "Test set_recipe action (set nearest 
 
     player.print(string.format("Setting recipe on: %s (id: %d)", target.name, target.unit_number))
 
-    local request = game.table_to_json({
+    local request = helpers.table_to_json({
         endpoint = "action/set_recipe",
         params = {
             entity_id = target.unit_number,
@@ -608,7 +608,7 @@ commands.add_command("ai-test-rotate", "Test rotate_entity action (rotates neare
 
     player.print(string.format("Rotating: %s (id: %d)", target.name, target.unit_number))
 
-    local request = game.table_to_json({
+    local request = helpers.table_to_json({
         endpoint = "action/rotate_entity",
         params = {
             entity_id = target.unit_number,
@@ -625,7 +625,7 @@ end)
 commands.add_command("ai-test-research", "Test start_research action", function(cmd)
     local player = game.players[cmd.player_index]
 
-    local request = game.table_to_json({
+    local request = helpers.table_to_json({
         endpoint = "action/start_research",
         params = {
             technology = "automation"
@@ -641,7 +641,7 @@ end)
 commands.add_command("ai-test-research-status", "Test get_research_status query", function(cmd)
     local player = game.players[cmd.player_index]
 
-    local request = game.table_to_json({
+    local request = helpers.table_to_json({
         endpoint = "query/get_research_status",
         params = {}
     })
@@ -655,7 +655,7 @@ end)
 commands.add_command("ai-test-tech-info", "Test get_technology_info knowledge tool", function(cmd)
     local player = game.players[cmd.player_index]
 
-    local request = game.table_to_json({
+    local request = helpers.table_to_json({
         endpoint = "knowledge/get_technology_info",
         params = {
             technology_name = "automation"

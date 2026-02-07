@@ -18,7 +18,8 @@ pub struct Config {
     pub claude_api_key: String,
     pub claude_model: String,
 
-    // Qdrant (Vector DB)
+    // Qdrant (Vector DB) - reserved for Phase 5 multi-agent integration
+    #[allow(dead_code)]
     pub qdrant_url: String,
 
     // Agent settings

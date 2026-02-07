@@ -6,8 +6,15 @@ local util = {}
 -- Logging function
 function util.log(message, level)
     level = level or "INFO"
-    game.print(string.format("[AI Agent] [%s] %s", level, message))
-    log(string.format("[AI Agent] [%s] %s", level, message))
+    local formatted = string.format("[AI Agent] [%s] %s", level, message)
+
+    -- Always log to file
+    log(formatted)
+
+    -- Only print to game if we have players (safe for headless mode)
+    if game and game.players and #game.players > 0 then
+        game.print(formatted)
+    end
 end
 
 -- Calculate distance between two positions
@@ -34,20 +41,44 @@ function util.serialize_entity(entity)
     }
 end
 
--- Serialize inventory
+-- Serialize inventory by iterating slots directly.
+-- Avoids get_contents() whose return type changed in Factorio 2.0
+-- (now returns ItemWithQualityCounts instead of a simple name→count dictionary).
 function util.serialize_inventory(inventory)
     if not inventory or not inventory.valid then
         return {}
     end
 
-    local items = {}
-    local contents = inventory.get_contents()
+    -- Aggregate counts by item name across all slots
+    local counts = {}
+    for i = 1, #inventory do
+        local stack = inventory[i]
+        if stack and stack.valid and stack.valid_for_read then
+            local name = stack.name
+            counts[name] = (counts[name] or 0) + stack.count
+        end
+    end
 
-    for name, count in pairs(contents) do
+    -- Convert to array of {name, count} for JSON serialization
+    local items = {}
+    for name, count in pairs(counts) do
         table.insert(items, {name = name, count = count})
     end
 
     return items
+end
+
+-- Convert Factorio 2.0 get_contents() result (ItemWithQualityCounts) to a {name = count} dictionary.
+-- In 2.0, get_contents() returns an array of {name, quality, count} tables instead of {name = count}.
+-- This helper aggregates counts across different qualities for the same item.
+function util.contents_to_dict(contents)
+    local dict = {}
+    if contents then
+        for _, item in pairs(contents) do
+            dict[item.name] = (dict[item.name] or 0) + item.count
+        end
+    end
+    return dict
 end
 
 -- Validate position parameter

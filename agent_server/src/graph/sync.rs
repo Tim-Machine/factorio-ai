@@ -243,6 +243,7 @@ pub async fn remove_building_from_graph(
 }
 
 /// Remove stale buildings that haven't been updated recently
+#[allow(dead_code)]
 pub async fn cleanup_stale_buildings(graph: &Graph, max_age_minutes: i64) -> Result<u64> {
     let cypher = "MATCH (b:Building) \
                   WHERE b.last_updated < datetime() - duration({minutes: $minutes}) \
@@ -272,6 +273,7 @@ pub async fn cleanup_stale_buildings(graph: &Graph, max_age_minutes: i64) -> Res
 /// Result of a graph sync operation
 #[derive(Debug, Clone)]
 pub struct SyncResult {
+    #[allow(dead_code)]
     pub entities_synced: usize,
     pub created: usize,
     pub updated: usize,

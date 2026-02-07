@@ -100,6 +100,10 @@ impl MetricsCollector {
     }
 
     pub fn summary(&self) -> String {
+        let last_decision_str = self.decisions.last()
+            .map(|m| m.timestamp.format("%Y-%m-%d %H:%M:%S UTC").to_string())
+            .unwrap_or_else(|| "N/A".to_string());
+
         format!(
             "Metrics Summary:\n\
              - Total decisions: {}\n\
@@ -108,14 +112,16 @@ impl MetricsCollector {
              - Average duration: {:.2}s\n\
              - Total tokens: {}\n\
              - Estimated cost: ${:.4}\n\
-             - Decisions/min: {:.2}",
+             - Decisions/min: {:.2}\n\
+             - Last decision at: {}",
             self.total_decisions(),
             self.successful_decisions(),
             self.failed_decisions(),
             self.average_duration().as_secs_f64(),
             self.total_tokens(),
             self.total_cost(),
-            self.decisions_per_minute()
+            self.decisions_per_minute(),
+            last_decision_str
         )
     }
 }

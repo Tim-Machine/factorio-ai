@@ -15,8 +15,35 @@ pub struct InventoryItem {
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Inventory {
+    /// Main inventory items. Lua empty tables `{}` serialize as JSON `{}` (object)
+    /// rather than `[]` (array), so we use a custom deserializer to handle both.
+    #[serde(deserialize_with = "deserialize_item_list", default)]
     pub main: Vec<InventoryItem>,
-    pub quickbar: Vec<InventoryItem>,
+}
+
+/// Deserialize a list of InventoryItems that may come as a JSON array `[]`
+/// or a JSON object `{}` (Lua's empty table serializes as `{}`).
+fn deserialize_item_list<'de, D>(deserializer: D) -> Result<Vec<InventoryItem>, D::Error>
+where
+    D: serde::Deserializer<'de>,
+{
+    use serde_json::Value;
+    let value = Value::deserialize(deserializer)?;
+    match value {
+        Value::Array(arr) => {
+            let mut items = Vec::new();
+            for v in arr {
+                items.push(serde_json::from_value(v).map_err(serde::de::Error::custom)?);
+            }
+            Ok(items)
+        }
+        Value::Object(_) => {
+            // Empty Lua table `{}` serializes as JSON `{}` — treat as empty list
+            Ok(Vec::new())
+        }
+        Value::Null => Ok(Vec::new()),
+        _ => Err(serde::de::Error::custom("expected array or object for inventory")),
+    }
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -36,6 +63,9 @@ pub struct PlayerInfo {
     pub walking_state: String,
     pub build_distance: f32,
     pub reach_distance: f32,
+
+    /// Crafting queue may be an empty Lua table `{}` which serializes as JSON `{}`
+    #[serde(deserialize_with = "deserialize_crafting_queue", default)]
     pub crafting_queue: Vec<CraftingQueueItem>,
 
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -46,6 +76,26 @@ pub struct PlayerInfo {
 
     #[serde(skip_serializing_if = "Option::is_none")]
     pub selected_entity: Option<u64>,
+}
+
+/// Deserialize crafting queue that may come as `[]` or `{}` from Lua
+fn deserialize_crafting_queue<'de, D>(deserializer: D) -> Result<Vec<CraftingQueueItem>, D::Error>
+where
+    D: serde::Deserializer<'de>,
+{
+    use serde_json::Value;
+    let value = Value::deserialize(deserializer)?;
+    match value {
+        Value::Array(arr) => {
+            let mut items = Vec::new();
+            for v in arr {
+                items.push(serde_json::from_value(v).map_err(serde::de::Error::custom)?);
+            }
+            Ok(items)
+        }
+        Value::Object(_) | Value::Null => Ok(Vec::new()),
+        _ => Err(serde::de::Error::custom("expected array or object for crafting_queue")),
+    }
 }
 
 // scan_area data structures
@@ -175,11 +225,6 @@ pub struct FindNearestResourceResult {
 // ============================================================================
 // Knowledge tool types (get_recipe)
 // ============================================================================
-
-#[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct GetRecipeParams {
-    pub recipe_name: String,
-}
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct RecipeIngredient {

@@ -23,6 +23,69 @@ services:
       retries: 5
     restart: unless-stopped
 
+  qdrant:
+    image: qdrant/qdrant:latest
+    container_name: factorio-qdrant
+    ports:
+      - "6333:6333"  # REST API
+      - "6334:6334"  # gRPC API
+    environment:
+      # Optional: Uncomment to enable API key authentication
+      # - QDRANT__SERVICE__API_KEY=factorio-dev-key
+      - QDRANT__LOG_LEVEL=INFO
+    volumes:
+      - qdrant_storage:/qdrant/storage
+      - qdrant_snapshots:/qdrant/snapshots
+    healthcheck:
+      test: ["CMD-SHELL", "wget --no-verbose --tries=1 --spider http://localhost:6333/health || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
+  factorio:
+    image: factoriotools/factorio:2.0.73
+    container_name: factorio-server
+    ports:
+      - "34197:34197/udp"  # Game port
+      - "27015:27015/tcp"  # RCON port
+    environment:
+      # Load the AI Test World save
+      - LOAD_LATEST_SAVE=false
+      - SAVE_NAME=AI Test World
+      # RCON configuration
+      - RCON_PORT=27015
+      - RCON_PASSWORD=factorio
+      # Server settings
+      - UPDATE_MODS_ON_START=false
+      # Disable Space Age DLC and related mods
+      - DLC_SPACE_AGE=false
+      - DLC_QUALITY=false
+      - DLC_ELEVATED_RAILS=false
+    volumes:
+      # Mount your mod directory (live reload - restart container to apply changes)
+      - ./factorio_mod:/factorio/mods/factorio-ai-agent
+      # Mount saves directory (local directory for easy access)
+      - ./factorio_saves:/factorio/saves
+      # Mount config directory
+      - factorio_config:/factorio/config
+      # Mount server settings
+      - ./factorio-server-settings.json:/factorio/config/server-settings.json
+      # Mount map generation settings (for new saves)
+      - ./factorio-map-gen-settings.json:/factorio/config/map-gen-settings.json
+      # Mount map gameplay settings
+      - ./factorio-map-settings.json:/factorio/config/map-settings.json
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "nc -z localhost 27015 || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
 volumes:
   neo4j_data:
   neo4j_logs:
+  qdrant_storage:
+  qdrant_snapshots:
+  factorio_saves:
+  factorio_config:

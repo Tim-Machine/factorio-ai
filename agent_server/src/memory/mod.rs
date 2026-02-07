@@ -1,5 +1,7 @@
 // Memory systems - Working memory and multi-step action sequences
 // Phase 3: Multi-step action sequences (Story 3-5)
+// The ActionSequence API and builder functions are used by tests and will be
+// called from the agent's sequence executor once full sequence execution is wired up.
 
 use serde::{Deserialize, Serialize};
 
@@ -40,6 +42,7 @@ pub enum StepStatus {
     Failed(String),
 }
 
+#[allow(dead_code)]
 impl ActionSequence {
     pub fn new(name: &str, description: &str) -> Self {
         Self {
@@ -99,6 +102,7 @@ impl ActionSequence {
 
 /// Create a sequence for building a mining setup at a resource patch.
 /// Steps: move_to -> place_miner -> insert_fuel (for burner) -> place_chest
+#[allow(dead_code)]
 pub fn build_mining_setup_sequence(
     resource_pos_x: f64,
     resource_pos_y: f64,
@@ -143,6 +147,7 @@ pub fn build_mining_setup_sequence(
 
 /// Create a sequence for building an iron smelting setup.
 /// Steps: place_furnace -> insert_fuel -> place_input_chest -> place_output_chest
+#[allow(dead_code)]
 pub fn build_smelting_setup_sequence(
     pos_x: f64,
     pos_y: f64,
@@ -179,6 +184,7 @@ pub fn build_smelting_setup_sequence(
 #[derive(Debug, Default)]
 pub struct WorkingMemory {
     pub active_sequences: Vec<ActionSequence>,
+    #[allow(dead_code)]
     pub completed_sequences: Vec<ActionSequence>,
     pub recent_actions: Vec<(String, serde_json::Value)>,
 }
@@ -188,6 +194,7 @@ impl WorkingMemory {
         Self::default()
     }
 
+    #[allow(dead_code)]
     pub fn start_sequence(&mut self, sequence: ActionSequence) {
         self.active_sequences.push(sequence);
     }
@@ -196,10 +203,12 @@ impl WorkingMemory {
         self.active_sequences.last()
     }
 
+    #[allow(dead_code)]
     pub fn get_active_sequence_mut(&mut self) -> Option<&mut ActionSequence> {
         self.active_sequences.last_mut()
     }
 
+    #[allow(dead_code)]
     pub fn complete_current_sequence(&mut self) {
         if let Some(seq) = self.active_sequences.pop() {
             self.completed_sequences.push(seq);

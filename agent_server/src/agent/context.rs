@@ -1,12 +1,14 @@
 // Context builder - Prepares context for LLM decision making
 
 use anyhow::Result;
+use crate::memory::WorkingMemory;
 use crate::mod_client::ModClient;
 
 /// Build context string for LLM from current game state
 pub async fn build_context(
     mod_client: &ModClient,
     current_goal: Option<&str>,
+    working_memory: Option<&WorkingMemory>,
 ) -> Result<String> {
     let mut context = String::new();
 
@@ -51,6 +53,37 @@ pub async fn build_context(
     context.push_str("- plan_multi_zone: Plan multi-zone factory layout with dependencies\n");
     context.push_str("- plan_green_science: Full production plan for green science packs\n");
     context.push_str("- recommend_research: Get research recommendations for a production goal\n\n");
+
+    context.push_str("ZONE TOOLS (factory organization):\n");
+    context.push_str("- create_zone: Create a named zone for organizing buildings (smelting, assembly, etc.)\n");
+    context.push_str("- assign_building_to_zone: Assign a building to a zone\n");
+    context.push_str("- list_zones: List all zones with building counts\n");
+    context.push_str("- get_zone_buildings: Get all buildings in a specific zone\n");
+    context.push_str("- get_zone_info: Get detailed info about a zone\n\n");
+
+    context.push_str("GRAPH ANALYSIS TOOLS (factory state queries):\n");
+    context.push_str("- find_producers: Find all buildings producing a specific item\n");
+    context.push_str("- find_consumers: Find all buildings consuming a specific item\n");
+    context.push_str("- find_bottlenecks: Find buildings with issues (no-fuel, no-input, output-full)\n\n");
+
+    // Working memory status
+    if let Some(memory) = working_memory {
+        if let Some(seq) = memory.get_active_sequence() {
+            context.push_str(&format!(
+                "ACTIVE SEQUENCE: {} - {}\n\n",
+                seq.name,
+                seq.progress_summary()
+            ));
+        }
+        if !memory.recent_actions.is_empty() {
+            let recent_count = memory.recent_actions.len().min(5);
+            context.push_str("RECENT ACTIONS:\n");
+            for (tool, _result) in memory.recent_actions.iter().rev().take(recent_count) {
+                context.push_str(&format!("- {}\n", tool));
+            }
+            context.push_str("\n");
+        }
+    }
 
     // Current goal
     if let Some(goal) = current_goal {

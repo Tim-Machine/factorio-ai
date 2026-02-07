@@ -3,11 +3,13 @@
 use anyhow::{Result, bail, anyhow};
 use serde_json::Value;
 use std::time::Duration;
+use tracing::{debug, error};
 
 mod rcon;
 pub mod query;
 pub mod action;
 
+#[allow(unused_imports)] // ScanFilters used by integration tests
 pub use query::{
     PlayerInfo, ScanAreaParams, ScanAreaResult, ScanFilters,
     Position,
@@ -33,13 +35,27 @@ pub use action::{
 
 pub struct ModClient {
     rcon: rcon::RconClient,
+    api_timeout: Duration,
 }
 
 impl ModClient {
+    #[allow(dead_code)]
     pub async fn connect(rcon_host: &str, rcon_port: u16, rcon_password: &str) -> Result<Self> {
+        Self::connect_with_timeout(rcon_host, rcon_port, rcon_password, 30).await
+    }
+
+    pub async fn connect_with_timeout(
+        rcon_host: &str,
+        rcon_port: u16,
+        rcon_password: &str,
+        api_timeout_secs: u64,
+    ) -> Result<Self> {
         let rcon = rcon::RconClient::connect(rcon_host, rcon_port, rcon_password).await?;
 
-        Ok(Self { rcon })
+        Ok(Self {
+            rcon,
+            api_timeout: Duration::from_secs(api_timeout_secs),
+        })
     }
 
     pub async fn query(&self, tool_name: &str, params: Value) -> Result<Value> {
@@ -50,10 +66,13 @@ impl ModClient {
 
         let request_json = serde_json::to_string(&request)?;
 
-        // Call via RCON
-        let response_str = self.rcon
-            .call_remote("ai_agent", "execute", &request_json)
-            .await?;
+        // Call via RCON with timeout
+        let response_str = tokio::time::timeout(
+            self.api_timeout,
+            self.rcon.call_remote("ai_agent", "execute", &request_json)
+        ).await
+            .map_err(|_| anyhow!("RCON query '{}' timed out after {:?}", tool_name, self.api_timeout))?
+            ?;
 
         // Parse JSON response
         let response: Value = serde_json::from_str(&response_str)?;
@@ -83,10 +102,13 @@ impl ModClient {
 
         let request_json = serde_json::to_string(&request)?;
 
-        // Call via RCON
-        let response_str = self.rcon
-            .call_remote("ai_agent", "execute", &request_json)
-            .await?;
+        // Call via RCON with timeout
+        let response_str = tokio::time::timeout(
+            self.api_timeout,
+            self.rcon.call_remote("ai_agent", "execute", &request_json)
+        ).await
+            .map_err(|_| anyhow!("RCON action '{}' timed out after {:?}", tool_name, self.api_timeout))?
+            ?;
 
         // Parse JSON response
         let response: Value = serde_json::from_str(&response_str)?;
@@ -119,9 +141,12 @@ impl ModClient {
 
         let request_json = serde_json::to_string(&request)?;
 
-        let response_str = self.rcon
-            .call_remote("ai_agent", "execute", &request_json)
-            .await?;
+        let response_str = tokio::time::timeout(
+            self.api_timeout,
+            self.rcon.call_remote("ai_agent", "execute", &request_json)
+        ).await
+            .map_err(|_| anyhow!("RCON knowledge '{}' timed out after {:?}", tool_name, self.api_timeout))?
+            ?;
 
         let response: Value = serde_json::from_str(&response_str)?;
 
@@ -150,9 +175,12 @@ impl ModClient {
 
         let request_json = serde_json::to_string(&request)?;
 
-        let response_str = self.rcon
-            .call_remote("ai_agent", "execute", &request_json)
-            .await?;
+        let response_str = tokio::time::timeout(
+            self.api_timeout,
+            self.rcon.call_remote("ai_agent", "execute", &request_json)
+        ).await
+            .map_err(|_| anyhow!("RCON validation '{}' timed out after {:?}", tool_name, self.api_timeout))?
+            ?;
 
         let response: Value = serde_json::from_str(&response_str)?;
 
@@ -188,7 +216,12 @@ impl ModClient {
 
     pub async fn get_player_info(&self) -> Result<PlayerInfo> {
         let result = self.query("get_player_info", serde_json::json!({})).await?;
-        let player_info: PlayerInfo = serde_json::from_value(result)?;
+        debug!("Raw get_player_info JSON: {}", serde_json::to_string_pretty(&result).unwrap_or_default());
+        let player_info: PlayerInfo = serde_json::from_value(result.clone())
+            .map_err(|e| {
+                error!("Failed to deserialize PlayerInfo: {}. Raw JSON: {}", e, serde_json::to_string_pretty(&result).unwrap_or_default());
+                e
+            })?;
         Ok(player_info)
     }
 

@@ -4,7 +4,6 @@
 use anyhow::{Context, Result};
 use neo4rs::{Graph, query};
 use serde::{Deserialize, Serialize};
-use tracing::debug;
 
 // ============================================================================
 // trace_production_chain
@@ -710,6 +709,7 @@ pub fn plan_inserter_placement(
 }
 
 /// Calculate inserter throughput based on type
+#[allow(dead_code)]
 pub fn inserter_throughput(inserter_type: &str) -> f64 {
     match inserter_type {
         "burner-inserter" => 0.6,       // items/s

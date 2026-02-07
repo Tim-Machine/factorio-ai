@@ -10,7 +10,7 @@ function knowledge.get_recipe(params)
         return {success = false, error = "InvalidParams", message = "Must provide recipe_name"}
     end
 
-    local player_index = global.ai_agent.player_index or 1
+    local player_index = storage.ai_agent.player_index or 1
     local player = game.players[player_index]
 
     if not player or not player.valid then
@@ -115,7 +115,7 @@ function knowledge.get_technology_info(params)
         return {success = false, error = "InvalidParams", message = "Must provide technology_name"}
     end
 
-    local player_index = global.ai_agent.player_index or 1
+    local player_index = storage.ai_agent.player_index or 1
     local player = game.players[player_index]
 
     if not player or not player.valid then

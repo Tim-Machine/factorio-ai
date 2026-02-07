@@ -9,8 +9,10 @@ use std::time::{Duration, Instant};
 use tokio::sync::RwLock;
 use tracing::{debug, info, instrument, warn};
 
+use crate::graph::GraphClient;
+use crate::memory::WorkingMemory;
 use crate::mod_client::{
-    ModClient,
+    ModClient, ScanAreaResult, Position,
     MoveToParams, MineEntityParams, PlaceEntityParams, CraftItemParams,
     FindNearestResourceParams, CheckCanPlaceParams,
     InsertItemParams, TakeItemParams, GetInventoryParams, GetProductionStatsParams,
@@ -26,12 +28,15 @@ use metrics::{DecisionMetrics, MetricsCollector};
 pub enum AgentState {
     Stopped,
     Running,
+    #[allow(dead_code)] // Reserved for future external control API
     Paused,
 }
 
 pub struct Agent {
     anthropic: Arc<Anthropic>,
     mod_client: Arc<ModClient>,
+    graph_client: Arc<GraphClient>,
+    working_memory: Arc<RwLock<WorkingMemory>>,
     model: String,
     current_goal: Arc<RwLock<Option<String>>>,
     state: Arc<RwLock<AgentState>>,
@@ -44,6 +49,8 @@ impl Clone for Agent {
         Self {
             anthropic: Arc::clone(&self.anthropic),
             mod_client: Arc::clone(&self.mod_client),
+            graph_client: Arc::clone(&self.graph_client),
+            working_memory: Arc::clone(&self.working_memory),
             model: self.model.clone(),
             current_goal: Arc::clone(&self.current_goal),
             state: Arc::clone(&self.state),
@@ -58,6 +65,7 @@ impl Agent {
         claude_api_key: String,
         model: String,
         mod_client: Arc<ModClient>,
+        graph_client: Arc<GraphClient>,
         tick_rate: f64,
     ) -> Result<Self> {
         info!("Initializing agent...");
@@ -72,6 +80,8 @@ impl Agent {
         Ok(Self {
             anthropic: Arc::new(anthropic),
             mod_client,
+            graph_client,
+            working_memory: Arc::new(RwLock::new(WorkingMemory::new())),
             model,
             current_goal: Arc::new(RwLock::new(None)),
             state: Arc::new(RwLock::new(AgentState::Stopped)),
@@ -143,12 +153,14 @@ impl Agent {
         *state = AgentState::Stopped;
     }
 
+    #[allow(dead_code)] // Reserved for future external control API
     pub async fn pause(&self) {
         info!("Pausing agent...");
         let mut state = self.state.write().await;
         *state = AgentState::Paused;
     }
 
+    #[allow(dead_code)] // Reserved for future external control API
     pub async fn resume(&self) {
         info!("Resuming agent...");
         let mut state = self.state.write().await;
@@ -169,12 +181,15 @@ impl Agent {
         // 1. Build context
         let current_goal = self.current_goal.read().await;
         let goal_str = current_goal.as_deref();
+        let working_memory = self.working_memory.read().await;
         let context_str = context::build_context(
             &self.mod_client,
             goal_str,
+            Some(&working_memory),
         )
         .await
         .context("Failed to build context")?;
+        drop(working_memory);
 
         debug!("Context built: {} chars", context_str.len());
 
@@ -255,7 +270,9 @@ impl Agent {
     async fn execute_tool(&self, tool_name: &str, input: serde_json::Value) -> Result<serde_json::Value> {
         debug!("Executing tool: {} with input: {:?}", tool_name, input);
 
-        match tool_name {
+        let graph = self.graph_client.graph();
+
+        let result = match tool_name {
             // Query tools
             "get_player_info" => {
                 let player_info = self.mod_client.get_player_info().await?;
@@ -263,8 +280,20 @@ impl Agent {
             }
             "scan_area" => {
                 let params = serde_json::from_value(input)?;
-                let result = self.mod_client.scan_area(params).await?;
-                Ok(serde_json::to_value(result)?)
+                let scan_result: ScanAreaResult = self.mod_client.scan_area(params).await?;
+
+                // Sync scanned entities to graph (Story 2-9)
+                match crate::graph::sync::sync_entities_to_graph(graph, &scan_result).await {
+                    Ok(sync_result) => {
+                        debug!("Graph sync: {} created, {} updated, {} failed",
+                            sync_result.created, sync_result.updated, sync_result.failed);
+                    }
+                    Err(e) => {
+                        warn!("Graph sync failed after scan_area: {:?}", e);
+                    }
+                }
+
+                Ok(serde_json::to_value(scan_result)?)
             }
             "find_nearest_resource" => {
                 let params: FindNearestResourceParams = serde_json::from_value(input)?;
@@ -280,12 +309,49 @@ impl Agent {
             }
             "mine_entity" => {
                 let params: MineEntityParams = serde_json::from_value(input)?;
+
+                // Capture entity info before mining for graph removal
+                let entity_name = params.position.as_ref().map(|_| "unknown".to_string());
+                let entity_pos = params.position.clone();
+
                 let result = self.mod_client.mine_entity(params).await?;
+
+                // Remove mined building from graph (Story 2-9)
+                if let Some(pos) = entity_pos {
+                    let name = entity_name.unwrap_or_else(|| "unknown".to_string());
+                    if let Err(e) = crate::graph::sync::remove_building_from_graph(
+                        graph, &name, &pos
+                    ).await {
+                        warn!("Graph sync failed after mine_entity: {:?}", e);
+                    }
+                }
+
                 Ok(serde_json::to_value(result)?)
             }
             "place_entity" => {
                 let params: PlaceEntityParams = serde_json::from_value(input)?;
+                let entity_name = params.name.clone();
+                let entity_direction = params.direction.clone().unwrap_or_else(|| "north".to_string());
                 let result = self.mod_client.place_entity(params).await?;
+
+                // Sync placed building to graph (Story 2-9)
+                if let Some(entity_id) = result.entity_id {
+                    let pos = Position {
+                        x: result.position.x,
+                        y: result.position.y,
+                    };
+                    if let Err(e) = crate::graph::sync::sync_placed_building(
+                        graph,
+                        entity_id,
+                        &entity_name,
+                        &result.r#type,
+                        &pos,
+                        &entity_direction,
+                    ).await {
+                        warn!("Graph sync failed after place_entity: {:?}", e);
+                    }
+                }
+
                 Ok(serde_json::to_value(result)?)
             }
             "craft_item" => {
@@ -333,37 +399,43 @@ impl Agent {
                 Ok(serde_json::to_value(result)?)
             }
 
-            // Graph tools (Rust-native, no mod call needed)
+            // Graph tools - real implementations (Stories 3-2, 3-3, 4-4)
             "trace_production_chain" => {
                 let item_name = input.get("item_name")
                     .and_then(|v| v.as_str())
                     .ok_or_else(|| anyhow::anyhow!("Missing item_name parameter"))?;
-                let _max_depth = input.get("max_depth")
+                let max_depth = input.get("max_depth")
                     .and_then(|v| v.as_u64())
                     .unwrap_or(10) as u32;
-                // Returns production plan with recipe dependency chain
-                // Full graph traversal requires Neo4j connection (available when graph client is integrated)
-                let plan = crate::tools::calculate_production_plan(item_name, 1.0);
-                Ok(serde_json::to_value(plan)?)
+                let result = crate::tools::trace_production_chain(graph, item_name, max_depth).await?;
+                Ok(serde_json::to_value(result)?)
             }
             "find_producers" => {
                 let item_name = input.get("item_name")
                     .and_then(|v| v.as_str())
                     .ok_or_else(|| anyhow::anyhow!("Missing item_name parameter"))?;
-                // Return known recipe info as fallback
-                Ok(serde_json::json!({
-                    "item_name": item_name,
-                    "note": "Graph query - requires Neo4j connection. Use scan_area to find buildings."
-                }))
+                let zone_filter = input.get("zone")
+                    .and_then(|v| v.as_str());
+                let result = crate::tools::find_producers(graph, item_name, zone_filter).await?;
+                Ok(serde_json::to_value(result)?)
             }
             "find_consumers" => {
                 let item_name = input.get("item_name")
                     .and_then(|v| v.as_str())
                     .ok_or_else(|| anyhow::anyhow!("Missing item_name parameter"))?;
-                Ok(serde_json::json!({
-                    "item_name": item_name,
-                    "note": "Graph query - requires Neo4j connection. Use scan_area to find buildings."
-                }))
+                let zone_filter = input.get("zone")
+                    .and_then(|v| v.as_str());
+                let result = crate::tools::find_consumers(graph, item_name, zone_filter).await?;
+                Ok(serde_json::to_value(result)?)
+            }
+            "find_bottlenecks" => {
+                let zone_filter = input.get("zone")
+                    .and_then(|v| v.as_str());
+                let threshold = input.get("threshold")
+                    .and_then(|v| v.as_f64())
+                    .unwrap_or(0.5);
+                let result = crate::tools::find_bottlenecks(graph, zone_filter, threshold).await?;
+                Ok(serde_json::to_value(result)?)
             }
             "calculate_production_plan" => {
                 let target_item = input.get("target_item")
@@ -374,6 +446,58 @@ impl Agent {
                     .unwrap_or(1.0);
                 let plan = crate::tools::calculate_production_plan(target_item, target_rate);
                 Ok(serde_json::to_value(plan)?)
+            }
+
+            // Zone management tools (Story 3-1)
+            "create_zone" => {
+                let id = input.get("id")
+                    .and_then(|v| v.as_str())
+                    .ok_or_else(|| anyhow::anyhow!("Missing id parameter"))?;
+                let name = input.get("name")
+                    .and_then(|v| v.as_str())
+                    .ok_or_else(|| anyhow::anyhow!("Missing name parameter"))?;
+                let purpose = input.get("purpose")
+                    .and_then(|v| v.as_str())
+                    .ok_or_else(|| anyhow::anyhow!("Missing purpose parameter"))?;
+                let category = input.get("category")
+                    .and_then(|v| v.as_str())
+                    .unwrap_or("general");
+                let center_x = input.get("center_x")
+                    .and_then(|v| v.as_f64())
+                    .unwrap_or(0.0);
+                let center_y = input.get("center_y")
+                    .and_then(|v| v.as_f64())
+                    .unwrap_or(0.0);
+                crate::graph::zones::create_zone(graph, id, name, purpose, category, center_x, center_y).await?;
+                Ok(serde_json::json!({"success": true, "zone_id": id}))
+            }
+            "assign_building_to_zone" => {
+                let building_id = input.get("building_id")
+                    .and_then(|v| v.as_i64())
+                    .ok_or_else(|| anyhow::anyhow!("Missing building_id parameter"))?;
+                let zone_id = input.get("zone_id")
+                    .and_then(|v| v.as_str())
+                    .ok_or_else(|| anyhow::anyhow!("Missing zone_id parameter"))?;
+                crate::graph::zones::assign_building_to_zone(graph, building_id, zone_id).await?;
+                Ok(serde_json::json!({"success": true}))
+            }
+            "list_zones" => {
+                let zones = crate::graph::zones::get_all_zones(graph).await?;
+                Ok(serde_json::to_value(zones)?)
+            }
+            "get_zone_buildings" => {
+                let zone_id = input.get("zone_id")
+                    .and_then(|v| v.as_str())
+                    .ok_or_else(|| anyhow::anyhow!("Missing zone_id parameter"))?;
+                let buildings = crate::graph::zones::get_zone_buildings(graph, zone_id).await?;
+                Ok(serde_json::to_value(buildings)?)
+            }
+            "get_zone_info" => {
+                let zone_id = input.get("zone_id")
+                    .and_then(|v| v.as_str())
+                    .ok_or_else(|| anyhow::anyhow!("Missing zone_id parameter"))?;
+                let zone = crate::graph::zones::get_zone_by_id(graph, zone_id).await?;
+                Ok(serde_json::to_value(zone)?)
             }
 
             // Phase 4 tools
@@ -421,12 +545,6 @@ impl Agent {
                 let placement = crate::tools::plan_inserter_placement(source_x, source_y, target_x, target_y, inserter_type);
                 Ok(serde_json::to_value(placement)?)
             }
-            "find_bottlenecks" => {
-                // Graph-based tool - returns guidance without Neo4j
-                Ok(serde_json::json!({
-                    "note": "Graph query - requires Neo4j connection. Use scan_area to find buildings with status issues (no-fuel, no-input, output-full)."
-                }))
-            }
             "plan_multi_zone" => {
                 let target_item = input.get("target_item")
                     .and_then(|v| v.as_str())
@@ -471,7 +589,17 @@ impl Agent {
             _ => {
                 anyhow::bail!("Unknown tool: {}", tool_name);
             }
+        };
+
+        // Record action to working memory (Story 3-5)
+        if let Ok(ref result_value) = result {
+            self.working_memory.write().await.record_action(
+                tool_name.to_string(),
+                result_value.clone(),
+            );
         }
+
+        result
     }
 }
 
@@ -1134,6 +1262,203 @@ fn build_tool_definitions() -> Vec<Tool> {
                 schema_type: "object".to_string(),
                 properties: props,
                 required: vec!["goal".to_string()],
+                additional: Map::new(),
+            },
+        });
+    }
+
+    // --- Zone management tools (Story 3-1) ---
+
+    // --- create_zone ---
+    {
+        let mut props = Map::new();
+        props.insert("id".to_string(), serde_json::json!({
+            "type": "string",
+            "description": "Unique zone ID (e.g. 'iron-smelting-1')"
+        }));
+        props.insert("name".to_string(), serde_json::json!({
+            "type": "string",
+            "description": "Human-readable zone name (e.g. 'Iron Smelting')"
+        }));
+        props.insert("purpose".to_string(), serde_json::json!({
+            "type": "string",
+            "description": "Zone purpose: smelting, assembly, science, logistics, power, mining"
+        }));
+        props.insert("category".to_string(), serde_json::json!({
+            "type": "string",
+            "description": "Zone category (default: general)"
+        }));
+        props.insert("center_x".to_string(), serde_json::json!({
+            "type": "number",
+            "description": "Center X position of the zone"
+        }));
+        props.insert("center_y".to_string(), serde_json::json!({
+            "type": "number",
+            "description": "Center Y position of the zone"
+        }));
+        tools.push(Tool {
+            name: "create_zone".to_string(),
+            description: "Create a named zone for organizing buildings into logical production areas. \
+                         Zones help organize the factory into sections like smelting, assembly, science."
+                .to_string(),
+            input_schema: ToolInputSchema {
+                schema_type: "object".to_string(),
+                properties: props,
+                required: vec!["id".to_string(), "name".to_string(), "purpose".to_string()],
+                additional: Map::new(),
+            },
+        });
+    }
+
+    // --- assign_building_to_zone ---
+    {
+        let mut props = Map::new();
+        props.insert("building_id".to_string(), serde_json::json!({
+            "type": "integer",
+            "description": "ID of the building to assign"
+        }));
+        props.insert("zone_id".to_string(), serde_json::json!({
+            "type": "string",
+            "description": "ID of the zone to assign the building to"
+        }));
+        tools.push(Tool {
+            name: "assign_building_to_zone".to_string(),
+            description: "Assign a building to a zone. Buildings can only belong to one zone at a time."
+                .to_string(),
+            input_schema: ToolInputSchema {
+                schema_type: "object".to_string(),
+                properties: props,
+                required: vec!["building_id".to_string(), "zone_id".to_string()],
+                additional: Map::new(),
+            },
+        });
+    }
+
+    // --- list_zones ---
+    tools.push(Tool {
+        name: "list_zones".to_string(),
+        description: "List all zones with their building counts and status."
+            .to_string(),
+        input_schema: ToolInputSchema {
+            schema_type: "object".to_string(),
+            properties: Map::new(),
+            required: Vec::new(),
+            additional: Map::new(),
+        },
+    });
+
+    // --- get_zone_buildings ---
+    {
+        let mut props = Map::new();
+        props.insert("zone_id".to_string(), serde_json::json!({
+            "type": "string",
+            "description": "ID of the zone to get buildings for"
+        }));
+        tools.push(Tool {
+            name: "get_zone_buildings".to_string(),
+            description: "Get all buildings in a specific zone with their details."
+                .to_string(),
+            input_schema: ToolInputSchema {
+                schema_type: "object".to_string(),
+                properties: props,
+                required: vec!["zone_id".to_string()],
+                additional: Map::new(),
+            },
+        });
+    }
+
+    // --- get_zone_info ---
+    {
+        let mut props = Map::new();
+        props.insert("zone_id".to_string(), serde_json::json!({
+            "type": "string",
+            "description": "ID of the zone to get info for"
+        }));
+        tools.push(Tool {
+            name: "get_zone_info".to_string(),
+            description: "Get detailed information about a zone including bounds, building count, and status."
+                .to_string(),
+            input_schema: ToolInputSchema {
+                schema_type: "object".to_string(),
+                properties: props,
+                required: vec!["zone_id".to_string()],
+                additional: Map::new(),
+            },
+        });
+    }
+
+    // --- Graph analysis tools (Stories 3-2, 3-3, 4-4) ---
+
+    // --- find_producers ---
+    {
+        let mut props = Map::new();
+        props.insert("item_name".to_string(), serde_json::json!({
+            "type": "string",
+            "description": "Item name to find producers for (e.g. 'iron-plate')"
+        }));
+        props.insert("zone".to_string(), serde_json::json!({
+            "type": "string",
+            "description": "Optional zone ID to filter by"
+        }));
+        tools.push(Tool {
+            name: "find_producers".to_string(),
+            description: "Find all buildings in the graph that produce a specific item. \
+                         Returns building IDs, types, recipes, and production rates."
+                .to_string(),
+            input_schema: ToolInputSchema {
+                schema_type: "object".to_string(),
+                properties: props,
+                required: vec!["item_name".to_string()],
+                additional: Map::new(),
+            },
+        });
+    }
+
+    // --- find_consumers ---
+    {
+        let mut props = Map::new();
+        props.insert("item_name".to_string(), serde_json::json!({
+            "type": "string",
+            "description": "Item name to find consumers for"
+        }));
+        props.insert("zone".to_string(), serde_json::json!({
+            "type": "string",
+            "description": "Optional zone ID to filter by"
+        }));
+        tools.push(Tool {
+            name: "find_consumers".to_string(),
+            description: "Find all buildings that consume a specific item. \
+                         Returns building IDs, types, recipes, and consumption rates."
+                .to_string(),
+            input_schema: ToolInputSchema {
+                schema_type: "object".to_string(),
+                properties: props,
+                required: vec!["item_name".to_string()],
+                additional: Map::new(),
+            },
+        });
+    }
+
+    // --- find_bottlenecks ---
+    {
+        let mut props = Map::new();
+        props.insert("zone".to_string(), serde_json::json!({
+            "type": "string",
+            "description": "Optional zone ID to filter bottleneck search"
+        }));
+        props.insert("threshold".to_string(), serde_json::json!({
+            "type": "number",
+            "description": "Efficiency threshold below which buildings are flagged (default 0.5)"
+        }));
+        tools.push(Tool {
+            name: "find_bottlenecks".to_string(),
+            description: "Find buildings with production issues: no-fuel, no-input, output-full, \
+                         no-power, or low efficiency. Returns actionable recommendations."
+                .to_string(),
+            input_schema: ToolInputSchema {
+                schema_type: "object".to_string(),
+                properties: props,
+                required: Vec::new(),
                 additional: Map::new(),
             },
         });

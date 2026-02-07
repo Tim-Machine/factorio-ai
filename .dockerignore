@@ -1,0 +1,36 @@
+# Docker ignore file for Factorio AI project
+
+# Git
+.git/
+.gitignore
+
+# Rust build artifacts
+target/
+agent_server/target/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Logs
+logs/
+*.log
+
+# Data
+data/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Env files (contain secrets)
+.env
+.env.*
+!.env.example
+
+# Docker volumes
+neo4j_data/
+factorio_saves/
+factorio_config/

@@ -224,30 +224,37 @@ The factory is represented as a graph in Neo4j:
 
 ### Step-by-Step Setup
 
-#### 1. Start Neo4j Database
+#### 1. Start Databases (Neo4j + Qdrant)
 
-```bash
-# Using Docker Compose (recommended)
-cd factorio-ai
-docker-compose up -d neo4j
+**Option A: Start All Services (Recommended)**
+```powershell
+# PowerShell
+.\start-all-services.ps1
 
-# Verify it's running
-docker ps
-# Should show: factorio-neo4j ... Up
+# Or Batch
+start-all-services.bat
 
-# Access Neo4j Browser (optional)
-# Open: http://localhost:7474
-# Login: neo4j / factorio
+# Or directly
+docker-compose up -d
 ```
 
-**Alternative** (direct Docker):
+This starts:
+- **Neo4j** (graph database) - localhost:7474 / bolt://localhost:7687
+- **Qdrant** (vector database) - http://localhost:6333
+- **Factorio Server** - localhost:27015 (RCON) / localhost:34197 (game)
+
+**Option B: Start Databases Only**
 ```bash
-docker run -d \
-  -p 7474:7474 -p 7687:7687 \
-  -e NEO4J_AUTH=neo4j/factorio \
-  --name factorio-neo4j \
-  neo4j:5.15
+# Start Neo4j and Qdrant
+docker-compose up -d neo4j qdrant
+
+# Verify they're running
+docker-compose ps
 ```
+
+**Access points:**
+- Neo4j Browser: http://localhost:7474 (neo4j / factorio)
+- Qdrant Dashboard: http://localhost:6333/dashboard
 
 ---
 
@@ -273,15 +280,42 @@ cp -r factorio_mod ~/.factorio/mods/factorio-ai-agent
 
 #### 3. Start Factorio Server with RCON
 
-The agent needs RCON access to communicate with Factorio. You can use the provided startup scripts:
+The agent needs RCON access to communicate with Factorio.
 
-**Option A: PowerShell Script (Recommended)**
+**Option A: Docker (Recommended for Development)**
+
+Best for running game client and server simultaneously:
+
 ```powershell
-.\start-factorio-server.ps1
+# PowerShell
+.\start-docker-server.ps1
+
+# Or Batch
+start-docker-server.bat
+
+# Or directly
+docker-compose up -d factorio
 ```
 
-**Option B: Batch Script**
-```cmd
+**First time setup** - Create a save file:
+```bash
+docker-compose exec factorio /bin/bash -c "factorio --create ./saves/ai-test-world.zip"
+docker-compose restart factorio
+```
+
+**Benefits**: Run server separately from game client, live mod mounting, no port conflicts.
+
+See [DOCKER_SETUP.md](DOCKER_SETUP.md) for detailed Docker instructions.
+
+---
+
+**Option B: Local PowerShell/Batch Scripts**
+
+For running a local headless server:
+
+```powershell
+.\start-factorio-server.ps1
+# or
 start-factorio-server.bat
 ```
 
@@ -290,23 +324,17 @@ Both scripts will:
 - Enable RCON on port 27015 with password "factorio"
 - Display helpful status messages and error checking
 
-**Option C: Manual Command**
-```bash
-# Headless server (recommended for development)
-factorio --start-server "C:\Users\tsmit\AppData\Roaming\Factorio\saves\AI Test World.zip" \
-  --rcon-port 27015 \
-  --rcon-password factorio
+**Note**: Cannot run game client at the same time (port conflicts).
 
-# With GUI (for watching the AI)
-factorio --start-server-load-latest \
+---
+
+**Option C: Manual Command**
+
+```bash
+factorio --start-server "path/to/save.zip" \
   --rcon-port 27015 \
   --rcon-password factorio
 ```
-
-**Note**:
-- RCON requires Factorio to run as a server
-- The scripts use the save file: `C:\Users\tsmit\AppData\Roaming\Factorio\saves\AI Test World.zip`
-- You can modify the scripts to use a different save file or RCON settings
 
 ---
 

@@ -16,7 +16,7 @@ end
 -- Get comprehensive player information
 function query.get_player_info(params)
     -- Get player (default to player 1)
-    local player_index = global.ai_agent.player_index or 1
+    local player_index = storage.ai_agent.player_index or 1
     local player = game.players[player_index]
 
     -- Validate player exists
@@ -41,8 +41,7 @@ function query.get_player_info(params)
         build_distance = player.build_distance,
         reach_distance = player.reach_distance,
         inventory = {
-            main = {},
-            quickbar = {}
+            main = {}
         },
         crafting_queue = {}
     }
@@ -50,7 +49,7 @@ function query.get_player_info(params)
     -- Get character stats (might not exist early game or if player died)
     if player.character and player.character.valid then
         response.health = player.character.health
-        response.max_health = player.character.prototype.max_health
+        response.max_health = player.character.max_health
 
         -- Walking state
         if player.walking_state and player.walking_state.walking then
@@ -64,10 +63,7 @@ function query.get_player_info(params)
         response.inventory.main = util.serialize_inventory(main_inv)
     end
 
-    local quickbar_inv = player.get_quickbar()
-    if quickbar_inv and quickbar_inv.valid then
-        response.inventory.quickbar = util.serialize_inventory(quickbar_inv)
-    end
+    -- Note: In Factorio 2.0, the quickbar is a UI shortcut bar, not an inventory
 
     -- Serialize crafting queue
     if player.crafting_queue then
@@ -104,7 +100,7 @@ end
 
 -- Scan area for entities
 function query.scan_area(params)
-    local player_index = global.ai_agent.player_index or 1
+    local player_index = storage.ai_agent.player_index or 1
     local player = game.players[player_index]
 
     if not player or not player.valid then
@@ -180,7 +176,7 @@ function serialize_entity_detailed(entity)
         position = {x = entity.position.x, y = entity.position.y},
         direction = entity.direction,
         health = entity.health,
-        max_health = entity.prototype.max_health,
+        max_health = entity.max_health,
         force = entity.force.name
     }
 
@@ -190,7 +186,7 @@ function serialize_entity_detailed(entity)
         data.recipe = recipe and recipe.name or nil
         data.status = get_entity_status(entity)
         data.crafting_progress = entity.crafting_progress
-        data.crafting_speed = entity.prototype.crafting_speed
+        data.crafting_speed = entity.crafting_speed
 
         -- Inventory
         data.inventory = {
@@ -264,7 +260,7 @@ end
 
 -- Find nearest resource patch of a given type
 function query.find_nearest_resource(params)
-    local player_index = global.ai_agent.player_index or 1
+    local player_index = storage.ai_agent.player_index or 1
     local player = game.players[player_index]
 
     if not player or not player.valid then
@@ -378,7 +374,7 @@ end
 
 -- Get production statistics for an item
 function query.get_production_stats(params)
-    local player_index = global.ai_agent.player_index
+    local player_index = storage.ai_agent.player_index
     local player = game.players[player_index]
 
     if not player or not player.valid then
@@ -479,7 +475,7 @@ end
 
 -- Get research status - current research, completed, available
 function query.get_research_status(params)
-    local player_index = global.ai_agent.player_index
+    local player_index = storage.ai_agent.player_index
     local player = game.players[player_index]
 
     if not player or not player.valid then

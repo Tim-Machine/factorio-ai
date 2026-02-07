@@ -1,5 +1,7 @@
 // Common Cypher queries for the factory graph
 // Phase 2: Basic queries for buildings and resources
+// These are general-purpose graph query utilities available for use by
+// zone management, production chain analysis, and future monitoring tools.
 
 use anyhow::{Context, Result};
 use neo4rs::{Graph, query};
@@ -19,6 +21,7 @@ pub struct GraphBuilding {
 }
 
 /// A resource patch record from the graph
+#[allow(dead_code)]
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct GraphResourcePatch {
     pub id: String,
@@ -30,6 +33,7 @@ pub struct GraphResourcePatch {
 }
 
 /// Get all buildings from the graph
+#[allow(dead_code)]
 pub async fn get_all_buildings(graph: &Graph) -> Result<Vec<GraphBuilding>> {
     let cypher = "MATCH (b:Building) \
                   RETURN b.id AS id, b.name AS name, b.type AS building_type, \
@@ -57,6 +61,7 @@ pub async fn get_all_buildings(graph: &Graph) -> Result<Vec<GraphBuilding>> {
 }
 
 /// Get buildings by type
+#[allow(dead_code)]
 pub async fn get_buildings_by_type(graph: &Graph, building_type: &str) -> Result<Vec<GraphBuilding>> {
     let cypher = "MATCH (b:Building {type: $type}) \
                   RETURN b.id AS id, b.name AS name, b.type AS building_type, \
@@ -84,6 +89,7 @@ pub async fn get_buildings_by_type(graph: &Graph, building_type: &str) -> Result
 }
 
 /// Get all resource patches from the graph
+#[allow(dead_code)]
 pub async fn get_all_resource_patches(graph: &Graph) -> Result<Vec<GraphResourcePatch>> {
     let cypher = "MATCH (rp:ResourcePatch) \
                   RETURN rp.id AS id, rp.resource_type AS resource_type, \
@@ -111,6 +117,7 @@ pub async fn get_all_resource_patches(graph: &Graph) -> Result<Vec<GraphResource
 }
 
 /// Get building count by type (summary)
+#[allow(dead_code)]
 pub async fn get_building_count_by_type(graph: &Graph) -> Result<Vec<(String, i64)>> {
     let cypher = "MATCH (b:Building) \
                   RETURN b.type AS building_type, count(b) AS count \
@@ -130,6 +137,7 @@ pub async fn get_building_count_by_type(graph: &Graph) -> Result<Vec<(String, i6
 }
 
 /// Get building by ID
+#[allow(dead_code)]
 pub async fn get_building_by_id(graph: &Graph, building_id: i64) -> Result<Option<GraphBuilding>> {
     let cypher = "MATCH (b:Building {id: $id}) \
                   RETURN b.id AS id, b.name AS name, b.type AS building_type, \
