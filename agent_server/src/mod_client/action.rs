@@ -445,7 +445,7 @@ mod tests {
                 {
                     "entity_id": 102,
                     "type": "rock",
-                    "name": "rock-big",
+                    "name": "big-rock",
                     "position": {"x": 15.0, "y": 25.0}
                 }
             ],

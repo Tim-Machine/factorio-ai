@@ -1,6 +1,7 @@
 // Context builder - Prepares context for LLM decision making
 
 use anyhow::Result;
+use crate::long_term_memory::Memory;
 use crate::mod_client::ModClient;
 
 /// Build the static system prompt for the agent.
@@ -118,13 +119,25 @@ pub fn build_system_prompt() -> String {
 
 /// Build the initial user message with the goal and current game state.
 /// Called once when a new goal is set. Fetches player info via RCON.
+///
+/// `memories` contains relevant past experience from Mem0 (empty if disabled/unavailable).
 pub async fn build_initial_user_message(
     mod_client: &ModClient,
     goal: &str,
+    memories: &[Memory],
 ) -> Result<String> {
     let mut message = String::new();
 
     message.push_str(&format!("GOAL: {}\n\n", goal));
+
+    // Past experience from long-term memory (between GOAL and CURRENT STATE)
+    if !memories.is_empty() {
+        message.push_str("PAST EXPERIENCE (from previous sessions):\n");
+        for mem in memories {
+            message.push_str(&format!("- {}\n", mem.memory));
+        }
+        message.push_str("Use past experience to inform decisions, but verify current game state first.\n\n");
+    }
 
     // Current game state snapshot
     match mod_client.get_player_info().await {

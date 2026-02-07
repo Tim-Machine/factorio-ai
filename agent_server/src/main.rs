@@ -1,11 +1,13 @@
 use anyhow::Result;
 use std::sync::Arc;
+use std::time::Duration;
 use tracing::info;
 
 mod agent;
 mod config;
 mod execution;
 mod graph;
+mod long_term_memory;
 mod memory;
 mod mod_client;
 mod tools;
@@ -82,6 +84,35 @@ async fn main() -> Result<()> {
     let mod_client = Arc::new(mod_client);
     let graph_client = Arc::new(graph_client);
 
+    // Initialize Mem0 long-term memory (optional)
+    let mem0_client = if config.mem0_enabled {
+        info!("Initializing Mem0 long-term memory...");
+        let client = long_term_memory::Mem0Client::new(
+            &config.mem0_url,
+            &config.mem0_agent_id,
+            Duration::from_secs(config.mem0_timeout),
+            config.mem0_max_tokens,
+            config.mem0_search_limit,
+        );
+        match client.health_check().await {
+            Ok(true) => {
+                info!("Mem0 health check passed ({})", config.mem0_url);
+                Some(Arc::new(client))
+            }
+            Ok(false) => {
+                info!("Warning: Mem0 not reachable at {} -- continuing without long-term memory", config.mem0_url);
+                None
+            }
+            Err(e) => {
+                info!("Warning: Mem0 health check error: {} -- continuing without long-term memory", e);
+                None
+            }
+        }
+    } else {
+        info!("Mem0 long-term memory disabled (MEM0_ENABLED=false)");
+        None
+    };
+
     // Initialize agent
     info!("Initializing agent...");
     let agent = agent::Agent::new(
@@ -90,6 +121,7 @@ async fn main() -> Result<()> {
         config.grok_api_base.clone(),
         mod_client.clone(),
         graph_client.clone(),
+        mem0_client,
         config.agent_tick_rate,
         config.max_tool_rounds,
         config.llm_debug_log,

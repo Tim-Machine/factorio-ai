@@ -19,9 +19,17 @@ pub struct Config {
     pub grok_model: String,
     pub grok_api_base: String,
 
-    // Qdrant (Vector DB) - reserved for Phase 5 multi-agent / mem0 integration
+    // Qdrant (Vector DB) - used by Mem0 for vector storage
     #[allow(dead_code)]
     pub qdrant_url: String,
+
+    // Mem0 (Long-term memory)
+    pub mem0_enabled: bool,
+    pub mem0_url: String,
+    pub mem0_agent_id: String,
+    pub mem0_timeout: u64,
+    pub mem0_search_limit: usize,
+    pub mem0_max_tokens: usize,
 
     // Agent settings
     pub agent_tick_rate: f64,
@@ -62,6 +70,28 @@ impl Config {
             // Qdrant
             qdrant_url: env::var("QDRANT_URL")
                 .unwrap_or_else(|_| "http://localhost:6333".to_string()),
+
+            // Mem0
+            mem0_enabled: env::var("MEM0_ENABLED")
+                .unwrap_or_else(|_| "false".to_string())
+                .parse()
+                .unwrap_or(false),
+            mem0_url: env::var("MEM0_URL")
+                .unwrap_or_else(|_| "http://localhost:8080".to_string()),
+            mem0_agent_id: env::var("MEM0_AGENT_ID")
+                .unwrap_or_else(|_| "factorio-agent".to_string()),
+            mem0_timeout: env::var("MEM0_TIMEOUT")
+                .unwrap_or_else(|_| "3".to_string())
+                .parse()
+                .context("Invalid MEM0_TIMEOUT")?,
+            mem0_search_limit: env::var("MEM0_SEARCH_LIMIT")
+                .unwrap_or_else(|_| "5".to_string())
+                .parse()
+                .context("Invalid MEM0_SEARCH_LIMIT")?,
+            mem0_max_tokens: env::var("MEM0_MAX_TOKENS")
+                .unwrap_or_else(|_| "500".to_string())
+                .parse()
+                .context("Invalid MEM0_MAX_TOKENS")?,
 
             // Agent
             agent_tick_rate: env::var("AGENT_TICK_RATE")

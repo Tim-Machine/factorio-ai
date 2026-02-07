@@ -1,0 +1,25 @@
+# Mem0 configuration for Factorio AI Agent
+# Mounted into the Mem0 container at /app/config.yaml
+
+version: "v1.1"
+
+llm:
+  provider: "xai"
+  config:
+    model: "grok-3-beta"
+    temperature: 0.1
+    max_tokens: 2000
+
+embedder:
+  provider: "ollama"
+  config:
+    model: "nomic-embed-text"
+    ollama_base_url: "http://ollama:11434"
+
+vector_store:
+  provider: "qdrant"
+  config:
+    host: "qdrant"
+    port: 6333
+    collection_name: "mem0_memories"
+    embedding_model_dims: 768

@@ -1,0 +1,3709 @@
+---@meta
+
+--- Factorio Runtime API: classes (generated from runtime-api.json).
+
+
+---@class LuaAISettings
+--- Collection of settings for overriding default ai behavior.
+---@field allow_destroy_when_commands_fail boolean If enabled, units that repeatedly fail to succeed at commands will be destroyed.
+---@field allow_try_return_to_spawner boolean If enabled, units that have nothing else to do will attempt to return to a spawner.
+---@field do_separation boolean If enabled, units will try to separate themselves from nearby friendly units.
+---@field path_resolution_modifier number Defines how coarse the pathfinder's grid is, where smaller values mean a coarser grid. Defaults to `0`, which equals a resolution of `1x1` tiles, centered on tile centers. Values range from `-8` to `8...
+---@field size_in_group number The number of "slots" that the unit takes up in a unit group. Must be greater than 0. If this value is changed after the unit has been added to a group, the exact behavior is undefined.
+---@field join_attacks boolean If enabled, the unit will join attack groups.
+---@field valid boolean Is this object valid? This Lua object holds a reference to an object within the game engine. It is possible that the game-engine object is removed whilst a mod still holds the corresponding Lua object...
+---@field object_name string The class name of this object. Available even when `valid` is false. For LuaStruct objects it may also be suffixed with a dotted path to a member of the struct.
+
+---@class LuaAccumulatorControlBehavior : LuaControlBehavior
+--- Control behavior for accumulators.
+---@field read_charge boolean `true` if this accumulator sends its charge percent to circuit network.
+---@field output_signal SignalID? 
+---@field valid boolean Is this object valid? This Lua object holds a reference to an object within the game engine. It is possible that the game-engine object is removed whilst a mod still holds the corresponding Lua object...
+---@field object_name string The class name of this object. Available even when `valid` is false. For LuaStruct objects it may also be suffixed with a dotted path to a member of the struct.
+
+---@class LuaAchievementPrototype : LuaPrototypeBase
+--- Prototype of a achievement.
+---@field allowed_without_fight boolean 
+---@field objective_condition string? 
+---@field amount number? 
+---@field limited_to_one_game boolean? 
+---@field within number? 
+---@field to_build LuaEntityPrototype? 
+---@field surface string? 
+---@field count number? 
+---@field more_than_manually boolean? 
+---@field dont_build table<number, LuaEntityPrototype> 
+---@field excluded table<number, LuaEntityPrototype> 
+---@field included table<number, LuaEntityPrototype> 
+---@field dont_research table<number, LuaItemPrototype> 
+---@field research_with table<number, LuaItemPrototype> 
+---@field last_hour_only boolean? 
+---@field minimum_energy_produced number? 
+---@field armor LuaItemPrototype? 
+---@field alternative_armor LuaItemPrototype? 
+---@field limit_quality LuaQualityPrototype? 
+---@field damage_type LuaDamagePrototype? 
+---@field damage_dealer table<number, LuaEntityPrototype> 
+---@field to_kill table<number, LuaEntityPrototype> 
+---@field personally boolean? 
+---@field in_vehicle boolean? 
+---@field type_to_kill string? 
+---@field not_to_kill LuaEntityPrototype? 
+---@field type_not_to_kill string? 
+---@field module table<number, LuaItemPrototype> 
+---@field limit_equip_quality LuaQualityPrototype? 
+---@field minimum_damage number? 
+---@field should_survive boolean? 
+---@field type_of_dealer string? 
+---@field item_product LuaItemPrototype? 
+---@field quality LuaQualityPrototype? 
+---@field fluid_product LuaFluidPrototype? 
+---@field technology LuaTechnologyPrototype? 
+---@field research_all boolean? 
+---@field science_pack LuaItemPrototype? 
+---@field ammo_type LuaItemPrototype? 
+---@field minimum_distance number? 
+---@field to_use LuaItemPrototype? 
+---@field valid boolean Is this object valid? This Lua object holds a reference to an object within the game engine. It is possible that the game-engine object is removed whilst a mod still holds the corresponding Lua object...
+---@field object_name string The class name of this object. Available even when `valid` is false. For LuaStruct objects it may also be suffixed with a dotted path to a member of the struct.
+
+---@class LuaActiveTriggerPrototype : LuaPrototypeBase
+--- Prototype of an Active Trigger.
+---@field max_jumps number The max number of jumps per trigger. default = 5.
+---@field max_range_per_jump number The max length of jumps. default = 5.
+---@field max_range number The max distance jumps are allowed to travel away from the original target. default = infinity.
+---@field jump_delay_ticks number The tick delay between each jump. 0 = all jumps instantaneous. default = 0.
+---@field fork_chance number The chance that a new fork will spawn after each jump [0,1]. default = 0.
+---@field max_forks_per_jump number The maximum number of forks that can spawn from a single jump. default = 1.
+---@field max_forks number maximum number of forks allowed to spawn for the entire chain. default = infinity.
+---@field valid boolean Is this object valid? This Lua object holds a reference to an object within the game engine. It is possible that the game-engine object is removed whilst a mod still holds the corresponding Lua object...
+---@field object_name string The class name of this object. Available even when `valid` is false. For LuaStruct objects it may also be suffixed with a dotted path to a member of the struct.
+
+---@class LuaAgriculturalTowerControlBehavior : LuaGenericOnOffControlBehavior
+--- Control behavior for agricultural tower
+---@field read_contents boolean `true` if the agricultural tower reads seeds and harvested plants.
+---@field valid boolean Is this object valid? This Lua object holds a reference to an object within the game engine. It is possible that the game-engine object is removed whilst a mod still holds the corresponding Lua object...
+---@field object_name string The class name of this object. Available even when `valid` is false. For LuaStruct objects it may also be suffixed with a dotted path to a member of the struct.
+
+---@class LuaAirbornePollutantPrototype : LuaPrototypeBase
+--- Airborne pollutant prototype.
+---@field chart_color Color 
+---@field affects_evolution boolean 
+---@field damages_trees boolean 
+---@field localised_name_with_amount_key string 
+---@field valid boolean Is this object valid? This Lua object holds a reference to an object within the game engine. It is possible that the game-engine object is removed whilst a mod still holds the corresponding Lua object...
+---@field object_name string The class name of this object. Available even when `valid` is false. For LuaStruct objects it may also be suffixed with a dotted path to a member of the struct.
+
+---@class LuaAmmoCategoryPrototype : LuaPrototypeBase
+--- Prototype of a ammo category.
+---@field bonus_gui_order string 
+---@field factoriopedia_alternative LuaAmmoCategoryPrototype? An alternative prototype that will be used to display info about this prototype in Factoriopedia.
+---@field valid boolean Is this object valid? This Lua object holds a reference to an object within the game engine. It is possible that the game-engine object is removed whilst a mod still holds the corresponding Lua object...
+---@field object_name string The class name of this object. Available even when `valid` is false. For LuaStruct objects it may also be suffixed with a dotted path to a member of the struct.
+
+---@class LuaArithmeticCombinatorControlBehavior : LuaCombinatorControlBehavior
+--- Control behavior for arithmetic combinators.
+---@field parameters ArithmeticCombinatorParameters? This arithmetic combinator's parameters. Writing `nil` clears the combinator's parameters.
+---@field valid boolean Is this object valid? This Lua object holds a reference to an object within the game engine. It is possible that the game-engine object is removed whilst a mod still holds the corresponding Lua object...
+---@field object_name string The class name of this object. Available even when `valid` is false. For LuaStruct objects it may also be suffixed with a dotted path to a member of the struct.
+
+---@class LuaArtilleryTurretControlBehavior : LuaGenericOnOffControlBehavior
+--- Control behavior for artillery turrets.
+---@field read_ammo boolean `true` if the turret will send the ammunition or fluid it contains to the circuit network.
+---@field valid boolean Is this object valid? This Lua object holds a reference to an object within the game engine. It is possible that the game-engine object is removed whilst a mod still holds the corresponding Lua object...
+---@field object_name string The class name of this object. Available even when `valid` is false. For LuaStruct objects it may also be suffixed with a dotted path to a member of the struct.
+
+---@class LuaAssemblingMachineControlBehavior : LuaGenericOnOffControlBehavior
+--- Control behavior for assembling machines.
+---@field circuit_set_recipe boolean `true` if the assembling machine sets its recipe from the circuit network.
+---@field circuit_read_contents boolean `true` if the assembling machine reads its ingredients contents, product contents, materials in crafting and trash inventories.
+---@field include_in_crafting boolean `true` if the read contents should include items in crafting.
+---@field include_fuel boolean `true` if the read contents should include fuel (content of energy source)
+---@field circuit_read_ingredients boolean `true` if the assembling machine outputs ingredients of current recipe as a signals to circuit network.
+---@field circuit_read_recipe_finished boolean `true` if the the assembling machine sends a signal when the recipe finishes.
+---@field circuit_recipe_finished_signal SignalID? The signal sent when the assembling machine finishes a recipe.
+---@field circuit_read_working boolean `true` if the the assembling machine sends a signal when it is working.
+---@field circuit_working_signal SignalID? The signal sent when the assembling machine is working.
+---@field valid boolean Is this object valid? This Lua object holds a reference to an object within the game engine. It is possible that the game-engine object is removed whilst a mod still holds the corresponding Lua object...
+---@field object_name string The class name of this object. Available even when `valid` is false. For LuaStruct objects it may also be suffixed with a dotted path to a member of the struct.
+
+---@class LuaAsteroidChunkPrototype : LuaPrototypeBase
+--- Prototype of an asteroid chunk.
+---@field mineable_properties MineableProperties 
+---@field hide_from_signal_gui boolean 
+---@field item_signal_alias LuaItemPrototype? 
+---@field factoriopedia_alternative LuaAsteroidChunkPrototype? An alternative prototype that will be used to display info about this prototype in Factoriopedia.
+---@field dying_trigger_effect table<number, TriggerEffectItem> 
+---@field valid boolean Is this object valid? This Lua object holds a reference to an object within the game engine. It is possible that the game-engine object is removed whilst a mod still holds the corresponding Lua object...
+---@field object_name string The class name of this object. Available even when `valid` is false. For LuaStruct objects it may also be suffixed with a dotted path to a member of the struct.
+
+---@class LuaAsteroidCollectorControlBehavior : LuaGenericOnOffControlBehavior
+--- Control behavior for asteroid collectors.
+---@field set_filter boolean `true` if this asteroid collector has filters set from circuit network
+---@field read_content boolean `true` if this asteroid collector reads its content and sends it to a circuit network
+---@field include_hands boolean `true` if read contents should include content of hands (items that were captured but are not yet in the asteroid collector's main inventory).
+---@field valid boolean Is this object valid? This Lua object holds a reference to an object within the game engine. It is possible that the game-engine object is removed whilst a mod still holds the corresponding Lua object...
+---@field object_name string The class name of this object. Available even when `valid` is false. For LuaStruct objects it may also be suffixed with a dotted path to a member of the struct.
+
+---@class LuaAutoplaceControlPrototype : LuaPrototypeBase
+--- Prototype of an autoplace control.
+---@field richness boolean 
+---@field can_be_disabled boolean 
+---@field category "resource"|"terrain"|"cliff"|"enemy" Category name of this prototype.
+---@field valid boolean Is this object valid? This Lua object holds a reference to an object within the game engine. It is possible that the game-engine object is removed whilst a mod still holds the corresponding Lua object...
+---@field object_name string The class name of this object. Available even when `valid` is false. For LuaStruct objects it may also be suffixed with a dotted path to a member of the struct.
+
+---@class LuaBootstrap
+--- Entry point for registering event handlers. It is accessible through the global object named `script`.
+---@field mod_name string The name of the mod from the environment this is used in.
+---@field level table Information about the currently running scenario/campaign/tutorial.
+---@field active_mods table<string, string> A dictionary listing the names of all currently active mods and mapping them to their version.
+---@field feature_flags table A dictionary of feature flags mapping to whether they are enabled.
+---@field object_name string The class name of this object. Available even when `valid` is false. For LuaStruct objects it may also be suffixed with a dotted path to a member of the struct.
+---@field on_init fun(self, fun()|nil): any Register a function to be run on mod initialization. This is only called when a new save game is created or when a save file is loaded that previously didn't contain the mod. During it, the mod gets t...
+---@field on_load fun(self, fun()|nil): any Register a function to be run on save load. This is only called for mods that have been part of the save previously, or for players connecting to a running multiplayer session. It gives the mod the op...
+---@field on_configuration_changed fun(self, fun(ConfigurationChangedData)|nil): any Register a function to be run when mod configuration changes. This is called when the game version or any mod version changed, when any mod was added or removed, when a startup setting has changed, wh...
+---@field on_event fun(self, LuaEventType|table<number, LuaEventType>, EventFilter, fun(EventData)|nil): any Register a handler to run on the specified event(s). Each mod can only register once for every event, as any additional registration will overwrite the previous one. This holds true even if different ...
+---@field on_nth_tick fun(self, fun(NthTickEventData)|nil, number|table<number, number>|nil): any Register a handler to run every nth-tick(s). When the game is on tick 0 it will trigger all registered handlers.
+---@field register_on_object_destroyed fun(self, RegistrationTarget): number Registers an object so that after it's destroyed, [on_object_destroyed](runtime:on_object_destroyed) is called. Once an object is registered, it stays registered until it is actually destroyed, even t...
+---@field register_metatable fun(self, table, string): any Register a metatable to have linkage recorded and restored when saving/loading. The metatable itself will not be saved. Instead, only the linkage to a registered metatable is saved, and the metatable ...
+---@field generate_event_name fun(self): defines.events Generate a new, unique event ID that can be used to raise custom events with [LuaBootstrap::raise_event](runtime:LuaBootstrap::raise_event).
+---@field get_event_id fun(self, LuaEventType): defines.events Converts LuaEventType into related value of defines.events. Value will be provided also if event was not given a constant inside of defines.events.
+---@field get_event_handler fun(self, LuaEventType): fun(EventData) Find the event handler for an event.
+---@field get_event_order fun(self): string Gets the mod event order as a string.
+---@field set_event_filter fun(self, LuaEventType, EventFilter): any Sets the filters for the given event. The filters are only retained when set after the actual event registration, because registering for an event with different or no filters will overwrite previousl...
+---@field get_event_filter fun(self, LuaEventType): EventFilter Gets the filters for the given event.
+---@field raise_event fun(self, table, LuaEventType): any Raise an event. Only events generated with [LuaBootstrap::generate_event_name](runtime:LuaBootstrap::generate_event_name) and the following can be raised:
+---@field raise_console_chat fun(self, params: string): any 
+---@field raise_player_crafted_item fun(self, params: LuaItemStack): any 
+---@field raise_player_fast_transferred fun(self, params: LuaEntity): any 
+---@field raise_biter_base_built fun(self, params: LuaEntity): any 
+---@field raise_market_item_purchased fun(self, params: number): any 
+---@field raise_script_built fun(self, params: LuaEntity): any 
+---@field raise_script_destroy fun(self, params: LuaEntity): any 
+---@field raise_script_revive fun(self, params: LuaEntity): any 
+---@field raise_script_teleported fun(self, params: LuaEntity): any 
+---@field raise_script_set_tiles fun(self, params: number): any 
+---@field raise_script_destroy_segmented_unit fun(self, params: LuaSegmentedUnit): any 
+
+---@class LuaBurner
+--- A reference to the burner energy source owned by a specific [LuaEntity](runtime:LuaEntity) or [LuaEquipment](runtime:LuaEquipment).
+---@field owner LuaEntity|LuaEquipment The owner of this burner energy source
+---@field inventory LuaInventory The fuel inventory.
+---@field burnt_result_inventory LuaInventory The burnt result inventory.
+---@field heat number The current heat (energy) stored in this burner.
+---@field heat_capacity number The maximum heat (maximum energy) that this burner can store.
+---@field remaining_burning_fuel number The amount of energy left in the currently-burning fuel item. Writing to this will silently do nothing if there's no [LuaBurner::currently_burning](runtime:LuaBurner::currently_burning) set.
+---@field currently_burning ItemIDAndQualityIDPair? The currently burning item. Writing `nil` will void the currently burning item without producing a [LuaBurner::burnt_result](runtime:LuaBurner::burnt_result). Writing to this automatically handles cor...
+---@field fuel_categories table<string, true> The fuel categories this burner uses. The value in the dictionary is meaningless and exists just to allow for easy lookup.
+---@field valid boolean Is this object valid? This Lua object holds a reference to an object within the game engine. It is possible that the game-engine object is removed whilst a mod still holds the corresponding Lua object...
+---@field object_name string The class name of this object. Available even when `valid` is false. For LuaStruct objects it may also be suffixed with a dotted path to a member of the struct.
+
+---@class LuaBurnerPrototype
+--- Prototype of a burner energy source.
+---@field emissions_per_joule table<string, number> The table of emissions of this energy source in `pollution/Joule`, indexed by pollutant type. Multiplying it by energy consumption in `Watt` gives `pollution/second`.
+---@field render_no_network_icon boolean 
+---@field render_no_power_icon boolean 
+---@field effectivity number 
+---@field fuel_inventory_size number 
+---@field burnt_inventory_size number 
+---@field smoke table<number, SmokeSource> The smoke sources for this burner prototype.
+---@field light_flicker table The light flicker definition for this burner prototype.
+---@field fuel_categories table<string, true> The value in the dictionary is meaningless and exists just to allow for easy lookup.
+---@field initial_fuel LuaItemPrototype? 
+---@field initial_fuel_percent number 
+---@field valid boolean Is this object valid? This Lua object holds a reference to an object within the game engine. It is possible that the game-engine object is removed whilst a mod still holds the corresponding Lua object...
+---@field object_name string The class name of this object. Available even when `valid` is false. For LuaStruct objects it may also be suffixed with a dotted path to a member of the struct.
+
+---@class LuaBurnerUsagePrototype : LuaPrototypeBase
+--- Description of burner usage.
+---@field valid boolean Is this object valid? This Lua object holds a reference to an object within the game engine. It is possible that the game-engine object is removed whilst a mod still holds the corresponding Lua object...
+---@field object_name string The class name of this object. Available even when `valid` is false. For LuaStruct objects it may also be suffixed with a dotted path to a member of the struct.
+
+---@class LuaCargoHatch
+--- A cargo hatch.
+---@field owner LuaEntity 
+---@field busy boolean 
+---@field reserved boolean 
+---@field is_input_compatible boolean 
+---@field is_output_compatible boolean 
+---@field valid boolean Is this object valid? This Lua object holds a reference to an object within the game engine. It is possible that the game-engine object is removed whilst a mod still holds the corresponding Lua object...
+---@field object_name string The class name of this object. Available even when `valid` is false. For LuaStruct objects it may also be suffixed with a dotted path to a member of the struct.
+---@field create_cargo_pod fun(self): LuaEntity Creates a cargo pod for output at the owning entity hatch location.
+
+---@class LuaCargoLandingPadControlBehavior : LuaControlBehavior
+--- Control behavior for cargo landing pad.
+---@field circuit_exclusive_mode_of_operation defines.control_behavior.cargo_landing_pad.exclusive_mode The circuit mode of operations for the cargo landing pad.
+---@field valid boolean Is this object valid? This Lua object holds a reference to an object within the game engine. It is possible that the game-engine object is removed whilst a mod still holds the corresponding Lua object...
+---@field object_name string The class name of this object. Available even when `valid` is false. For LuaStruct objects it may also be suffixed with a dotted path to a member of the struct.
+
+---@class LuaChunkIterator
+--- A chunk iterator can be used for iterating chunks coordinates of a surface. The returned type is a [ChunkPositionAndArea](runtime:ChunkPositionAndArea) containing the chunk coordinates and its area.
+---@field valid boolean Is this object valid? This Lua object holds a reference to an object within the game engine. It is possible that the game-engine object is removed whilst a mod still holds the corresponding Lua object...
+---@field object_name string The class name of this object. Available even when `valid` is false. For LuaStruct objects it may also be suffixed with a dotted path to a member of the struct.
+
+---@class LuaCircuitNetwork
+--- A circuit network associated with a given entity, connector, and wire type.
+---@field entity LuaEntity The entity this circuit network reference is associated with.
+---@field wire_type defines.wire_type The wire type this network is associated with.
+---@field wire_connector_id defines.wire_connector_id Wire connector ID on associated entity this network was gotten from.
+---@field signals table<number, Signal> The circuit network signals last tick. `nil` if there were no signals last tick.
+---@field network_id number The circuit networks ID.
+---@field connected_circuit_count number The number of circuits connected to this network.
+---@field valid boolean Is this object valid? This Lua object holds a reference to an object within the game engine. It is possible that the game-engine object is removed whilst a mod still holds the corresponding Lua object...
+---@field object_name string The class name of this object. Available even when `valid` is false. For LuaStruct objects it may also be suffixed with a dotted path to a member of the struct.
+---@field get_signal fun(self, SignalID): number 
+
+---@class LuaCollisionLayerPrototype : LuaPrototypeBase
+--- Prototype of a collision layer.
+---@field valid boolean Is this object valid? This Lua object holds a reference to an object within the game engine. It is possible that the game-engine object is removed whilst a mod still holds the corresponding Lua object...
+---@field object_name string The class name of this object. Available even when `valid` is false. For LuaStruct objects it may also be suffixed with a dotted path to a member of the struct.
+
+---@class LuaCombinatorControlBehavior : LuaControlBehavior
+---@field signals_last_tick table<number, Signal> The circuit network signals sent by this combinator last tick.
+---@field get_signal_last_tick fun(self, SignalID): number Gets the value of a specific signal sent by this combinator behavior last tick or `nil` if the signal didn't exist.
+
+---@class LuaCommandProcessor
+--- Allows for the registration of custom console commands through the global object named `commands`. Similarly to [event subscriptions](runtime:LuaBootstrap::on_event), these don't persist through a sav...
+---@field commands table<string, LocalisedString> Lists the custom commands registered by scripts through `LuaCommandProcessor`.
+---@field game_commands table<string, LocalisedString> Lists the built-in commands of the core game. The [wiki](https://wiki.factorio.com/Console) has an overview of these.
+---@field object_name string The class name of this object. Available even when `valid` is false. For LuaStruct objects it may also be suffixed with a dotted path to a member of the struct.
+---@field add_command fun(self, fun(CustomCommandData), LocalisedString, string): any Add a custom console command. Trying to add a command with the `name` of a game command or the name of a custom command that is already in use will result in an error. This example command will regist...
+---@field remove_command fun(self, string): boolean Remove a custom console command.
+
+---@class LuaCommandable
+--- AI object which can be ordered commands. This can represent a UnitGroup (a set of multiple commandables) or can be a single Unit or SpiderUnit.
+---@field is_unit_group boolean If this commandable is UnitGroup.
+---@field is_entity boolean If this commandable is Entity.
+---@field surface LuaSurface Surface this commandable is on.
+---@field position MapPosition Current position of this commandable. If commandable is a UnitGroup, this can have different meanings depending on the group state. When the group is gathering, the position is the place of gathering....
+---@field force LuaForce The force of this commandable.
+---@field unique_id number Unique identifier of this commandable.
+---@field has_command boolean If this commandable has a command assigned.
+---@field command Command? The command of this commandable, if any.
+---@field distraction_command Command? The distraction command of this commandable, if any.
+---@field parent_group LuaCommandable? The unit group this commandable is a member of, if any.
+---@field spawner LuaEntity? The spawner associated with this commandable, if any.
+---@field moving_state defines.moving_state Current moving state of the commandable's behavior
+---@field state defines.group_state Whether this group is gathering, moving or attacking.
+---@field members table<number, LuaEntity> All entity members of this unit group, recursive (if unit group is member of this unit group, its members will be returned here).
+---@field commandable_members table<number, LuaCommandable> Non recursively returns all members of this unit group.
+---@field is_script_driven boolean Whether this unit group is controlled by a script or by the game engine. This can be changed using [LuaCommandable::set_autonomous](runtime:LuaCommandable::set_autonomous). Units created by [LuaSurfac...
+---@field entity LuaEntity Returns entity object for this commandable.
+---@field valid boolean Is this object valid? This Lua object holds a reference to an object within the game engine. It is possible that the game-engine object is removed whilst a mod still holds the corresponding Lua object...
+---@field object_name string The class name of this object. Available even when `valid` is false. For LuaStruct objects it may also be suffixed with a dotted path to a member of the struct.
+---@field destroy fun(self): any Destroys this commandable. If it is a unit group, members will not be destroyed, they will be merely unlinked from the group.
+---@field set_command fun(self, Command): any Give this commandable a command.
+---@field set_distraction_command fun(self, Command): any Give this commandable a distraction command.
+---@field release_from_spawner fun(self): any Release the commandable from the spawner. This allows the spawner to continue spawning additional units.
+---@field add_member fun(self, LuaCommandable|LuaEntity): any Adds a member to this UnitGroup. Has the same effect as setting defines.command.group command on the member to join the group. The member must have the same force be on the same surface as the group.
+---@field set_autonomous fun(self): any Make this group autonomous. Autonomous groups will automatically attack polluted areas. Autonomous groups aren't considered to be [script-driven](runtime:LuaCommandable::is_script_driven).
+---@field start_moving fun(self): any Make the group start moving even if some of its members haven't yet arrived.
+
+---@class LuaConstantCombinatorControlBehavior : LuaControlBehavior
+--- Control behavior for constant combinators.
+---@field enabled boolean Turns this constant combinator on and off.
+---@field sections table<number, LuaLogisticSection> All logistic sections of this constant combinator.
+---@field sections_count number Amount of logistic sections this constant combinator has.
+---@field valid boolean Is this object valid? This Lua object holds a reference to an object within the game engine. It is possible that the game-engine object is removed whilst a mod still holds the corresponding Lua object...
+---@field object_name string The class name of this object. Available even when `valid` is false. For LuaStruct objects it may also be suffixed with a dotted path to a member of the struct.
+---@field add_section fun(self, string): LuaLogisticSection Adds a new logistic section to this constant combinator if possible.
+---@field remove_section fun(self, number): boolean Removes the given logistic section if possible. Removal may fail if the section index is out of range or the section is not [manual](runtime:LuaLogisticSection::is_manual).
+---@field get_section fun(self, number): LuaLogisticSection Gets section on the selected index, if it exists.
+
+---@class LuaContainerControlBehavior : LuaControlBehavior
+--- Control behavior for container entities.
+---@field read_contents boolean `true` if this container is sending its content to a circuit network
+---@field valid boolean Is this object valid? This Lua object holds a reference to an object within the game engine. It is possible that the game-engine object is removed whilst a mod still holds the corresponding Lua object...
+---@field object_name string The class name of this object. Available even when `valid` is false. For LuaStruct objects it may also be suffixed with a dotted path to a member of the struct.
+
+---@class LuaControl
+--- This is an abstract base class containing the common functionality between [LuaPlayer](runtime:LuaPlayer) and entities (see [LuaEntity](runtime:LuaEntity)). When accessing player-related functions thr...
+---@field surface LuaSurface The surface this entity is currently on.
+---@field surface_index number Unique [index](runtime:LuaSurface::index) (ID) associated with the surface this entity is currently on.
+---@field position MapPosition The current position of the entity.
+---@field render_position MapPosition The current render position of the entity.
+---@field is_flying boolean If this player or character entity is flying. When called on an entity, only valid if this entity is a character.
+---@field flight_height number The current flight height for this player or character entity. When called on an entity, only valid if this entity is a character.
+---@field vehicle LuaEntity? The vehicle the player is currently sitting in.
+---@field cargo_pod LuaEntity? The cargo pod the player is currently sitting in or the cargo pod attached to this rocket silo.
+---@field hub LuaEntity? The space platform hub the player is currently sitting in.
+---@field force LuaForce The force of this entity. Reading will always give a [LuaForce](runtime:LuaForce), but it is possible to assign either [string](runtime:string), [uint8](runtime:uint8) or [LuaForce](runtime:LuaForce) ...
+---@field force_index number Unique [index](runtime:LuaForce::index) (ID) associated with the force of this entity.
+---@field selected LuaEntity? The currently selected entity. Assigning an entity will select it if is selectable, otherwise the selection is cleared.
+---@field opened (LuaEntity|LuaItemStack|LuaEquipment|LuaEquipmentGrid|LuaPlayer|LuaGuiElement|LuaInventory|LuaLogisticNetwork|LuaItemStack|defines.gui_type)? The GUI the player currently has open. This is the GUI that will asked to close (by firing the [on_gui_closed](runtime:on_gui_closed) event) when the `Esc` or `E` keys are pressed. If this attribute i...
+---@field crafting_queue_size number Size of the crafting queue.
+---@field crafting_queue_progress number The crafting queue progress in the range `[0-1]`. `0` when no recipe is being crafted.
+---@field walking_state table Current walking state of the player, or the spider-vehicle the character is driving.
+---@field riding_state RidingState Current riding state of this car, or of the car this player is riding in.
+---@field mining_state table Current mining state. When the player isn't mining tiles the player will mine whatever entity is currently selected. See [LuaControl::selected](runtime:LuaControl::selected) and [LuaControl::update_se...
+---@field shooting_state table Current shooting state.
+---@field picking_state boolean Current item-picking state.
+---@field repair_state table Current repair state.
+---@field cursor_stack LuaItemStack? The player's cursor stack. `nil` if the player controller is a spectator.
+---@field cursor_ghost ItemIDAndQualityIDPair? The ghost prototype in the player's cursor. Items in the cursor stack will take priority over the cursor ghost.
+---@field cursor_record LuaRecord? The blueprint record in the player's cursor.
+---@field driving boolean `true` if the player is in a vehicle. Writing to this attribute puts the player in or out of a vehicle.
+---@field crafting_queue table<number, CraftingQueueItem> The current crafting queue items.
+---@field following_robots table<number, LuaEntity> The current combat robots following the character. When called on a [LuaPlayer](runtime:LuaPlayer), it must be associated with a character (see [LuaPlayer::character](runtime:LuaPlayer::character)).
+---@field cheat_mode boolean When `true` hand crafting is free and instant.
+---@field character_crafting_speed_modifier number When called on a [LuaPlayer](runtime:LuaPlayer), it must be associated with a character (see [LuaPlayer::character](runtime:LuaPlayer::character)).
+---@field character_mining_speed_modifier number When called on a [LuaPlayer](runtime:LuaPlayer), it must be associated with a character (see [LuaPlayer::character](runtime:LuaPlayer::character)).
+---@field character_additional_mining_categories table<number, string> When called on a [LuaPlayer](runtime:LuaPlayer), it must be associated with a character (see [LuaPlayer::character](runtime:LuaPlayer::character)).
+---@field character_running_speed_modifier number Modifies the running speed of this character by the given value as a percentage. Setting the running modifier to `0.5` makes the character run 50% faster. The minimum value of `-1` reduces the movemen...
+---@field character_build_distance_bonus number When called on a [LuaPlayer](runtime:LuaPlayer), it must be associated with a character (see [LuaPlayer::character](runtime:LuaPlayer::character)).
+---@field character_item_drop_distance_bonus number When called on a [LuaPlayer](runtime:LuaPlayer), it must be associated with a character (see [LuaPlayer::character](runtime:LuaPlayer::character)).
+---@field character_reach_distance_bonus number When called on a [LuaPlayer](runtime:LuaPlayer), it must be associated with a character (see [LuaPlayer::character](runtime:LuaPlayer::character)).
+---@field character_resource_reach_distance_bonus number When called on a [LuaPlayer](runtime:LuaPlayer), it must be associated with a character (see [LuaPlayer::character](runtime:LuaPlayer::character)).
+---@field character_item_pickup_distance_bonus number When called on a [LuaPlayer](runtime:LuaPlayer), it must be associated with a character (see [LuaPlayer::character](runtime:LuaPlayer::character)).
+---@field character_loot_pickup_distance_bonus number When called on a [LuaPlayer](runtime:LuaPlayer), it must be associated with a character (see [LuaPlayer::character](runtime:LuaPlayer::character)).
+---@field character_inventory_slots_bonus number When called on a [LuaPlayer](runtime:LuaPlayer), it must be associated with a character (see [LuaPlayer::character](runtime:LuaPlayer::character)).
+---@field character_trash_slot_count_bonus number When called on a [LuaPlayer](runtime:LuaPlayer), it must be associated with a character (see [LuaPlayer::character](runtime:LuaPlayer::character)).
+---@field character_maximum_following_robot_count_bonus number When called on a [LuaPlayer](runtime:LuaPlayer), it must be associated with a character (see [LuaPlayer::character](runtime:LuaPlayer::character)).
+---@field character_health_bonus number When called on a [LuaPlayer](runtime:LuaPlayer), it must be associated with a character (see [LuaPlayer::character](runtime:LuaPlayer::character)).
+---@field opened_gui_type defines.gui_type? 
+---@field build_distance number The build distance of this character or max uint when not a character or player connected to a character.
+---@field drop_item_distance number The item drop distance of this character or max uint when not a character or player connected to a character.
+---@field reach_distance number The reach distance of this character or max uint when not a character or player connected to a character.
+---@field item_pickup_distance number The item pickup distance of this character or max double when not a character or player connected to a character.
+---@field loot_pickup_distance number The loot pickup distance of this character or max double when not a character or player connected to a character.
+---@field resource_reach_distance number The resource reach distance of this character or max double when not a character or player connected to a character.
+---@field in_combat boolean Whether this character entity is in combat.
+---@field character_running_speed number The current movement speed of this character, including effects from exoskeletons, tiles, stickers and shooting.
+---@field character_mining_progress number The current mining progress between 0 and 1 of this character, or 0 if they aren't mining.
+---@field get_inventory fun(self, defines.inventory): LuaInventory Get an inventory belonging to this entity. This can be either the "main" inventory or some auxiliary one, like the module slots or logistic trash slots. A given [defines.inventory](runtime:defines.inv...
+---@field get_inventory_name fun(self, defines.inventory): string Get name of inventory. Names match keys of [defines.inventory](runtime:defines.inventory).
+---@field get_max_inventory_index fun(self): defines.inventory The highest index of all inventories this entity can use. Allows iteration over all of them if desired.
+---@field get_main_inventory fun(self): LuaInventory Gets the main inventory for this character or player if this is a character or player.
+---@field can_insert fun(self, ItemStackIdentification): boolean Can at least some items be inserted?
+---@field insert fun(self, ItemStackIdentification): number Insert items into this entity. This works the same way as inserters or shift-clicking: the "best" inventory is chosen automatically.
+---@field set_gui_arrow fun(self, params: number): any Create an arrow which points at this entity. This is used in the tutorial. For examples, see `control.lua` in the campaign missions.
+---@field clear_gui_arrow fun(self): any Removes the arrow created by `set_gui_arrow`.
+---@field get_item_count fun(self, ItemFilter): number Get the number of all or some items in this entity.
+---@field has_items_inside fun(self): boolean Does this entity have any item inside it?
+---@field can_reach_entity fun(self, LuaEntity): boolean Can a given entity be opened or accessed?
+---@field clear_items_inside fun(self): any Remove all items from this entity.
+---@field remove_item fun(self, ItemStackIdentification): number Remove items from this entity.
+---@field teleport fun(self, defines.build_check_type, MapPosition, boolean, boolean, SurfaceIdentification): boolean Teleport the entity to a given position, possibly on another surface. Some entities may not be teleported. For instance, transport belts won't allow teleportation and this method will always return `f...
+---@field update_selected_entity fun(self, MapPosition): any Select an entity, as if by hovering the mouse above it.
+---@field clear_selected_entity fun(self): any Unselect any selected entity.
+---@field disable_flashlight fun(self): any Disable the flashlight. Applied per controller. Only supported by [defines.controllers.character](runtime:defines.controllers.character) and [defines.controllers.remote](runtime:defines.controllers.re...
+---@field enable_flashlight fun(self): any Enable the flashlight. Applied per controller. Only supported by [defines.controllers.character](runtime:defines.controllers.character) and [defines.controllers.remote](runtime:defines.controllers.rem...
+---@field is_flashlight_enabled fun(self): boolean Is the flashlight enabled for the current controller. Only supported by [defines.controllers.character](runtime:defines.controllers.character) and [defines.controllers.remote](runtime:defines.controll...
+---@field get_craftable_count fun(self, RecipeID): number Gets the count of the given recipe that can be crafted.
+---@field begin_crafting fun(self, params: number): number Begins crafting the given count of the given recipe.
+---@field cancel_crafting fun(self, params: number): any Cancels the given amount of crafts at the given crafting queue position. If this causes any later crafts that depend on the cancelled one to have insufficient ingredients, those crafts will also be ca...
+---@field mine_entity fun(self, LuaEntity, boolean): boolean Mines the given entity as if this player (or character) mined it.
+---@field mine_tile fun(self, LuaTile): boolean Mines the given tile as if this player (or character) mined it.
+---@field is_player fun(self): boolean When `true` control adapter is a LuaPlayer object, `false` for entities including characters with players.
+---@field open_technology_gui fun(self, TechnologyID): any Open the technology GUI and select a given technology.
+---@field open_factoriopedia_gui fun(self, FactoriopediaID): any Open the Factoriopedia GUI and select a given entry, if any valid ID is given.
+---@field close_factoriopedia_gui fun(self): any Closes the Factoriopedia GUI if it's open.
+---@field is_cursor_blueprint fun(self): boolean Returns whether the player is holding a blueprint. This takes both blueprint items as well as blueprint records from the blueprint library into account. Note that both this method refers to the curren...
+---@field is_cursor_empty fun(self): boolean Returns whether the player is holding something in the cursor. Takes into account items from the blueprint library, as well as items and ghost cursor.
+---@field get_requester_point fun(self): LuaLogisticPoint Gets the requester logistic point for this entity if it has one.
+---@field set_driving fun(self, boolean, boolean): any Sets if this character or player is driving. Returns if the player or character is still driving.
+---@field can_place_entity fun(self, params: defines.direction): boolean Checks if this character or player can build the given entity at the given location on the surface the character or player is on.
+
+---@class LuaControlBehavior
+--- The control behavior for an entity. Inserters have logistic network and circuit network behavior logic, lamps have circuit logic and so on. This is an abstract base class that concrete control behavio...
+---@field type defines.control_behavior.type The concrete type of this control behavior.
+---@field entity LuaEntity The entity this control behavior belongs to.
+---@field get_circuit_network fun(self, defines.wire_connector_id): LuaCircuitNetwork 
+
+---@class LuaCustomChartTag
+--- A custom tag that shows on the map view.
+---@field icon SignalID? This tag's icon, if it has one. Writing `nil` removes it.
+---@field last_user LuaPlayer? The player who last edited this tag.
+---@field position MapPosition The position of this tag.
+---@field text string 
+---@field tag_number number The unique ID for this tag on this force.
+---@field force LuaForce The force this tag belongs to.
+---@field surface LuaSurface The surface this tag belongs to.
+---@field valid boolean Is this object valid? This Lua object holds a reference to an object within the game engine. It is possible that the game-engine object is removed whilst a mod still holds the corresponding Lua object...
+---@field object_name string The class name of this object. Available even when `valid` is false. For LuaStruct objects it may also be suffixed with a dotted path to a member of the struct.
+---@field destroy fun(self): any Destroys this tag.
+
+---@class LuaCustomEventPrototype : LuaPrototypeBase
+--- Prototype of a custom event.
+---@field event_id defines.events Event identifier associated with this custom event.
+---@field valid boolean Is this object valid? This Lua object holds a reference to an object within the game engine. It is possible that the game-engine object is removed whilst a mod still holds the corresponding Lua object...
+---@field object_name string The class name of this object. Available even when `valid` is false. For LuaStruct objects it may also be suffixed with a dotted path to a member of the struct.
+
+---@class LuaCustomInputPrototype : LuaPrototypeBase
+--- Prototype of a custom input.
+---@field event_id defines.events Event identifier associated with this custom input.
+---@field key_sequence string The default key sequence for this custom input.
+---@field alternative_key_sequence string? The default alternative key sequence for this custom input, if any
+---@field controller_key_sequence string? The default controller key sequence for this custom input, if any
+---@field controller_alternative_key_sequence string? The default controller alternative key sequence for this custom input, if any
+---@field linked_game_control LinkedGameControl? The linked game control name, if any.
+---@field consuming "none"|"game-only" The consuming type.
+---@field action string The action that happens when this custom input is triggered.
+---@field enabled boolean Whether this custom input is enabled. Disabled custom inputs exist but are not used by the game.
+---@field enabled_while_spectating boolean Whether this custom input is enabled while using the spectator controller.
+---@field enabled_while_in_cutscene boolean Whether this custom input is enabled while using the cutscene controller.
+---@field include_selected_prototype boolean Whether this custom input will include the selected prototype (if any) when triggered.
+---@field item_to_spawn LuaItemPrototype? The item that gets spawned when this custom input is fired, if any.
+---@field valid boolean Is this object valid? This Lua object holds a reference to an object within the game engine. It is possible that the game-engine object is removed whilst a mod still holds the corresponding Lua object...
+---@field object_name string The class name of this object. Available even when `valid` is false. For LuaStruct objects it may also be suffixed with a dotted path to a member of the struct.
+
+---@class LuaCustomTable
+--- Lazily evaluated table. For performance reasons, we sometimes return a custom table-like type instead of a native Lua table. This custom type lazily constructs the necessary Lua wrappers of the corres...
+---@field valid boolean Is this object valid? This Lua object holds a reference to an object within the game engine. It is possible that the game-engine object is removed whilst a mod still holds the corresponding Lua object...
+---@field object_name string The class name of this object. Available even when `valid` is false. For LuaStruct objects it may also be suffixed with a dotted path to a member of the struct.
+
+---@class LuaDamagePrototype : LuaPrototypeBase
+--- Prototype of a damage.
+---@field valid boolean Is this object valid? This Lua object holds a reference to an object within the game engine. It is possible that the game-engine object is removed whilst a mod still holds the corresponding Lua object...
+---@field object_name string The class name of this object. Available even when `valid` is false. For LuaStruct objects it may also be suffixed with a dotted path to a member of the struct.
+
+---@class LuaDeciderCombinatorControlBehavior : LuaCombinatorControlBehavior
+--- Control behavior for decider combinators.
+---@field parameters DeciderCombinatorParameters? This decider combinator's parameters. Writing `nil` clears the combinator's parameters.
+---@field valid boolean Is this object valid? This Lua object holds a reference to an object within the game engine. It is possible that the game-engine object is removed whilst a mod still holds the corresponding Lua object...
+---@field object_name string The class name of this object. Available even when `valid` is false. For LuaStruct objects it may also be suffixed with a dotted path to a member of the struct.
+---@field get_condition fun(self, number): DeciderCombinatorCondition Gets the condition at `index`.
+---@field set_condition fun(self, DeciderCombinatorCondition, number): any Sets the condition at `index`.
+---@field add_condition fun(self, DeciderCombinatorCondition, number): any Adds a new condition.
+---@field remove_condition fun(self, number): any Removes the condition at `index`.
+---@field get_output fun(self, number): DeciderCombinatorOutput Gets the output at `index`.
+---@field set_output fun(self, number, DeciderCombinatorOutput): any Sets the output at `index`.
+---@field add_output fun(self, number, DeciderCombinatorOutput): any Adds a new output.
+---@field remove_output fun(self, number): any Removes the output at `index`.
+
+---@class LuaDecorativePrototype : LuaPrototypeBase
+--- Prototype of an optimized decorative.
+---@field collision_box BoundingBox The bounding box used for collision checking.
+---@field collision_mask CollisionMask The collision masks this decorative uses
+---@field autoplace_specification AutoplaceSpecification? Autoplace specification for this decorative prototype, if any.
+---@field render_layer RenderLayer 
+---@field decal boolean 
+---@field grows_through_rail_path boolean 
+---@field trigger_effect table<number, TriggerEffectItem> 
+---@field placed_effect table<number, TriggerEffectItem> 
+---@field minimal_separation number 
+---@field target_count number 
+---@field valid boolean Is this object valid? This Lua object holds a reference to an object within the game engine. It is possible that the game-engine object is removed whilst a mod still holds the corresponding Lua object...
+---@field object_name string The class name of this object. Available even when `valid` is false. For LuaStruct objects it may also be suffixed with a dotted path to a member of the struct.
+
+---@class LuaDisplayPanelControlBehavior : LuaControlBehavior
+--- Control behavior for display panels.
+---@field messages table<number, DisplayPanelMessageDefinition> The full list of configured messages.
+---@field valid boolean Is this object valid? This Lua object holds a reference to an object within the game engine. It is possible that the game-engine object is removed whilst a mod still holds the corresponding Lua object...
+---@field object_name string The class name of this object. Available even when `valid` is false. For LuaStruct objects it may also be suffixed with a dotted path to a member of the struct.
+---@field get_message fun(self, number): DisplayPanelMessageDefinition Get a specific message definition
+---@field set_message fun(self, number, DisplayPanelMessageDefinition|nil): any Set the message at the specified index
+
+---@class LuaElectricEnergySourcePrototype
+--- Prototype of an electric energy source.
+---@field buffer_capacity number 
+---@field usage_priority string 
+---@field drain number 
+---@field emissions_per_joule table<string, number> The table of emissions of this energy source in `pollution/Joule`, indexed by pollutant type. Multiplying it by energy consumption in `Watt` gives `pollution/second`.
+---@field render_no_network_icon boolean 
+---@field render_no_power_icon boolean 
+---@field valid boolean Is this object valid? This Lua object holds a reference to an object within the game engine. It is possible that the game-engine object is removed whilst a mod still holds the corresponding Lua object...
+---@field object_name string The class name of this object. Available even when `valid` is false. For LuaStruct objects it may also be suffixed with a dotted path to a member of the struct.
+---@field get_input_flow_limit fun(self, QualityID): number 
+---@field get_output_flow_limit fun(self, QualityID): number 
+
+---@class LuaEntity : LuaControl
+--- The primary interface for interacting with entities through the Lua API. Entities are everything that exists on the map except for tiles (see [LuaTile](runtime:LuaTile)). Most functions on LuaEntity a...
+---@field rail_length number Length of this rail piece.
+---@field name string Name of the entity prototype. E.g. "inserter" or "fast-inserter".
+---@field ghost_name string Name of the entity or tile contained in this ghost.
+---@field localised_name LocalisedString Localised name of the entity.
+---@field localised_description LocalisedString 
+---@field ghost_localised_name LocalisedString Localised name of the entity or tile contained in this ghost.
+---@field ghost_localised_description LocalisedString 
+---@field type string The entity prototype type of this entity.
+---@field ghost_type string The prototype type of the entity or tile contained in this ghost.
+---@field use_filters boolean If set to 'true', this inserter will use filtering logic. This has no effect if the prototype does not support filters.
+---@field active boolean Deactivating an entity will stop all its operations (car will stop moving, inserters will stop working, fish will stop moving etc). Reading from this returns `false` if the entity is deactivated in at...
+---@field destructible boolean If set to `false`, this entity can't be damaged and won't be attacked automatically. It can however still be mined. Entities that are indestructible naturally (they have no health, like smoke, resourc...
+---@field minable boolean Not minable entities can still be destroyed. Tells if entity reports as being minable right now. This takes into account `minable_flag` and entity specific conditions (for example rail under rolling s...
+---@field minable_flag boolean Script controlled flag that allows entity to be mined.
+---@field rotatable boolean When entity is not to be rotatable (inserter, transport belt etc), it can't be rotated by player using the R key. Entities that are not rotatable naturally (like chest or furnace) can't be set to be r...
+---@field operable boolean Player can't open gui of this entity and he can't quick insert/input stuff in to the entity when it is not operable.
+---@field health number? The current health of the entity, if any. Health is automatically clamped to be between `0` and max health (inclusive). Entities with a health of `0` can not be attacked. To get the maximum possible h...
+---@field max_health number Max health of this entity.
+---@field direction defines.direction The current direction this entity is facing.
+---@field mirroring boolean Whether the entity is currently mirrored. This state is referred to as `flipped` elsewhere, such as on the [on_player_flipped_entity](runtime:on_player_flipped_entity) event. If an entity is mirrored,...
+---@field supports_direction boolean Whether the entity has direction. When it is false for this entity, it will always return north direction when asked for.
+---@field orientation RealOrientation The smooth orientation of this entity. For turrets this is the orientation of the weapon.
+---@field cliff_orientation CliffOrientation The orientation of this cliff.
+---@field relative_turret_orientation RealOrientation? The relative orientation of the vehicle turret, artillery turret, artillery wagon. `nil` if this entity isn't a vehicle with a vehicle turret or artillery turret/wagon. Writing does nothing if the veh...
+---@field torso_orientation RealOrientation The torso orientation of this spider vehicle.
+---@field amount number Count of resource units contained.
+---@field initial_amount number? Count of initial resource units contained. `nil` if this is not an infinite resource. If this is not an infinite resource, writing will produce an error.
+---@field effectivity_modifier number Multiplies the acceleration the car can create for one unit of energy. Defaults to `1`.
+---@field consumption_modifier number Multiplies the energy consumption.
+---@field friction_modifier number Multiplies the car friction rate.
+---@field driver_is_gunner boolean? Whether the driver of this car or spidertron is the gunner. If `false`, the passenger is the gunner. `nil` if this is neither a car or a spidertron.
+---@field vehicle_automatic_targeting_parameters VehicleAutomaticTargetingParameters Read when this spidertron auto-targets enemies
+---@field speed number? The current speed if this is a car, rolling stock, projectile or spidertron, or the maximum speed if this is a unit. The speed is in tiles per tick. `nil` if this is not a car, rolling stock, unit, pr...
+---@field effective_speed number? The current speed of this unit in tiles per tick, taking into account any walking speed modifier given by the tile the unit is standing on. `nil` if this is not a unit.
+---@field stack LuaItemStack 
+---@field prototype LuaEntityPrototype The entity prototype of this entity.
+---@field ghost_prototype LuaEntityPrototype|LuaTilePrototype The prototype of the entity or tile contained in this ghost.
+---@field drop_position MapPosition Position where the entity puts its stuff. Mining drills and crafting machines can't have their drop position changed; inserters must have `allow_custom_vectors` set to true on their prototype to allow...
+---@field pickup_position MapPosition Where the inserter will pick up items from. Inserters must have `allow_custom_vectors` set to true on their prototype to allow changing the pickup position.
+---@field drop_target LuaEntity? The entity this entity is putting its items to. If there are multiple possible entities at the drop-off point, writing to this attribute allows a mod to choose which one to drop off items to. The enti...
+---@field pickup_target LuaEntity? The entity this inserter will attempt to pick up items from. If there are multiple possible entities at the pick-up point, writing to this attribute allows a mod to choose which one to pick up items f...
+---@field selected_gun_index number? Index of the currently selected weapon slot of this character, car, or spidertron. `nil` if this entity doesn't have guns.
+---@field energy number Energy stored in the entity's energy buffer (energy stored in electrical devices etc.). Always 0 for entities that don't have the concept of energy stored inside.
+---@field temperature number? The temperature of this entity's heat energy source. `nil` if this entity does not use a heat energy source.
+---@field previous_recipe RecipeIDAndQualityIDPair? The previous recipe this furnace was using, if any.
+---@field held_stack LuaItemStack The item stack currently held in an inserter's hand.
+---@field held_stack_position MapPosition Current position of the inserter's "hand".
+---@field train LuaTrain? The train this rolling stock belongs to, if any. `nil` if this is not a rolling stock.
+---@field neighbours (table<string, LuaEntity>|table<number, table<number, LuaEntity>>|LuaEntity)? A list of neighbours for certain types of entities. Applies to underground belts, walls, gates, reactors, heat pipes, cliffs, and pipe-connectable entities.
+---@field belt_neighbours table The belt connectable neighbours of this belt connectable entity. Only entities that input to or are outputs of this entity. Does not contain the other end of an underground belt, see [LuaEntity::neigh...
+---@field heat_neighbours table<number, LuaEntity> The entities connected to this entities heat buffer.
+---@field fluidbox LuaFluidBox Fluidboxes of this entity.
+---@field backer_name string? The backer name assigned to this entity. Entities that support backer names are labs, locomotives, radars, roboports, and train stops. `nil` if this entity doesn't support backer names. While train st...
+---@field entity_label string? The label on this spider-vehicle entity, if any. `nil` if this is not a spider-vehicle.
+---@field time_to_live number The ticks left before a combat robot, highlight box, smoke, or sticker entity is destroyed.
+---@field color Color? The color of this character, rolling stock, corpse, character corpse, train stop, simple-entity-with-owner, car, spider-vehicle, or lamp. `nil` if this entity doesn't use custom colors. Car color is o...
+---@field signal_state defines.signal_state The state of this rail signal.
+---@field chain_signal_state defines.chain_signal_state The state of this chain signal.
+---@field to_be_looted boolean Will this item entity be picked up automatically when the player walks over it?
+---@field crafting_speed number The current crafting speed, including speed bonuses from modules and beacons.
+---@field crafting_progress number The current crafting progress, as a number in range `[0, 1]`.
+---@field bonus_progress number The current productivity bonus progress, as a number in range `[0, 1]`.
+---@field result_quality LuaQualityPrototype? The quality produced when this crafting machine finishes crafting. `nil` when crafting is not in progress. Note: Writing `nil` is not allowed.
+---@field productivity_bonus number The productivity bonus of this entity. This includes force based bonuses as well as beacon/module bonuses.
+---@field pollution_bonus number The pollution bonus of this entity.
+---@field speed_bonus number The speed bonus of this entity. This includes force based bonuses as well as beacon/module bonuses.
+---@field consumption_bonus number The consumption bonus of this entity.
+---@field belt_to_ground_type BeltConnectionType Whether this underground belt goes into or out of the ground.
+---@field loader_type BeltConnectionType Whether this loader gets items from or puts item into a container.
+---@field use_transitional_requests boolean When true, the rocket silo will automatically request items for space platforms in orbit. Setting the value will have no effect when the silo doesn't support logistics.
+---@field transitional_request_target LuaSpacePlatform? The space platform in orbit this rocket silo is automatically requesting items for.
+---@field rocket_parts number Number of rocket parts in this rocket silo.
+---@field send_to_orbit_automatically boolean Whether this rocket silo is set to send items to orbit automatically. Only relevant if there is an item prototype with [launch products](runtime:LuaItemPrototype::rocket_launch_products) with automate...
+---@field logistic_network LuaLogisticNetwork The logistic network this entity is a part of, or `nil` if this entity is not a part of any logistic network.
+---@field logistic_cell LuaLogisticCell The logistic cell this entity is a part of. Will be `nil` if this entity is not a part of any logistic cell.
+---@field item_requests ItemWithQualityCounts Items this ghost will request when revived or items this item request proxy is requesting.
+---@field insert_plan table<number, BlueprintInsertPlan> The insert plan for this ghost or item request proxy.
+---@field removal_plan table<number, BlueprintInsertPlan> The removal plan for this item request proxy.
+---@field player LuaPlayer? The player connected to this character, if any.
+---@field damage_dealt number The damage dealt by this turret, artillery turret, or artillery wagon.
+---@field kills number The number of units killed by this turret, artillery turret, or artillery wagon.
+---@field ignore_unprioritised_targets boolean Whether this turret shoots at targets that are not on its priority list.
+---@field last_user LuaPlayer? The last player that changed any setting on this entity. This includes building the entity, changing its color, or configuring its circuit network. `nil` if the last user is not part of the save anymo...
+---@field electric_buffer_size number? The buffer size for the electric energy source. `nil` if the entity doesn't have an electric energy source. Write access is limited to the ElectricEnergyInterface type.
+---@field electric_drain number? The electric drain for the electric energy source. `nil` if the entity doesn't have an electric energy source.
+---@field electric_emissions_per_joule table<string, number> The table of emissions of this energy source in `pollution/Joule`, indexed by pollutant type. `nil` if the entity doesn't have an electric energy source. Multiplying values in the returned table by en...
+---@field unit_number number? A unique number identifying this entity for the lifetime of the save. These are allocated sequentially, and not re-used (until overflow). Only entities inheriting from [EntityWithOwnerPrototype](proto...
+---@field ghost_unit_number number? The [unit_number](runtime:LuaEntity::unit_number) of the entity contained in this ghost. It is the same as the unit number of the [EntityWithOwnerPrototype](prototype:EntityWithOwnerPrototype) that wa...
+---@field mining_progress number? The mining progress for this mining drill. Is a number in range [0, mining_target.prototype.mineable_properties.mining_time]. `nil` if this isn't a mining drill.
+---@field bonus_mining_progress number? The bonus mining progress for this mining drill. Read yields a number in range [0, mining_target.prototype.mineable_properties.mining_time]. `nil` if this isn't a mining drill.
+---@field mining_area BoundingBox Area in which this mining drill looks for resources to mine.
+---@field power_production number The power production specific to the ElectricEnergyInterface entity type.
+---@field power_usage number The power usage specific to the ElectricEnergyInterface entity type.
+---@field bounding_box BoundingBox [LuaEntityPrototype::collision_box](runtime:LuaEntityPrototype::collision_box) around entity's given position and respecting the current entity orientation.
+---@field secondary_bounding_box BoundingBox? The secondary bounding box of this entity or `nil` if it doesn't have one. This only exists for curved rails, and is automatically determined by the game.
+---@field selection_box BoundingBox [LuaEntityPrototype::selection_box](runtime:LuaEntityPrototype::selection_box) around entity's given position and respecting the current entity orientation.
+---@field secondary_selection_box BoundingBox? The secondary selection box of this entity or `nil` if it doesn't have one. This only exists for curved rails, and is automatically determined by the game.
+---@field mining_target LuaEntity? The mining target, if any.
+---@field filter_slot_count number The number of filter slots this inserter, loader, mining drill, asteroid collector or logistic storage container has. 0 if not one of those entities.
+---@field loader_container LuaEntity? The container entity this loader is pointing at/pulling from depending on the [LuaEntity::loader_type](runtime:LuaEntity::loader_type), if any.
+---@field grid LuaEquipmentGrid? This entity's equipment grid, if any.
+---@field graphics_variation number? The graphics variation for this entity. `nil` if this entity doesn't use graphics variations.
+---@field tree_color_index number Index of the tree color.
+---@field tree_color_index_max number Maximum index of the tree colors.
+---@field tree_stage_index number Index of the tree stage.
+---@field tree_stage_index_max number Maximum index of the tree stages.
+---@field tree_gray_stage_index number Index of the tree gray stage
+---@field tree_gray_stage_index_max number Maximum index of the tree gray stages.
+---@field burner LuaBurner? The burner energy source for this entity, if any.
+---@field shooting_target LuaEntity? The shooting target for this turret, if any. Can't be set to `nil` via script.
+---@field proxy_target LuaEntity? The target entity for this item-request-proxy, if any.
+---@field stickers table<number, LuaEntity> The sticker entities attached to this entity, if any.
+---@field sticked_to LuaEntity The entity this sticker is sticked to.
+---@field sticker_vehicle_modifiers table The vehicle modifiers applied to this entity through the attached stickers.
+---@field parameters ProgrammableSpeakerParameters 
+---@field alert_parameters ProgrammableSpeakerAlertParameters 
+---@field electric_network_statistics LuaFlowStatistics The electric network statistics for this electric pole.
+---@field inserter_target_pickup_count number Returns the current target pickup count of the inserter. This considers the circuit network, manual override and the inserter stack size limit based on technology.
+---@field inserter_stack_size_override number Sets the stack size limit on this inserter. Set to `0` to reset.
+---@field products_finished number The number of products this machine finished crafting in its lifetime.
+---@field spawning_cooldown number 
+---@field absorbed_pollution number 
+---@field spawn_shift number 
+---@field units table<number, LuaEntity> The units associated with this spawner entity.
+---@field power_switch_state boolean The state of this power switch.
+---@field combinator_description string The description on this combinator.
+---@field effects ModuleEffects? The effects being applied to this entity, if any. For beacons, this is the effect the beacon is broadcasting.
+---@field beacons_count number? Number of beacons affecting this effect receiver. Can only be used when the entity has an effect receiver (AssemblingMachine, Furnace, Lab, MiningDrills)
+---@field infinity_container_filters table<number, InfinityInventoryFilter> The filters for this infinity container.
+---@field remove_unfiltered_items boolean Whether items not included in this infinity container filters should be removed from the container.
+---@field character_corpse_player_index number The player index associated with this character corpse. The index is not guaranteed to be valid so it should always be checked first if a player with that index actually exists.
+---@field character_corpse_tick_of_death number The tick this character corpse died at.
+---@field character_corpse_death_cause LocalisedString The reason this character corpse character died. `""` if there is no reason.
+---@field associated_player LuaPlayer? The player this character is associated with, if any. Set to `nil` to clear. The player will be automatically disassociated when a controller is set on the character. Also, all characters associated t...
+---@field tick_of_last_attack number The last tick this character entity was attacked.
+---@field tick_of_last_damage number The last tick this character entity was damaged.
+---@field splitter_filter ItemFilter? The filter for this splitter, if any is set.
+---@field inserter_filter_mode ("whitelist"|"blacklist")? The filter mode for this filter inserter. `nil` if this inserter doesn't use filters.
+---@field loader_filter_mode PrototypeFilterMode? The filter mode for this loader. `nil` if this loader does not support filters.
+---@field loader_belt_stack_size_override number The belt stack size override for this loader. Set to `0` to disable. Writing this value requires [LoaderPrototype::adjustable_belt_stack_size](prototype:LoaderPrototype::adjustable_belt_stack_size) to...
+---@field mining_drill_filter_mode ("whitelist"|"blacklist")? The filter mode for this mining drill. `nil` if this mining drill doesn't have filters.
+---@field splitter_input_priority "left"|"none"|"right" The input priority for this splitter.
+---@field splitter_output_priority "left"|"none"|"right" The output priority for this splitter.
+---@field inserter_spoil_priority SpoilPriority The spoil priority for this inserter.
+---@field armed boolean Whether this land mine is armed.
+---@field recipe_locked boolean When locked; the recipe in this assembling machine can't be changed by the player.
+---@field connected_rail LuaEntity? The rail entity this train stop is connected to, if any.
+---@field connected_rail_direction defines.rail_direction Rail direction to which this train stop is binding. This returns a value even when no rails are present.
+---@field trains_in_block number The number of trains in this rail block for this rail entity.
+---@field timeout number The timeout that's left on this landmine in ticks. It describes the time between the landmine being placed and it being armed.
+---@field neighbour_bonus number The current total neighbour bonus of this reactor.
+---@field ai_settings LuaAISettings The ai settings of this unit.
+---@field highlight_box_type CursorBoxRenderType The highlight box type of this highlight box entity.
+---@field highlight_box_blink_interval number The blink interval of this highlight box entity. `0` indicates no blink.
+---@field status defines.entity_status? The status of this entity, if any. This is always the actual status of the entity, even if [LuaEntity::custom_status](runtime:LuaEntity::custom_status) is set.
+---@field custom_status CustomEntityStatus? A custom status for this entity that will be displayed in the GUI.
+---@field enable_logistics_while_moving boolean Whether equipment grid logistics are enabled while this vehicle is moving.
+---@field render_player LuaPlayer? The player that this `simple-entity-with-owner`, `simple-entity-with-force`, or `highlight-box` is visible to. `nil` when this entity is rendered for all players.
+---@field render_to_forces ForceSet? The forces that this `simple-entity-with-owner` or `simple-entity-with-force` is visible to. `nil` or an empty array when this entity is rendered for all forces. Reading will always give an array of [...
+---@field pump_rail_target LuaEntity? The rail target of this pump, if any.
+---@field valve_threshold_override number? The threshold override of this valve, or `nil` if an override is not defined. If no override is defined, the threshold is taken from [LuaEntityPrototype::valve_threshold](runtime:LuaEntityPrototype::v...
+---@field electric_network_id number? Returns the id of the electric network that this entity is connected to, if any.
+---@field allow_dispatching_robots boolean Whether this character's personal roboports are allowed to dispatch robots.
+---@field energy_generated_last_tick number How much energy this generator generated in the last tick.
+---@field storage_filter ItemIDAndQualityIDPair? The storage filter for this logistic storage container. Useable only on logistic containers with the `"storage"` [logistic_mode](runtime:LuaEntityPrototype::logistic_mode).
+---@field request_from_buffers boolean Whether this requester chest is set to also request from buffer chests. Useable only on entities that have requester slots.
+---@field corpse_expires boolean Whether this corpse will ever fade away.
+---@field corpse_immune_to_entity_placement boolean If true, corpse won't be destroyed when entities are placed over it. If false, whether corpse will be removed or not depends on value of [CorpsePrototype::remove_on_entity_placement](prototype:CorpseP...
+---@field tags Tags? The tags associated with this entity ghost. `nil` if this is not an entity ghost or when the ghost has no tags.
+---@field time_to_next_effect number The ticks until the next trigger effect of this smoke-with-trigger.
+---@field autopilot_destination MapPosition? Destination of this spidertron's autopilot, if any. Writing `nil` clears all destinations.
+---@field autopilot_destinations table<number, MapPosition> The queued destination positions of spidertron's autopilot.
+---@field trains_count number Amount of trains related to this particular train stop. Includes train stopped at this train stop (until it finds a path to next target) and trains having this train stop as goal or waypoint. Train ma...
+---@field trains_limit number Amount of trains above which no new trains will be sent to this train stop. Writing nil will disable the limit (will set a maximum possible value). When a train stop has a control behavior with wire c...
+---@field is_military_target boolean Whether this entity is a MilitaryTarget. Can be written to if [LuaEntityPrototype::allow_run_time_change_of_is_military_target](runtime:LuaEntityPrototype::allow_run_time_change_of_is_military_target)...
+---@field is_entity_with_owner boolean If this entity is EntityWithOwner
+---@field is_entity_with_health boolean If this entity is EntityWithHealth
+---@field combat_robot_owner LuaEntity? The owner of this combat robot, if any.
+---@field link_id number The link ID this linked container is using.
+---@field follow_target LuaEntity? The follow target of this spidertron, if any.
+---@field follow_offset Vector? The follow offset of this spidertron, if any entity is being followed. This is randomized each time the follow entity is set.
+---@field linked_belt_type BeltConnectionType Type of linked belt. Changing type will also flip direction so the belt is out of the same side. Can only be changed when linked belt is disconnected (has no neighbour set).
+---@field linked_belt_neighbour LuaEntity? Neighbour to which this linked belt is connected to, if any. May return entity ghost which contains linked belt to which connection is made.
+---@field quality LuaQualityPrototype The quality of this entity. Not all entities support quality and will give the "normal" quality back if they don't.
+---@field rail_layer defines.rail_layer Gets rail layer of a given signal
+---@field radar_scan_progress number The current radar scan progress, as a number in range `[0, 1]`.
+---@field name_tag string Name tag of this entity. Returns `nil` if entity has no name tag. When name tag is already used by other entity, the name will be removed from the other entity. Entity name tags can also be set in the...
+---@field rocket_silo_status defines.rocket_silo_status The status of this rocket silo entity.
+---@field tile_width number Specifies the tiling size of the entity, is used to decide, if the center should be in the center of the tile (odd tile size dimension) or on the tile border (even tile size dimension). Uses the curre...
+---@field tile_height number Specifies the tiling size of the entity, is used to decide, if the center should be in the center of the tile (odd tile size dimension) or on the tile border (even tile size dimension). Uses the curre...
+---@field crane_end_position_3d Vector3D Returns current position in 3D for the end of the crane of this entity.
+---@field crane_destination MapPosition Destination of the crane of this entity. Throws when trying to set the destination out of range.
+---@field crane_destination_3d Vector3D Destination of the crane of this entity in 3D. Throws when trying to set the destination out of range.
+---@field crane_grappler_destination any Will set destination for the grappler of crane of this entity. The crane grappler will start moving to reach the destination, but the rest of the arm will remain stationary. Throws when trying to set ...
+---@field crane_grappler_destination_3d any Will set destination in 3D for the grappler of crane of this entity. The crane grappler will start moving to reach the destination, but the rest of the arm will remain stationary. Throws when trying t...
+---@field owned_plants table<number, LuaEntity> Plants registered by this agricultural tower. One plant can be registered in multiple agricultural towers.
+---@field copy_color_from_train_stop boolean If this rolling stock has 'copy color from train stop' enabled.
+---@field is_headed_to_trains_front boolean If the rolling stock is facing train's front.
+---@field draw_data RollingStockDrawData Gives a draw data of the given entity if it supports such data.
+---@field train_stop_priority number Priority of this train stop.
+---@field belt_shape "straight"|"left"|"right" Gives what is the current shape of a transport-belt.
+---@field gps_tag string Returns a [rich text](https://wiki.factorio.com/Rich_text) string containing this entity's position and surface name as a gps tag. [Printing](runtime:LuaGameScript::print) it will ping the location of...
+---@field commandable LuaCommandable? Returns a LuaCommandable for this entity or nil if entity is not commandable. Units and SpiderUnits are commandable.
+---@field fluids_count number Returns count of fluid storages. This includes fluid storages provided by fluidboxes but also covers other fluid storages like fluid turret's internal buffer and fluid wagon's fluid since they are not...
+---@field tick_grown MapTick The tick when this plant is fully grown.
+---@field always_on boolean If the lamp is always on when not driven by control behavior.
+---@field artillery_auto_targeting boolean If this artillery auto-targets enemies.
+---@field robot_order_queue table<number, WorkerRobotOrder> Get the current queue of robot orders.
+---@field procession_tick MapTick how far into the current procession the cargo pod is.
+---@field is_updatable boolean Whether the entity is updatable and considered an UpdatableEntity.
+---@field disabled_by_script boolean If the updatable entity is disabled by script. Note: Some entities (Corpse, FireFlame, Roboport, RollingStock, dying entities) need to remain active and will ignore writes. If this entity is not consi...
+---@field disabled_by_control_behavior boolean If the updatable entity is disabled by control behavior. Always returns `false` if this entity is not considered [updatable](runtime:LuaEntity::is_updatable).
+---@field disabled_by_recipe boolean If the assembling machine is disabled by recipe, e.g. due to [AssemblingMachinePrototype::disabled_when_recipe_not_researched](prototype:AssemblingMachinePrototype::disabled_when_recipe_not_researched...
+---@field is_freezable boolean Whether the entity is freezable and considered a FreezableEntity.
+---@field frozen boolean Whether the freezable entity is currently frozen. Always returns `false` if this entity is not considered [freezable](runtime:LuaEntity::is_freezable).
+---@field cargo_hatches table<number, LuaCargoHatch> The cargo hatches owned by this entity if any.
+---@field cargo_pod_state "awaiting_launch"|"ascending"|"surface_transition"|"descending"|"parking" The state of this cargo pod entity.
+---@field cargo_pod_destination CargoDestination The destination of this cargo pod entity. Use [force_finish_ascending](runtime:LuaEntity::force_finish_ascending) if you want it to only descend from orbit.
+---@field cargo_pod_origin LuaEntity? The origin of this cargo pod entity. (Must be a silo, hub or pad)
+---@field attached_cargo_pod LuaEntity? The cargo pod attached to this rocket silo rocket if any.
+---@field rocket LuaEntity? The rocket silo rocket this cargo pod is attached to, or rocket silo rocket attached to this rocket silo - if any.
+---@field item_request_proxy LuaEntity? The first found item request proxy targeting this entity.
+---@field base_damage_modifiers TriggerModifierData 
+---@field bonus_damage_modifiers TriggerModifierData 
+---@field cargo_bay_connection_owner LuaEntity? The space platform hub or cargo landing pad this cargo bay is connected to if any.
+---@field pickup_from_left_lane boolean For inserters taking items from transport belt connectables, this determines whether the inserter is allowed to take items from the left lane.
+---@field pickup_from_right_lane boolean For inserters taking items from transport belt connectables, this determines whether the inserter is allowed to take items from the right lane.
+---@field segmented_unit LuaSegmentedUnit? The segmented unit object that the segment entity is a part of.
+---@field pumped_last_tick number The amount of fluid moved by this offshore pump or normal pump in the last tick.
+---@field created_by_corpse LuaEntity? The corpse that caused this entity ghost to be created, if any.
+---@field priority_targets table<number, LuaEntityPrototype> The priority targets for this turret (if any).
+---@field proxy_target_entity LuaEntity? Entity of which inventory is exposed by this ProxyContainer
+---@field proxy_target_inventory defines.inventory Inventory index of the inventory that is exposed by this ProxyContainer
+---@field display_panel_text LocalisedString Text visible on the display panel. Can be written only when it is not set by control behavior.
+---@field display_panel_icon SignalID? Icon visible on the display panel. Can be written only when it is not set by control behavior.
+---@field display_panel_always_show boolean 
+---@field display_panel_show_in_chart boolean 
+---@field valid boolean Is this object valid? This Lua object holds a reference to an object within the game engine. It is possible that the game-engine object is removed whilst a mod still holds the corresponding Lua object...
+---@field object_name string The class name of this object. Available even when `valid` is false. For LuaStruct objects it may also be suffixed with a dotted path to a member of the struct.
+---@field get_output_inventory fun(self): LuaInventory Gets the entity's output inventory if it has one.
+---@field get_module_inventory fun(self): LuaInventory Inventory for storing modules of this entity; `nil` if this entity has no module inventory.
+---@field get_fuel_inventory fun(self): LuaInventory The fuel inventory for this entity or `nil` if this entity doesn't have a fuel inventory.
+---@field get_burnt_result_inventory fun(self): LuaInventory The burnt result inventory for this entity or `nil` if this entity doesn't have a burnt result inventory.
+---@field damage fun(self, LuaEntity, number, ForceID, LuaEntity, DamageTypeID): number Damages the entity.
+---@field can_be_destroyed fun(self): boolean Whether the entity can be destroyed
+---@field destroy fun(self, params: boolean): boolean Destroys the entity. Not all entities can be destroyed - things such as rails under trains cannot be destroyed until the train is moved or destroyed.
+---@field die fun(self, LuaEntity, ForceID): boolean Immediately kills the entity. Does nothing if the entity doesn't have health. Unlike [LuaEntity::destroy](runtime:LuaEntity::destroy), `die` will trigger the [on_entity_died](runtime:on_entity_died) e...
+---@field has_flag fun(self, EntityPrototypeFlag): boolean Test whether this entity's prototype has a certain flag set. `entity.has_flag(f)` is a shortcut for `entity.prototype.has_flag(f)`.
+---@field ghost_has_flag fun(self, EntityPrototypeFlag): boolean Same as [LuaEntity::has_flag](runtime:LuaEntity::has_flag), but targets the inner entity on a entity ghost.
+---@field add_market_item fun(self, Offer): any Offer a thing on the market.
+---@field remove_market_item fun(self, number): boolean Remove an offer from a market. The other offers are moved down to fill the gap created by removing the offer, which decrements the overall size of the offer array.
+---@field get_market_items fun(self): table<number, Offer> Get all offers in a market as an array.
+---@field clear_market_items fun(self): any Removes all offers from a market.
+---@field order_deconstruction fun(self, ForceID, PlayerIdentification, number): boolean Sets the entity to be deconstructed by construction robots.
+---@field cancel_deconstruction fun(self, ForceID, PlayerIdentification): any Cancels deconstruction if it is scheduled, does nothing otherwise.
+---@field to_be_deconstructed fun(self): boolean Is this entity marked for deconstruction?
+---@field order_upgrade fun(self, params: ForceID): boolean Sets the entity to be upgraded by construction robots.
+---@field cancel_upgrade fun(self, ForceID, PlayerIdentification): boolean Cancels upgrade if it is scheduled, does nothing otherwise.
+---@field to_be_upgraded fun(self): boolean Is this entity marked for upgrade?
+---@field apply_upgrade fun(self): LuaEntity Upgrades this entity in place if it's marked to be upgraded.
+---@field is_crafting fun(self): boolean Returns whether a craft is currently in process. It does not indicate whether progress is currently being made, but whether a crafting process has been started in this machine.
+---@field is_opened fun(self): boolean 
+---@field is_opening fun(self): boolean 
+---@field is_closed fun(self): boolean 
+---@field is_closing fun(self): boolean 
+---@field request_to_open fun(self, number, ForceID): any 
+---@field request_to_close fun(self, ForceID): any 
+---@field get_transport_line fun(self, defines.transport_line): LuaTransportLine Get a transport line of a belt or belt connectable entity.
+---@field get_item_insert_specification fun(self, MapPosition): number Get an item insert specification onto a belt connectable: for a given map position provides into which line at what position item should be inserted to be closest to the provided position.
+---@field get_line_item_position fun(self, defines.transport_line, number): MapPosition Get a map position related to a position on a transport line.
+---@field get_max_transport_line_index fun(self): defines.transport_line Get the maximum transport line index of a belt or belt connectable entity.
+---@field launch_rocket fun(self, LuaEntity, CargoDestination): boolean 
+---@field revive fun(self, params: LuaInventory): table<string, number> Revive a ghost, which turns it from a ghost into a real entity or tile.
+---@field silent_revive fun(self, params: LuaInventory): ItemWithQualityCounts Revives a ghost silently, so the revival makes no sound and no smoke is created.
+---@field get_connected_rail fun(self, params: defines.rail_connection_direction): LuaEntity 
+---@field get_connected_rails fun(self): table<number, LuaEntity> Get the rails that this signal is connected to.
+---@field get_rail_segment_signal fun(self, defines.rail_direction, boolean): LuaEntity Get the rail signal at the start/end of the rail segment this rail is in. A rail segment is a continuous section of rail with no branches, signals, nor train stops.
+---@field get_rail_segment_stop fun(self, defines.rail_direction): LuaEntity Get train stop at the start/end of the rail segment this rail is in. A rail segment is a continuous section of rail with no branches, signals, nor train stops.
+---@field get_rail_segment_end fun(self, defines.rail_direction): LuaEntity Get the rail at the end of the rail segment this rail is in. A rail segment is a continuous section of rail with no branches, signals, nor train stops.
+---@field get_rail_segment_rails fun(self, defines.rail_direction): table<number, LuaEntity> Get all rails of a rail segment this rail is in A rail segment is a continuous section of rail with no branches, signals, nor train stops.
+---@field get_rail_segment_length fun(self): number Get the length of the rail segment this rail is in. A rail segment is a continuous section of rail with no branches, signals, nor train stops.
+---@field get_rail_segment_overlaps fun(self): table<number, LuaEntity> Get a rail from each rail segment that overlaps with this rail's rail segment. A rail segment is a continuous section of rail with no branches, signals, nor train stops.
+---@field is_rail_in_same_rail_segment_as fun(self, LuaEntity): boolean Checks if this rail and other rail both belong to the same rail segment.
+---@field is_rail_in_same_rail_block_as fun(self, LuaEntity): boolean Checks if this rail and other rail both belong to the same rail block.
+---@field get_parent_signals fun(self): table<number, LuaEntity> Returns all parent signals. Parent signals are always RailChainSignal. Parent signals are those signals that are checking state of this signal to determine their own chain state.
+---@field get_child_signals fun(self): table<number, LuaEntity> Returns all child signals. Child signals can be either RailSignal or RailChainSignal. Child signals are signals which are checked by this signal to determine a chain state.
+---@field get_inbound_signals fun(self): table<number, LuaEntity> Returns all signals guarding entrance to a rail block this rail belongs to.
+---@field get_outbound_signals fun(self): table<number, LuaEntity> Returns all signals guarding exit from a rail block this rail belongs to.
+---@field get_filter fun(self, number): ItemFilter|EntityID|AsteroidChunkID Get the filter for a slot in an inserter, loader, mining drill, asteroid collector, or logistic storage container. The entity must allow filters.
+---@field set_filter fun(self, ItemFilter|ItemWithQualityID|EntityID|AsteroidChunkID, number): any Set the filter for a slot in an inserter (ItemFilter), loader (ItemFilter), mining drill (EntityID), asteroid collector (AsteroidChunkID) or logistic storage container (ItemWithQualityID). The entity ...
+---@field get_infinity_container_filter fun(self, number): InfinityInventoryFilter Gets the filter for this infinity container at the given index, or `nil` if the filter index doesn't exist or is empty.
+---@field set_infinity_container_filter fun(self, InfinityInventoryFilter|nil, number): any Sets the filter for this infinity container at the given index.
+---@field get_infinity_pipe_filter fun(self): InfinityPipeFilter Gets the filter for this infinity pipe, or `nil` if the filter is empty.
+---@field set_infinity_pipe_filter fun(self, InfinityPipeFilter|nil): any Sets the filter for this infinity pipe.
+---@field get_heat_setting fun(self): HeatSetting Gets the heat setting for this heat interface.
+---@field set_heat_setting fun(self, HeatSetting): any Sets the heat setting for this heat interface.
+---@field get_control_behavior fun(self): LuaControlBehavior Gets the control behavior of the entity (if any).
+---@field get_or_create_control_behavior fun(self): LuaControlBehavior Gets (and or creates if needed) the control behavior of the entity.
+---@field get_circuit_network fun(self, defines.wire_connector_id): LuaCircuitNetwork 
+---@field get_signal fun(self, defines.wire_connector_id, SignalID, defines.wire_connector_id): number Read a single signal from the selected wire connector
+---@field get_signals fun(self, defines.wire_connector_id, defines.wire_connector_id): table<number, Signal> Read all signals from the selected wire connector.
+---@field supports_backer_name fun(self): boolean Whether this entity supports a backer name.
+---@field copy_settings fun(self, PlayerIdentification, LuaEntity): ItemWithQualityCounts Copies settings from the given entity onto this entity.
+---@field get_logistic_point fun(self, defines.logistic_member_index): LuaLogisticPoint|table<number, LuaLogisticPoint> Gets all the `LuaLogisticPoint`s that this entity owns. Optionally returns only the point specified by the index parameter.
+---@field play_note fun(self, number, number, boolean): boolean Plays a note with the given instrument and note.
+---@field connect_rolling_stock fun(self, defines.rail_direction): boolean Connects the rolling stock in the given direction.
+---@field disconnect_rolling_stock fun(self, defines.rail_direction): boolean Tries to disconnect this rolling stock in the given direction.
+---@field update_connections fun(self): any Reconnect loader, beacon, cliff and mining drill connections to entities that might have been teleported out or in by the script. The game doesn't do this automatically as we don't want to lose perfor...
+---@field get_recipe fun(self): LuaRecipe Current recipe being assembled by this machine, if any.
+---@field set_recipe fun(self, QualityID, RecipeID): ItemWithQualityCounts Sets the given recipe in this assembly machine.
+---@field rotate fun(self, params: PlayerIdentification): boolean Rotates this entity as if the player rotated it.
+---@field get_driver fun(self): LuaEntity|LuaPlayer Gets the driver of this vehicle if any.
+---@field set_driver fun(self, LuaEntity|PlayerIdentification|nil): any Sets the driver of this vehicle. This differs from [LuaEntity::set_passenger](runtime:LuaEntity::set_passenger) in that the passenger can't drive the vehicle.
+---@field get_passenger fun(self): LuaEntity|LuaPlayer Gets the passenger of this car, spidertron, or cargo pod if any. This differs over [LuaEntity::get_driver](runtime:LuaEntity::get_driver) in that for cars, the passenger can't drive the car.
+---@field set_passenger fun(self, LuaEntity|PlayerIdentification|nil): any Sets the passenger of this car, spidertron, or cargo pod. This differs from [LuaEntity::get_driver](runtime:LuaEntity::get_driver) in that the passenger can't drive the car.
+---@field is_connected_to_electric_network fun(self): boolean Returns `true` if this entity produces or consumes electricity and is connected to an electric network that has at least one entity that can produce power.
+---@field get_train_stop_trains fun(self): table<number, LuaTrain> The trains scheduled to stop at this train stop.
+---@field get_stopped_train fun(self): LuaTrain The train currently stopped at this train stop, if any.
+---@field clone fun(self, params: boolean): LuaEntity Clones this entity.
+---@field get_fluid_count fun(self, string): number Get the amount of all or some fluid in this entity. If information about fluid temperatures is required, [LuaEntity::fluidbox](runtime:LuaEntity::fluidbox) should be used instead.
+---@field get_fluid_contents fun(self): table<string, FluidAmount> Get amounts of all fluids in this entity. If information about fluid temperatures is required, [LuaEntity::get_fluid](runtime:LuaEntity::get_fluid) or [LuaEntity::fluidbox](runtime:LuaEntity::fluidbox...
+---@field remove_fluid fun(self, params: number): number Remove fluid from this entity. If temperature is given only fluid matching that exact temperature is removed. If minimum and maximum is given fluid within that range is removed.
+---@field insert_fluid fun(self, Fluid): number Insert fluid into this entity. Fluidbox is chosen automatically.
+---@field clear_fluid_inside fun(self): any Remove all fluids from this entity.
+---@field get_beam_source fun(self): BeamTarget Get the source of this beam.
+---@field set_beam_source fun(self, LuaEntity|MapPosition): any Set the source of this beam.
+---@field get_beam_target fun(self): BeamTarget Get the target of this beam.
+---@field set_beam_target fun(self, LuaEntity|MapPosition): any Set the target of this beam.
+---@field get_radius fun(self): number The radius of this entity. The radius is defined as half the distance between the top left corner and bottom right corner of the collision box.
+---@field get_health_ratio fun(self): number The health ratio of this entity between 1 and 0 (for full health and no health respectively).
+---@field create_build_effect_smoke fun(self): any Creates the same smoke that is created when you place a building by hand. You can play the building sound to go with it by using [LuaSurface::play_sound](runtime:LuaSurface::play_sound), eg: `entity.s...
+---@field release_from_spawner fun(self): any Release the unit from the spawner which spawned it. This allows the spawner to continue spawning additional units.
+---@field toggle_equipment_movement_bonus fun(self): any Toggle this entity's equipment movement bonus. Does nothing if the entity does not have an equipment grid. This property can also be read and written on the equipment grid of this entity.
+---@field can_shoot fun(self, MapPosition, LuaEntity): boolean Whether this character can shoot the given entity or position.
+---@field start_fading_out fun(self): any Only works if the entity is a speech-bubble, with an "effect" defined in its wrapper_flow_style. Starts animating the opacity of the speech bubble towards zero, and destroys the entity when it hits ze...
+---@field get_upgrade_target fun(self): LuaEntityPrototype Returns the new entity prototype and its quality.
+---@field get_damage_to_be_taken fun(self): number Returns the amount of damage to be taken by this entity.
+---@field deplete fun(self): any Depletes and destroys this resource entity.
+---@field mine fun(self, params: boolean): boolean Mines this entity. 'Standard' operation is to keep calling `LuaEntity.mine` with an inventory until all items are transferred and the items dealt with. The result of mining the entity (the item(s) it ...
+---@field spawn_decorations fun(self): any Triggers spawn_decoration actions defined in the entity prototype or does nothing if entity is not "turret" or "unit-spawner".
+---@field get_priority_target fun(self, number): LuaEntityPrototype Get the entity ID at the specified position in the turret's priority list.
+---@field set_priority_target fun(self, EntityID, number): any Set the entity ID name at the specified position in the turret's priority list.
+---@field can_wires_reach fun(self, LuaEntity): boolean Can wires reach between these entities.
+---@field get_connected_rolling_stock fun(self, defines.rail_direction): LuaEntity Gets rolling stock connected to the given end of this stock.
+---@field is_registered_for_construction fun(self): boolean Is this entity or tile ghost or item request proxy registered for construction? If false, it means a construction robot has been dispatched to build the entity, or it is not an entity that can be cons...
+---@field is_registered_for_deconstruction fun(self, ForceID): boolean Is this entity registered for deconstruction with this force? If false, it means a construction robot has been dispatched to deconstruct it, or it is not marked for deconstruction. The complexity is e...
+---@field is_registered_for_upgrade fun(self): boolean Is this entity registered for upgrade? If false, it means a construction robot has been dispatched to upgrade it, or it is not marked for upgrade. This is worst-case O(N) complexity where N is the cur...
+---@field is_registered_for_repair fun(self): boolean Is this entity registered for repair? If false, it means a construction robot has been dispatched to repair it, or it is not damaged. This is worst-case O(N) complexity where N is the current number o...
+---@field add_autopilot_destination fun(self, MapPosition): any Adds the given position to this spidertron's autopilot's queue of destinations.
+---@field connect_linked_belts fun(self, LuaEntity): any Connects current linked belt with another one. Neighbours have to be of different type. If given linked belt is connected to something else it will be disconnected first. If provided neighbour is conn...
+---@field disconnect_linked_belts fun(self): any Disconnects linked belt from its neighbour.
+---@field get_spider_legs fun(self): table<number, LuaEntity> Gets legs of given SpiderVehicle.
+---@field stop_spider fun(self): any Sets the [speed](runtime:LuaEntity::speed) of the given SpiderVehicle to zero. Notably does not clear its [autopilot_destination](runtime:LuaEntity::autopilot_destination), which it will continue movi...
+---@field get_wire_connector fun(self, boolean, defines.wire_connector_id): LuaWireConnector Gets a single wire connector of this entity, if any.
+---@field get_wire_connectors fun(self, boolean): table<defines.wire_connector_id, LuaWireConnector> Gets all wire connectors of this entity
+---@field get_rail_end fun(self, defines.rail_direction): LuaRailEnd Gets a LuaRailEnd object for specified end of this rail
+---@field get_electric_input_flow_limit fun(self, QualityID): number The input flow limit for the electric energy source. `nil` if the entity doesn't have an electric energy source.
+---@field get_electric_output_flow_limit fun(self, QualityID): number The output flow limit for the electric energy source. `nil` if the entity doesn't have an electric energy source.
+---@field get_beacons fun(self): table<number, LuaEntity> Returns a table with all beacons affecting this effect receiver. Can only be used when the entity has an effect receiver (AssemblingMachine, Furnace, Lab, MiningDrills)
+---@field get_beacon_effect_receivers fun(self): table<number, LuaEntity> Returns a table with all entities affected by this beacon
+---@field force_finish_ascending fun(self): any Take an ascending cargo pod and safely make it skip all animation and immediately switch surface.
+---@field force_finish_descending fun(self): any Take a descending cargo pod and safely make it arrive and deposit cargo.
+---@field create_cargo_pod fun(self, LuaCargoHatch): LuaEntity Creates a cargo pod if possible. Cargo pod will be created with [invalid](runtime:defines.cargo_destination.invalid) destination type. Setting [cargo_pod_destination](runtime:LuaEntity::cargo_pod_dest...
+---@field get_cargo_bays fun(self): table<number, LuaEntity> Gets the cargo bays connected to this cargo landing pad or space platform hub.
+---@field inventory_supports_bar fun(self, defines.inventory): boolean The same as [LuaInventory::supports_bar](runtime:LuaInventory::supports_bar) but also works for ghosts where the inventory is not available through [LuaControl::get_inventory](runtime:LuaControl::get_...
+---@field get_inventory_bar fun(self, defines.inventory): number The same as [LuaInventory::get_bar](runtime:LuaInventory::get_bar) but also works for ghosts where the inventory is not available through [LuaControl::get_inventory](runtime:LuaControl::get_inventory)...
+---@field set_inventory_bar fun(self, number, defines.inventory): any The same as [LuaInventory::set_bar](runtime:LuaInventory::set_bar) but also works for ghosts where the inventory is not available through [LuaControl::get_inventory](runtime:LuaControl::get_inventory)...
+---@field inventory_supports_filters fun(self, defines.inventory): boolean The same as [LuaInventory::supports_filters](runtime:LuaInventory::supports_filters) but also works for ghosts where the inventory is not available through [LuaControl::get_inventory](runtime:LuaContr...
+---@field is_inventory_filtered fun(self, defines.inventory): boolean The same as [LuaInventory::is_filtered](runtime:LuaInventory::is_filtered) but also works for ghosts where the inventory is not available through [LuaControl::get_inventory](runtime:LuaControl::get_in...
+---@field can_set_inventory_filter fun(self, ItemFilter, number, defines.inventory): boolean The same as [LuaInventory::can_set_filter](runtime:LuaInventory::can_set_filter) but also works for ghosts where the inventory is not available through [LuaControl::get_inventory](runtime:LuaControl::...
+---@field get_inventory_filter fun(self, number, defines.inventory): ItemFilter The same as [LuaInventory::get_filter](runtime:LuaInventory::get_filter) but also works for ghosts where the inventory is not available through [LuaControl::get_inventory](runtime:LuaControl::get_inve...
+---@field set_inventory_filter fun(self, ItemFilter|nil, number, defines.inventory): boolean The same as [LuaInventory::set_filter](runtime:LuaInventory::set_filter) but also works for ghosts where the inventory is not available through [LuaControl::get_inventory](runtime:LuaControl::get_inve...
+---@field register_tree fun(self, LuaEntity): boolean Registers the given tree in this agricultural tower. If the tree is not within range of the tower it will not be registered. If the tree is already registered with a tower it will not be registered.
+---@field get_movement fun(self): Vector Gets the combined movement vector (direction and speed) of this combat robot or asteroid. The entity moves by this vector each tick. Note that for combat robots this does not include the constant drif...
+---@field set_movement fun(self, Vector, number): any Sets the movement direction and movement speed for this combat robot or asteroid. Note that for combat robots this does not affect the constant drift in the direction they are facing.
+---@field get_fluid fun(self, number): Fluid Gets fluid of the index-th fluid storage. This includes fluidbox and non-fluidbox fluid storages like fluid wagon contents. Refer to [LuaEntity::fluids_count](runtime:LuaEntity::fluids_count) for more...
+---@field set_fluid fun(self, Fluid, number): Fluid Sets fluid to the index-th fluid storage. This includes fluidbox and non-fluidbox fluid storages like fluid wagon contents. Refer to [LuaEntity::fluids_count](runtime:LuaEntity::fluids_count) for more...
+---@field get_logistic_sections fun(self): LuaLogisticSections Gives logistic sections of this entity if it uses logistic sections.
+---@field set_inventory_size_override fun(self, defines.inventory, LuaInventory, number|nil): any Sets inventory size override. When set, supported entity will ignore inventory size from prototype and will instead keep inventory size equal to the override. Setting `nil` will restore default invent...
+---@field get_inventory_size_override fun(self, defines.inventory): number Gets the inventory size override of the selected inventory if size override was set using [set_inventory_size_override](runtime:LuaEntity::set_inventory_size_override).
+---@field get_fluid_source_tile fun(self): TilePosition Gives TilePosition of a tile which this offshore pump uses to check what fluid should be produced.
+---@field get_fluid_source_fluid fun(self): string Checks what is expected fluid to be produced from the offshore pump's source tile. It accounts for visible tile, hidden tile and double hidden tile. It ignores currently set fluid box filter.
+
+---@class LuaEntityPrototype : LuaPrototypeBase
+--- Prototype of an entity.
+---@field infinite_resource boolean? Whether this resource is infinite.
+---@field minimum_resource_amount number? Minimum amount of this resource.
+---@field normal_resource_amount number? The normal amount for this resource.
+---@field infinite_depletion_resource_amount number? Every time this infinite resource 'ticks' down, it is reduced by this amount. Meaningless if this isn't an infinite resource.
+---@field resource_category string? Name of the category of this resource. During data stage, this property is named "category".
+---@field mineable_properties MineableProperties Whether this entity is minable and what can be obtained by mining it.
+---@field items_to_place_this table<number, ItemToPlace> Items that when placed will produce this entity, if any. Construction bots will choose the first item in the list to build this entity.
+---@field collision_box BoundingBox The bounding box used for collision checking.
+---@field secondary_collision_box BoundingBox? The secondary bounding box used for collision checking, if any. This is only used in rails and rail remnants.
+---@field map_generator_bounding_box BoundingBox The bounding box used for map generator collision checking.
+---@field selection_box BoundingBox The bounding box used for drawing selection.
+---@field drawing_box_vertical_extension number Extra vertical space needed to see the whole entity in GUIs. This is used to calculate the correct zoom and positioning in the entity info gui, for example in the entity tooltip.
+---@field sticker_box BoundingBox The bounding box used to attach sticker type entities.
+---@field collision_mask CollisionMask The collision masks this entity uses
+---@field trigger_target_mask table<string, boolean> The trigger target mask for this entity prototype type. The values in the dictionary are meaningless and exists just to allow the dictionary type for easy lookup.
+---@field healing_per_tick number? Amount this entity can heal per tick, if any.
+---@field emissions_per_second table<string, number> A table of pollution emissions per second the entity will create, grouped by the name of the pollution type.
+---@field corpses table<string, LuaEntityPrototype> Corpses used when this entity is destroyed. It is a dictionary indexed by the corpse's prototype name.
+---@field selectable_in_game boolean Is this entity selectable?
+---@field selection_priority number The selection priority of this entity - a value between `0` and `255`.
+---@field weight number? The weight of this vehicle prototype.
+---@field resistances table<string, Resistance> List of resistances towards each damage type. It is a dictionary indexed by damage type names (see `data/base/prototypes/damage-type.lua`).
+---@field fast_replaceable_group string? The group of mutually fast-replaceable entities, if any.
+---@field next_upgrade LuaEntityPrototype? The next upgrade for this entity, if any.
+---@field icons_positioning table<number, IconSequencePositioning> The icon positioning for inventories of this entity, if defined.
+---@field icon_draw_specification IconDrawSpecification The definition of where and how the alt-mode icons of this entity should be drawn.
+---@field loot table<number, Loot> Loot that will be dropped when this entity is killed, if any.
+---@field repair_speed_modifier number? Repair-speed modifier for this entity, if any. Actual repair speed will be `tool_repair_speed * entity_repair_speed_modifier`.
+---@field turret_range number? The range of this turret.
+---@field autoplace_specification AutoplaceSpecification? Autoplace specification for this entity prototype, if any.
+---@field belt_speed number? The speed of this transport belt.
+---@field result_units table<number, UnitSpawnDefinition> The result units and spawn points with weight and evolution factor for a biter spawner entity.
+---@field attack_result table<number, TriggerItem> The attack result of this entity, if any.
+---@field final_attack_result table<number, TriggerItem> The final attack result for this projectile.
+---@field attack_parameters AttackParameters? The attack parameters for this entity, if any.
+---@field revenge_attack_parameters AttackParameters? The revenge attack parameters for this entity, if any. These attack parameters are used in addition to [LuaEntityPrototype::attack_parameters](runtime:LuaEntityPrototype::attack_parameters) if the ent...
+---@field spawn_cooldown table The spawning cooldown for this enemy spawner prototype.
+---@field mining_drill_radius number? The mining radius of this mining drill prototype.
+---@field quality_affects_mining_radius boolean? 
+---@field mining_speed number? The mining speed of this mining drill/character prototype.
+---@field resource_drain_rate_percent number? The resource drain rate percent of this mining drill prototype.
+---@field uses_force_mining_productivity_bonus boolean? If this drill uses force productivity bonus
+---@field logistic_mode ("requester"|"active-provider"|"passive-provider"|"buffer"|"storage"|"none")? The logistic mode of this logistic container.
+---@field max_underground_distance number? The max underground distance for underground belts and underground pipes.
+---@field flags EntityPrototypeFlags The flags for this entity prototype.
+---@field remains_when_mined table<number, LuaEntityPrototype> The remains left behind when this entity is mined.
+---@field additional_pastable_entities table<number, LuaEntityPrototype> Entities this entity can be pasted onto in addition to the normal allowed ones.
+---@field allow_copy_paste boolean When false copy-paste is not allowed for this entity.
+---@field shooting_cursor_size number The cursor size used when shooting at this entity.
+---@field created_smoke table The smoke trigger run when this entity is built, if any.
+---@field created_effect table<number, TriggerItem> The trigger to run when this entity is created, if any.
+---@field update_effects table<number, TriggerEffectWithCooldown> The trigger effects to run every tick when on cooldown.
+---@field update_effects_while_enraged table<number, TriggerEffectWithCooldown> The trigger effects to run every tick when on cooldown while the owning [LuaSegmentedUnit](runtime:LuaSegmentedUnit) is enraged.
+---@field map_color Color? The map color used when charting this entity if a friendly or enemy color isn't defined, if any.
+---@field friendly_map_color Color The friendly map color used when charting this entity.
+---@field enemy_map_color Color The enemy map color used when charting this entity.
+---@field build_base_evolution_requirement number The evolution requirement to build this entity as a base when expanding enemy bases.
+---@field instruments table<number, ProgrammableSpeakerInstrument> The instruments for this programmable speaker.
+---@field max_polyphony number? The maximum polyphony for this programmable speaker.
+---@field module_inventory_size number? The module inventory size. `nil` if this entity doesn't support modules.
+---@field quality_affects_module_slots boolean? 
+---@field inventory_type ("normal"|"with_bar"|"with_filters"|"with_filters_and_bar"|"with_weight_limit"|"with_custom_stack_size")? The inventory type this container or linked container uses.
+---@field inventory_weight_limit Weight? Weight limit of the inventory if inventory_type is `"with_weight_limit"`.
+---@field inventory_properties InventoryWithCustomStackSizeSpecification? Properties of custom inventory. Only provided if inventory_type is `"with_custom_stack_size"`.
+---@field ingredient_count number? The max number of ingredients this crafting machine prototype supports.
+---@field max_item_product_count number? The max number of item products this crafting machine prototype supports.
+---@field crafting_categories table<string, true> The [crafting categories](runtime:LuaRecipeCategoryPrototype) this entity prototype supports. The value in the dictionary is meaningless and exists just to allow for easy lookup.
+---@field resource_categories table<string, true> The [resource categories](runtime:LuaResourceCategoryPrototype) this character or mining drill supports. The value in the dictionary is meaningless and exists just to allow for easy lookup.
+---@field energy_usage number? The direct energy usage of this entity, if any.
+---@field effectivity number? The effectivity of this car prototype, generator prototype.
+---@field consumption number? The energy consumption of this car prototype.
+---@field friction_force number? The friction of this vehicle prototype.
+---@field braking_force number? The braking force of this vehicle prototype.
+---@field air_resistance number? The air resistance of this rolling stock prototype.
+---@field tank_driving boolean? If this car prototype uses tank controls to drive.
+---@field rotation_speed number? The rotation speed of this car prototype.
+---@field rotation_snap_angle number? The rotation snap angle of this car prototype.
+---@field turret_rotation_speed number? The turret rotation speed of this car prototype.
+---@field guns table<string, LuaItemPrototype> A mapping of the gun name to the gun prototype this prototype uses. `nil` if this entity prototype doesn't use guns.
+---@field indexed_guns table<number, LuaItemPrototype> A vector of the gun prototypes of this car, spider vehicle, artillery wagon, or turret.
+---@field speed number? The default speed of this flying robot, rolling stock or unit. For rolling stocks, this is their `max_speed`.
+---@field speed_multiplier_when_out_of_energy number? The speed multiplier when this flying robot is out of energy.
+---@field max_payload_size number? The cargo carrying capacity of this logistics or construction robot.
+---@field max_payload_size_after_bonus number? The maximum possible cargo carrying capacity of this logistics or construction robot. Bonuses from technologies/forces can't increase the carrying capacity beyond this number.
+---@field draw_cargo boolean? Whether this logistics or construction robot renders its cargo when flying.
+---@field energy_per_move number? The energy consumed per tile moved for this flying robot.
+---@field energy_per_tick number? The energy consumed per tick for this flying robot.
+---@field min_to_charge number? The minimum energy for this flying robot before it tries to recharge.
+---@field max_to_charge number? The maximum energy for this flying robot above which it won't try to recharge when stationing.
+---@field burner_prototype LuaBurnerPrototype? The burner energy source prototype this entity uses, if any.
+---@field electric_energy_source_prototype LuaElectricEnergySourcePrototype? The electric energy source prototype this entity uses, if any.
+---@field heat_energy_source_prototype LuaHeatEnergySourcePrototype? The heat energy source prototype this entity uses, if any.
+---@field fluid_energy_source_prototype LuaFluidEnergySourcePrototype? The fluid energy source prototype this entity uses, if any.
+---@field void_energy_source_prototype LuaVoidEnergySourcePrototype? The void energy source prototype this entity uses, if any.
+---@field heat_buffer_prototype LuaHeatBufferPrototype? The heat buffer prototype this entity uses, if any.
+---@field building_grid_bit_shift number The log2 of [grid size](prototype:EntityPrototype::build_grid_size) of the building.
+---@field fluid_usage_per_tick number? The fluid usage of this generator prototype. This property is deprecated in favor of [LuaEntityPrototype::get_fluid_usage_per_tick](runtime:LuaEntityPrototype::get_fluid_usage_per_tick) and should not...
+---@field maximum_temperature number? The maximum fluid temperature of this generator prototype.
+---@field burns_fluid boolean? Whether this generator prototype burns fluid.
+---@field scale_fluid_usage boolean? Whether this generator prototype scales fluid usage.
+---@field destroy_non_fuel_fluid boolean? Whether this generator prototype destroys non-fuel fluids.
+---@field max_power_output number? The default maximum power output of this generator prototype. This property is deprecated in favor of [LuaEntityPrototype::get_max_power_output](runtime:LuaEntityPrototype::get_max_power_output) and s...
+---@field target_temperature number? The target temperature of this boiler or fusion reactor prototype. If `nil` on a fusion reactor, the target temperature is the default temperature of the output fluid.
+---@field boiler_mode ("heat-fluid-inside"|"output-to-separate-pipe")? The boiler operation mode of this boiler prototype.
+---@field fluid_capacity number The fluid capacity of this entity or 0 if this entity doesn't support fluids. Crafting machines will report 0 due to their fluid capacity being whatever a given recipe needs.
+---@field pumping_speed number? The pumping speed of this offshore pump or normal pump. This property is deprecated in favor of [LuaEntityPrototype::get_pumping_speed](runtime:LuaEntityPrototype::get_pumping_speed) and should not be...
+---@field valve_mode ValveMode? The mode of operation of this valve.
+---@field valve_threshold number? The default threshold of this valve.
+---@field bulk boolean? Whether this inserter is a bulk-type.
+---@field uses_inserter_stack_size_bonus boolean? 
+---@field fluid_source_offset Vector? 
+---@field flow_scaling boolean? 
+---@field allow_custom_vectors boolean? Whether this inserter allows custom pickup and drop vectors.
+---@field allow_burner_leech boolean? Whether this inserter allows burner leeching.
+---@field inserter_pickup_position Vector? The pickup position for this inserter.
+---@field inserter_drop_position Vector? The drop position for this inserter.
+---@field inserter_chases_belt_items boolean? True if this inserter chases items on belts for pickup.
+---@field loader_max_belt_stack_size number? The max belt stack size for this loader.
+---@field loader_adjustable_belt_stack_size boolean? True if this loader supports a runtime-adjustable belt stack size.
+---@field loader_wait_for_full_stack boolean? True if this loader will not drop items for which total amount is less than a full belt stack.
+---@field loader_respect_insert_limits boolean? 
+---@field count_as_rock_for_filtered_deconstruction boolean? If this simple-entity is counted as a rock for the deconstruction planner "trees and rocks only" filter.
+---@field filter_count number? The filter count of this inserter, loader, mining drill or logistic chest. For logistic containers, `nil` means no limit.
+---@field time_to_live number The time to live for this prototype or `0` if prototype doesn't have time_to_live or time_before_removed.
+---@field distribution_effectivity number? The distribution effectivity for this beacon prototype.
+---@field distribution_effectivity_bonus_per_quality_level number? The distribution effectivity bonus per quality level for this beacon prototype.
+---@field profile table<number, number> The beacon profile: extra multiplier applied to the effects received from beacon by the effect receiver based on amount of beacons that reach that effect receiver
+---@field beacon_counter ("total"|"same_type")? The beacon counter used by effect receiver when deciding which sample to take from beacon profile.
+---@field explosion_beam number? Whether this explosion has a beam.
+---@field explosion_rotate number? Whether this explosion rotates.
+---@field tree_color_count number? If it is a tree, return the number of colors it supports.
+---@field alert_when_damaged boolean? Whether this entity raises an alert when damaged.
+---@field alert_when_attacking boolean? Whether this turret raises an alert when attacking
+---@field color Color? The color of the prototype, if any.
+---@field collision_mask_collides_with_self boolean Does this prototype collision mask collide with itself?
+---@field collision_mask_collides_with_tiles_only boolean Does this prototype collision mask collide with tiles only?
+---@field collision_mask_considers_tile_transitions boolean Does this prototype collision mask consider tile transitions?
+---@field allowed_effects table<string, boolean> The allowed module effects for this entity, if any.
+---@field allowed_module_categories table<string, true> The allowed module categories for this entity, if any.
+---@field rocket_parts_required number? The rocket parts required for this rocket silo prototype.
+---@field rocket_rising_delay number? The rocket rising delay for this rocket silo prototype.
+---@field launch_wait_time number? The rocket launch delay for this rocket silo prototype.
+---@field light_blinking_speed number? The light blinking speed for this rocket silo prototype.
+---@field door_opening_speed number? The door opening speed for this rocket silo prototype.
+---@field launch_to_space_platforms boolean? 
+---@field rising_speed number? The rising speed for this rocket silo rocket prototype.
+---@field engine_starting_speed number? The engine starting speed for this rocket silo rocket prototype.
+---@field flying_speed number? The flying speed for this rocket silo rocket prototype.
+---@field flying_acceleration number? The flying acceleration for this rocket silo rocket prototype.
+---@field fixed_recipe string? The fixed recipe name for this assembling machine prototype, if any.
+---@field construction_radius number? The construction radius for this roboport prototype.
+---@field logistic_radius number? The logistic radius for this roboport prototype.
+---@field energy_per_hit_point number? The energy used per hit point taken for this vehicle during collisions.
+---@field create_ghost_on_death boolean If this prototype will attempt to create a ghost of itself on death. If this is false then a ghost will never be made, if it's true a ghost may be made.
+---@field ammo_category string? Name of the ammo category of this land mine.
+---@field timeout number? The time it takes this land mine to arm.
+---@field trigger_collision_mask CollisionMask? The collision mask entities must collide with to make this landmine blow up.
+---@field fluidbox_prototypes table<number, LuaFluidBoxPrototype> The fluidbox prototypes for this entity.
+---@field neighbour_bonus number? 
+---@field container_distance number? 
+---@field belt_distance number? 
+---@field belt_length number? 
+---@field per_lane_filters boolean? 
+---@field is_building boolean 
+---@field automated_ammo_count number? The amount of ammo that inserters automatically insert into this ammo-turret or artillery-turret.
+---@field max_speed number? The max speed of this projectile or flying robot prototype.
+---@field darkness_for_all_lamps_on number? Value between 0 and 1 darkness where all lamps of this lamp prototype are on.
+---@field darkness_for_all_lamps_off number? Value between 0 and 1 darkness where all lamps of this lamp prototype are off.
+---@field always_on boolean? Whether the lamp is always on (except when out of power or turned off by the circuit network).
+---@field min_darkness_to_spawn number? The minimum darkness at which this unit spawner can spawn entities.
+---@field max_darkness_to_spawn number? The maximum darkness at which this unit spawner can spawn entities.
+---@field call_for_help_radius number? 
+---@field max_count_of_owned_units number? Count of enemies this spawner can sustain.
+---@field max_count_of_owned_defensive_units number? Count of defensive enemies this spawner can sustain.
+---@field max_friends_around_to_spawn number? How many friendly units are required within the spawning_radius of this spawner for it to stop producing more units.
+---@field max_defensive_friends_around_to_spawn number? How many defensive friendly units are required within the spawning_radius of this spawner for it to stop producing more units.
+---@field spawning_radius number? How far from the spawner can the units be spawned.
+---@field spawning_spacing number? What spaces should be between the spawned units.
+---@field radius number The radius of this entity prototype. The radius is defined as half the distance between the top left corner and bottom right corner of the collision box.
+---@field cliff_explosive_prototype string? The item prototype name used to destroy this cliff.
+---@field rocket_entity_prototype LuaEntityPrototype? The rocket entity prototype associated with this rocket silo prototype.
+---@field has_belt_immunity boolean? Whether this unit, car, or character prototype has belt immunity.
+---@field vision_distance number? The vision distance of this unit prototype.
+---@field absorptions_to_join_attack table<string, number> A table of pollutions amounts that has to be absorbed by the unit's spawner before the unit will leave the spawner and attack the source of the pollution, indexed by the name of each absorbed pollutio...
+---@field min_pursue_time number? The minimum pursue time of this unit prototype.
+---@field max_pursue_distance number? The maximum pursue distance of this unit prototype.
+---@field radar_range number? The radar range of this unit prototype.
+---@field move_while_shooting boolean? Whether this unit prototype can move while shooting.
+---@field can_open_gates boolean? Whether this unit prototype can open gates.
+---@field affected_by_tiles boolean? Whether this unit prototype is affected by tile walking speed modifiers.
+---@field distraction_cooldown number? The distraction cooldown of this unit prototype.
+---@field spawning_time_modifier number? The spawning time modifier of this unit prototype.
+---@field alert_icon_shift Vector The alert icon shift of this entity prototype.
+---@field alert_icon_scale number The alert icon scale of this entity prototype.
+---@field lab_inputs table<number, string> The item prototype names that are the inputs of this lab prototype.
+---@field science_pack_drain_rate_percent number How much science pack durability is required to research one science point.
+---@field effect_receiver EffectReceiver? Effect receiver prototype of this crafting machine, lab, or mining drill.
+---@field allow_access_to_all_forces boolean? Whether this market allows access to all forces or just friendly ones.
+---@field supports_direction boolean Whether this entity prototype could possibly ever be rotated.
+---@field terrain_friction_modifier number? The terrain friction modifier for this vehicle.
+---@field allow_passengers boolean? Whether this vehicle allows passengers.
+---@field grid_prototype LuaEquipmentGridPrototype? The equipment grid prototype for this entity, if any.
+---@field remove_decoratives "automatic"|"true"|"false" Whether this entity should remove decoratives that collide with it when this entity is built.
+---@field related_underground_belt LuaEntityPrototype? 
+---@field inserter_stack_size_bonus number? The built-in stack size bonus of this inserter prototype.
+---@field protected_from_tile_building boolean True if this entity prototype should be included during tile collision checks with [LuaTilePrototype::check_collision_with_entities](runtime:LuaTilePrototype::check_collision_with_entities) enabled.
+---@field is_entity_with_owner boolean True if this is entity-with-owner
+---@field is_military_target boolean? True if this entity-with-owner is military target
+---@field allow_run_time_change_of_is_military_target boolean? True if this entity-with-owner's is_military_target can be changed run-time (on the entity, not on the prototype itself)
+---@field logistic_parameters table The logistic parameters for this roboport.
+---@field height number? The height of this spider vehicle prototype.
+---@field torso_rotation_speed number? The torso rotation speed of this spider vehicle prototype.
+---@field torso_bob_speed number? The torso bob speed of this spider vehicle prototype.
+---@field automatic_weapon_cycling boolean? Whether this spider vehicle prototype automatically cycles weapons.
+---@field chain_shooting_cooldown_modifier number? The chain shooting cooldown modifier of this spider vehicle prototype.
+---@field spider_engine SpiderEngineSpecification? 
+---@field chunk_exploration_radius number? The chunk exploration radius of this vehicle prototype.
+---@field animation_speed_coefficient number? The animation speed coefficient of this belt connectable prototype.
+---@field manual_range_modifier number? The manual range modifier for this artillery turret or wagon prototype.
+---@field dying_speed number? The dying time of this corpse prototype.
+---@field active_energy_usage number? The active energy usage of this rocket silo or combinator prototype.
+---@field lamp_energy_usage number? The lamp energy usage of this rocket silo prototype.
+---@field crane_energy_usage number? The crane energy usage of this agricultural tower prototype.
+---@field use_exact_mode boolean? Whether this logistic container prototype uses exact mode
+---@field tile_width number Specifies the tiling size of the entity, is used to decide, if the center should be in the center of the tile (odd tile size dimension) or on the tile border (even tile size dimension)
+---@field tile_height number Specifies the tiling size of the entity, is used to decide, if the center should be in the center of the tile (odd tile size dimension) or on the tile border (even tile size dimension)
+---@field vertical_selection_shift number? Vertical selection shift used by rolling stocks. It affects selection box vertical position but is also used to shift rolling stock graphics along the rails to fine tune train's look.
+---@field spawn_decoration table<number, TriggerEffectItem> 
+---@field spawn_decorations_on_expansion boolean? 
+---@field connection_distance number? 
+---@field joint_distance number? 
+---@field radius_visualisation_specification RadiusVisualisationSpecification? 
+---@field growth_ticks number? 
+---@field harvest_emissions table<string, number> A table of pollutants that this plant will release when it is harvested.
+---@field agricultural_tower_radius number? 
+---@field growth_area_radius number? 
+---@field growth_grid_tile_size number? 
+---@field vector_to_place_result Vector? 
+---@field surface_conditions table<number, SurfaceCondition> The surface conditions required to build this entity.
+---@field heating_energy number The energy required to keep this entity from freezing. Zero energy means it doesn't freeze.
+---@field auto_setup_collision_box boolean 
+---@field factoriopedia_alternative LuaEntityPrototype? An alternative prototype that will be used to display info about this prototype in Factoriopedia.
+---@field rewire_neighbours_when_destroying boolean 
+---@field solar_panel_performance_at_day number 
+---@field solar_panel_performance_at_night number 
+---@field solar_panel_solar_coefficient_property LuaSurfacePropertyPrototype 
+---@field accepted_seeds table<number, string> 
+---@field captured_spawner_entity LuaEntityPrototype? 
+---@field min_performance ThrusterPerformancePoint? 
+---@field max_performance ThrusterPerformancePoint? 
+---@field two_direction_only boolean? 
+---@field perceived_performance PerceivedPerformance? 
+---@field overkill_fraction number? 
+---@field dying_explosion table<number, ExplosionDefinition> 
+---@field dying_trigger_effect table<number, TriggerEffectItem> 
+---@field damaged_trigger_effect table<number, TriggerEffectItem> 
+---@field attack_reaction table<number, AttackReactionItem> 
+---@field hide_resistances boolean? 
+---@field random_corpse_variation boolean? 
+---@field neighbour_connectable NeighbourConnectable? 
+---@field tile_buildability_rules table<number, TileBuildabilityRule> 
+---@field support_range number? 
+---@field territory_radius number? 
+---@field enraged_duration MapTick? 
+---@field patrolling_speed number? 
+---@field investigating_speed number? 
+---@field attacking_speed number? 
+---@field enraged_speed number 
+---@field acceleration_rate number 
+---@field turn_radius number? 
+---@field patrolling_turn_radius number? 
+---@field turn_smoothing number? 
+---@field ticks_per_scan number? 
+---@field segment_engine SegmentEngineSpecification? 
+---@field running_speed number? The movement speed of this character prototype.
+---@field maximum_corner_sliding_distance number? 
+---@field build_distance number? 
+---@field drop_item_distance number? 
+---@field reach_distance number? 
+---@field reach_resource_distance number? 
+---@field item_pickup_distance number? 
+---@field loot_pickup_distance number? 
+---@field enter_vehicle_distance number? 
+---@field ticks_to_keep_gun number? 
+---@field ticks_to_keep_aiming_direction number? 
+---@field ticks_to_stay_in_combat number? 
+---@field respawn_time number? 
+---@field damage_hit_tint Color? 
+---@field character_corpse LuaEntityPrototype? 
+---@field arm_inventory_size_quality_increase number? 
+---@field inventory_size_quality_increase number? 
+---@field passive_energy_usage number? 
+---@field arm_energy_usage number? 
+---@field arm_slow_energy_usage number? 
+---@field energy_usage_quality_scaling number? 
+---@field arm_count_base number? 
+---@field arm_count_quality_scaling number? 
+---@field head_collection_radius number? 
+---@field collection_box_offset number? 
+---@field deposit_radius number? 
+---@field arm_speed_base number? 
+---@field arm_speed_quality_scaling number? 
+---@field arm_angular_speed_cap_base number? 
+---@field arm_angular_speed_cap_quality_scaling number? 
+---@field tether_size number? 
+---@field unpowered_arm_speed_scale number? 
+---@field minimal_arm_swing_segment_retraction number? 
+---@field held_items_offset number? 
+---@field held_items_spread number? 
+---@field held_items_display_count number? 
+---@field arm_color_gradient table<number, Color> 
+---@field fluid_buffer_size FluidAmount? 
+---@field activation_buffer_ratio FluidAmount? 
+---@field fluid_buffer_input_flow FluidAmount? 
+---@field range_from_player number? 
+---@field combat_robot_friction number? 
+---@field destroy_action table<number, TriggerItem> 
+---@field follows_player boolean? 
+---@field strike_effect table<number, TriggerItem> 
+---@field attractor_hit_effect table<number, TriggerItem> 
+---@field damage number? When lightning strikes something that is not a lightning attractor, this damage is applied to the target.
+---@field energy number? When lightning hits a lightning attractor this amount of energy is transferred to the lightning attractor.
+---@field connection_category table<number, string> 
+---@field valid boolean Is this object valid? This Lua object holds a reference to an object within the game engine. It is possible that the game-engine object is removed whilst a mod still holds the corresponding Lua object...
+---@field object_name string The class name of this object. Available even when `valid` is false. For LuaStruct objects it may also be suffixed with a dotted path to a member of the struct.
+---@field has_flag fun(self, EntityPrototypeFlag): boolean Test whether this entity prototype has a certain flag set.
+---@field get_inventory_size fun(self, defines.inventory, QualityID): number Gets the base size of the given inventory on this entity or `nil` if the given inventory doesn't exist.
+---@field get_crafting_speed fun(self, QualityID): number The crafting speed of this crafting-machine or character.
+---@field get_supply_area_distance fun(self, QualityID): number The supply area of this electric pole or beacon prototype.
+---@field get_max_wire_distance fun(self, QualityID): number The maximum wire distance for this entity. 0 if the entity doesn't support wires.
+---@field get_max_circuit_wire_distance fun(self, QualityID): number The maximum circuit wire distance for this entity. 0 if the entity doesn't support circuit wires.
+---@field get_max_energy_usage fun(self, QualityID): number The theoretical maximum energy usage for this entity.
+---@field get_max_energy_production fun(self, QualityID): number The theoretical maximum energy production for this entity.
+---@field get_max_energy fun(self, QualityID): number The max energy for this flying robot prototype.
+---@field get_inserter_extension_speed fun(self, QualityID): number The extension speed of this inserter.
+---@field get_inserter_rotation_speed fun(self, QualityID): number The rotation speed of this inserter.
+---@field get_researching_speed fun(self, QualityID): number The base researching speed of this lab prototype.
+---@field get_max_distance_of_sector_revealed fun(self, QualityID): number The radius of the area this radar can chart, in chunks.
+---@field get_max_distance_of_nearby_sector_revealed fun(self, QualityID): number The radius of the area constantly revealed by this radar, or cargo landing pad, in chunks.
+---@field get_max_health fun(self, QualityID): number Max health of this entity. Will be `0` if this is not an entity with health.
+---@field get_fluid_usage_per_tick fun(self, QualityID): number The fluid usage of this generator, fusion generator or fusion reactor prototype.
+---@field get_max_power_output fun(self, QualityID): number The maximum power output of this burner generator or generator prototype.
+---@field get_pumping_speed fun(self, QualityID): number The pumping speed of this offshore pump or normal pump.
+---@field get_valve_flow_rate fun(self, QualityID): number The maximum flow rate through this valve.
+---@field get_mining_drill_radius fun(self, QualityID): number The mining radius of this mining drill prototype.
+---@field get_fluid_capacity fun(self, QualityID): number Gets the fluid capacity of this entity or 0 if this entity doesn't support fluids. Crafting machines will report 0 due to their fluid capacity being whatever a given recipe needs.
+---@field get_attraction_range_elongation fun(self, QualityID): number 
+---@field get_energy_distribution_efficiency fun(self, QualityID): number 
+
+---@class LuaEquipment
+--- An item in a [LuaEquipmentGrid](runtime:LuaEquipmentGrid), for example a fusion reactor placed in one's power armor. An equipment reference becomes invalid once the equipment is removed or the equipme...
+---@field name string Name of this equipment.
+---@field ghost_name string Name of the equipment contained in this ghost
+---@field type string Type of this equipment.
+---@field ghost_type string Type of the equipment contained in this ghost.
+---@field quality LuaQualityPrototype Quality of this equipment.
+---@field position EquipmentPosition Position of this equipment in the equipment grid.
+---@field shape table Shape of this equipment.
+---@field shield number Current shield value of the equipment. Can't be set higher than [LuaEquipment::max_shield](runtime:LuaEquipment::max_shield). Trying to write this value on non-shield equipment will throw an error.
+---@field max_shield number Maximum shield value. `0` if this equipment doesn't have a shield.
+---@field max_solar_power number Maximum energy per tick crated by this equipment on the current surface. Actual generated energy varies depending on the daylight levels.
+---@field inventory_bonus number Inventory size bonus.
+---@field movement_bonus number Movement speed bonus.
+---@field generator_power number Energy generated per tick.
+---@field energy number Current available energy.
+---@field max_energy number Maximum amount of energy that can be stored in this equipment.
+---@field prototype LuaEquipmentPrototype 
+---@field ghost_prototype LuaEquipmentPrototype The prototype of the equipment contained in this ghost.
+---@field burner LuaBurner? The burner energy source for this equipment, if any.
+---@field to_be_removed boolean If this equipment is marked to be removed.
+---@field valid boolean Is this object valid? This Lua object holds a reference to an object within the game engine. It is possible that the game-engine object is removed whilst a mod still holds the corresponding Lua object...
+---@field object_name string The class name of this object. Available even when `valid` is false. For LuaStruct objects it may also be suffixed with a dotted path to a member of the struct.
+
+---@class LuaEquipmentCategoryPrototype : LuaPrototypeBase
+--- Prototype of an equipment category.
+---@field valid boolean Is this object valid? This Lua object holds a reference to an object within the game engine. It is possible that the game-engine object is removed whilst a mod still holds the corresponding Lua object...
+---@field object_name string The class name of this object. Available even when `valid` is false. For LuaStruct objects it may also be suffixed with a dotted path to a member of the struct.
+
+---@class LuaEquipmentGrid
+--- An equipment grid is for example the inside of a power armor.
+---@field prototype LuaEquipmentGridPrototype 
+---@field width number Width of the equipment grid.
+---@field height number Height of the equipment grid.
+---@field equipment table<number, LuaEquipment> All the equipment in this grid.
+---@field max_solar_energy number Maximum energy per tick that can be created by all solar panels in the equipment grid on the current surface. Actual generated energy varies depending on the daylight levels.
+---@field available_in_batteries number The total energy stored in all batteries in the equipment grid.
+---@field battery_capacity number Total energy storage capacity of all batteries in the equipment grid.
+---@field shield number The amount of shield hitpoints this equipment grid currently has across all shield equipment.
+---@field max_shield number The maximum amount of shield hitpoints this equipment grid has across all shield equipment.
+---@field inventory_bonus number The total amount of inventory bonus this equipment grid gives.
+---@field movement_bonus number The total amount of movement bonus this equipment grid gives. Returns `0` if [LuaEquipmentGrid::inhibit_movement_bonus](runtime:LuaEquipmentGrid::inhibit_movement_bonus) is `true`.
+---@field inhibit_movement_bonus boolean Whether this grid's equipment movement bonus is active.
+---@field unique_id number Unique identifier of this equipment grid.
+---@field entity_owner LuaEntity? The entity that this equipment grid is owned by (in some inventory or item stack.) If the owning entity is a character owned by some player and the player is disconnected this will return `nil`.
+---@field player_owner LuaPlayer? The player that this equipment grid is owned by (in some inventory or item stack.)
+---@field itemstack_owner LuaItemStack? The item stack that this equipment grid is owned by.
+---@field valid boolean Is this object valid? This Lua object holds a reference to an object within the game engine. It is possible that the game-engine object is removed whilst a mod still holds the corresponding Lua object...
+---@field object_name string The class name of this object. Available even when `valid` is false. For LuaStruct objects it may also be suffixed with a dotted path to a member of the struct.
+---@field take fun(self, params: PlayerIdentification): ItemWithQualityCount Remove an equipment from the grid.
+---@field take_all fun(self, PlayerIdentification): ItemWithQualityCounts Remove all equipment from the grid.
+---@field clear fun(self, PlayerIdentification): any Clear all equipment from the grid, removing it without actually returning it.
+---@field put fun(self, params: PlayerIdentification): LuaEquipment Insert an equipment into the grid.
+---@field can_move fun(self, params: LuaEquipment): boolean Check whether moving an equipment would succeed.
+---@field move fun(self, params: LuaEquipment): boolean Move an equipment within this grid.
+---@field get fun(self, EquipmentPosition): LuaEquipment Find equipment in the Equipment Grid colliding with this position.
+---@field get_contents fun(self): table<number, EquipmentWithQualityCounts> Get counts of all equipment in this grid.
+---@field get_generator_energy fun(self, QualityID): number Total energy per tick generated by the equipment inside this grid.
+---@field find fun(self, EquipmentWithQualityID, boolean): LuaEquipment Find equipment by name.
+---@field count fun(self, EquipmentWithQualityID): number Get the number of all or some equipment in this grid.
+---@field revive fun(self, LuaEquipment): LuaEquipment Revives the given equipment ghost if possible.
+---@field order_removal fun(self, LuaEquipment): boolean Marks the given equipment for removal. If the given equipment is a ghost it is removed.
+---@field cancel_removal fun(self, LuaEquipment): boolean Cancels removal for the given equipment.
+
+---@class LuaEquipmentGridPrototype : LuaPrototypeBase
+--- Prototype of an equipment grid.
+---@field equipment_categories table<number, string> Equipment category names for the [categories](runtime:LuaEquipmentPrototype::equipment_categories) that may be inserted into this equipment grid. The grid will accept any equipment that has at least o...
+---@field width number 
+---@field height number 
+---@field locked boolean If the player can move equipment into or out of this grid.
+---@field valid boolean Is this object valid? This Lua object holds a reference to an object within the game engine. It is possible that the game-engine object is removed whilst a mod still holds the corresponding Lua object...
+---@field object_name string The class name of this object. Available even when `valid` is false. For LuaStruct objects it may also be suffixed with a dotted path to a member of the struct.
+
+---@class LuaEquipmentPrototype : LuaPrototypeBase
+--- Prototype of a modular equipment.
+---@field shape table Shape of this equipment prototype.
+---@field take_result LuaItemPrototype? The result item when taking this equipment out of an equipment grid, if any.
+---@field energy_production number The max power generated by this equipment.
+---@field energy_per_shield number The energy per shield point restored. 0 for non-shield equipment.
+---@field logistic_parameters table The logistic parameters for this roboport equipment.
+---@field energy_source LuaElectricEnergySourcePrototype The energy source prototype for the equipment.
+---@field equipment_categories table<number, string> Category names for this equipment. These [categories](runtime:LuaEquipmentGridPrototype::equipment_categories) will be used to determine whether this equipment is allowed in a particular equipment gri...
+---@field burner_prototype LuaBurnerPrototype? The burner energy source prototype this equipment uses, if any.
+---@field electric_energy_source_prototype LuaElectricEnergySourcePrototype? The electric energy source prototype this equipment uses, if any.
+---@field background_color Color The background color of this equipment prototype.
+---@field attack_parameters AttackParameters? The equipment attack parameters.
+---@field automatic boolean Whether this active defense equipment is automatic. Returns false if not active defense equipment.
+---@field solar_panel_performance_at_day number 
+---@field solar_panel_performance_at_night number 
+---@field solar_panel_solar_coefficient_property LuaSurfacePropertyPrototype 
+---@field valid boolean Is this object valid? This Lua object holds a reference to an object within the game engine. It is possible that the game-engine object is removed whilst a mod still holds the corresponding Lua object...
+---@field object_name string The class name of this object. Available even when `valid` is false. For LuaStruct objects it may also be suffixed with a dotted path to a member of the struct.
+---@field get_shield fun(self, QualityID): number The shield value of this equipment. 0 for non-shield equipment.
+---@field get_energy_consumption fun(self, QualityID): number 
+---@field get_inventory_bonus fun(self, QualityID): number 
+---@field get_movement_bonus fun(self, QualityID): number 
+
+---@class LuaFlowStatistics
+--- Encapsulates statistic data for different parts of the game. In the context of flow statistics, `input`, `output` and `storage` describe in which position of the associated GUI the values are shown. I...
+---@field input_counts table<string, number|number> List of input counts indexed by prototype name. Represents the data that is shown on the left side of the GUI for the given statistics.
+---@field output_counts table<string, number|number> List of output counts indexed by prototype name. Represents the data that is shown in the middle of the GUI for electric networks and on the right side for all other statistics types.
+---@field storage_counts table<string, number|number> List of storage counts indexed by prototype name. Represents the data that is shown on the right side of the GUI for electric networks. For other statistics types these values are currently unused and...
+---@field force LuaForce? The force these statistics belong to. `nil` for pollution statistics.
+---@field valid boolean Is this object valid? This Lua object holds a reference to an object within the game engine. It is possible that the game-engine object is removed whilst a mod still holds the corresponding Lua object...
+---@field object_name string The class name of this object. Available even when `valid` is false. For LuaStruct objects it may also be suffixed with a dotted path to a member of the struct.
+---@field get_input_count fun(self, FlowStatisticsID): number|number Gets the total input count for a given prototype.
+---@field set_input_count fun(self, number|number, FlowStatisticsID): any Sets the total input count for a given prototype.
+---@field get_output_count fun(self, FlowStatisticsID): number|number Gets the total output count for a given prototype.
+---@field set_output_count fun(self, number|number, FlowStatisticsID): any Sets the total output count for a given prototype.
+---@field get_storage_count fun(self, FlowStatisticsID): number|number Gets the total storage count for a given prototype.
+---@field set_storage_count fun(self, number|number, FlowStatisticsID): any Sets the total storage count for a given prototype.
+---@field get_flow_count fun(self, params: string): number Gets the flow count value for the given time frame. If `sample_index` is not provided, then the value returned is the average across the provided precision time period. These are the values shown in t...
+---@field on_flow fun(self, number, FlowStatisticsID): any Adds a value to this flow statistics.
+---@field clear fun(self): any Reset all the statistics data to 0.
+
+---@class LuaFluidBox
+--- An array of fluid boxes of an entity. Entities may contain more than one fluid box, and some can change the number of fluid boxes -- for instance, an assembling machine will change its number of fluid...
+---@field owner LuaEntity The entity that owns this fluidbox.
+---@field valid boolean Is this object valid? This Lua object holds a reference to an object within the game engine. It is possible that the game-engine object is removed whilst a mod still holds the corresponding Lua object...
+---@field object_name string The class name of this object. Available even when `valid` is false. For LuaStruct objects it may also be suffixed with a dotted path to a member of the struct.
+---@field get_prototype fun(self, number): LuaFluidBoxPrototype|table<number, LuaFluidBoxPrototype> The prototype of this fluidbox index. If this is used on a fluidbox of a crafting machine which due to recipe was created by merging multiple prototypes, a table of prototypes that were merged will be...
+---@field get_capacity fun(self, number): number The capacity of the given fluidbox segment.
+---@field get_connections fun(self, number): table<number, LuaFluidBox> The fluidboxes to which the fluidbox at the given index is connected.
+---@field get_pipe_connections fun(self, number): table<number, PipeConnection> Get the fluid box's connections and associated data.
+---@field get_filter fun(self, number): FluidBoxFilter Get a fluid box filter
+---@field set_filter fun(self, FluidBoxFilterSpec|nil, number): boolean Set a fluid box filter. Some entities cannot have their fluidbox filter set, notably fluid wagons and crafting machines.
+---@field get_locked_fluid fun(self, number): string Returns the fluid the fluidbox is locked onto
+---@field get_fluid_segment_id fun(self, number): number Gets the unique ID of the fluid segment this fluid box belongs to. May return `nil` for fluid wagon, fluid turret's internal buffer or a fluidbox which does not belong to a fluid segment.
+---@field get_fluid_segment_contents fun(self, number): table<string, number> Gets counts of all fluids in the fluid segment. May return `nil` for fluid wagon, fluid turret's internal buffer, or a fluidbox which does not belong to a fluid segment. Note that this method only eve...
+---@field get_fluid_segment_extent_bounding_box fun(self, number): BoundingBox Gets the current extent bounding box of the fluid segment this fluid box belongs to. May return `nil` for fluid wagon, fluid turret's internal buffer, or a fluidbox which does not belong to a fluid se...
+---@field flush fun(self, FluidID, number): table<string, FluidAmount> Flushes all fluid from this fluidbox and its fluid system.
+---@field add_linked_connection fun(self, LuaEntity, number, number): any Registers a linked connection between this entity and other entity. Because entity may have multiple fluidboxes, each with multiple connections that could be linked, a unique value for this and other ...
+---@field remove_linked_connection fun(self, number): any Removes linked connection record. If connected, other end will be also removed.
+---@field get_linked_connection fun(self, number): LuaEntity Returns other end of a linked connection.
+---@field get_linked_connections fun(self): table<number, FluidBoxConnectionRecord> Returns list of all linked connections registered for this entity.
+
+---@class LuaFluidBoxPrototype
+--- A prototype of a fluidbox owned by some [LuaEntityPrototype](runtime:LuaEntityPrototype).
+---@field entity LuaEntityPrototype The entity that this belongs to.
+---@field index number The index of this fluidbox prototype in the owning entity.
+---@field pipe_connections table<number, PipeConnectionDefinition> The pipe connection points.
+---@field production_type ProductionType The production type.
+---@field volume number 
+---@field filter LuaFluidPrototype? The filter, if any is set.
+---@field minimum_temperature number? The minimum temperature, if any is set.
+---@field maximum_temperature number? The maximum temperature, if any is set.
+---@field secondary_draw_orders table<number, number> The secondary draw orders for the 4 possible connection directions.
+---@field render_layer RenderLayer The render layer.
+---@field valid boolean Is this object valid? This Lua object holds a reference to an object within the game engine. It is possible that the game-engine object is removed whilst a mod still holds the corresponding Lua object...
+---@field object_name string The class name of this object. Available even when `valid` is false. For LuaStruct objects it may also be suffixed with a dotted path to a member of the struct.
+
+---@class LuaFluidEnergySourcePrototype
+--- Prototype of a fluid energy source.
+---@field emissions_per_joule table<string, number> The table of emissions of this energy source in `pollution/Joule`, indexed by pollutant type. Multiplying it by energy consumption in `Watt` gives `pollution/second`.
+---@field render_no_network_icon boolean 
+---@field render_no_power_icon boolean 
+---@field effectivity number 
+---@field burns_fluid boolean 
+---@field scale_fluid_usage boolean 
+---@field destroy_non_fuel_fluid boolean 
+---@field fluid_usage_per_tick number 
+---@field smoke table<number, SmokeSource> The smoke sources for this prototype, if any.
+---@field maximum_temperature number 
+---@field fluid_box LuaFluidBoxPrototype The fluid box for this energy source.
+---@field valid boolean Is this object valid? This Lua object holds a reference to an object within the game engine. It is possible that the game-engine object is removed whilst a mod still holds the corresponding Lua object...
+---@field object_name string The class name of this object. Available even when `valid` is false. For LuaStruct objects it may also be suffixed with a dotted path to a member of the struct.
+
+---@class LuaFluidPrototype : LuaPrototypeBase
+--- Prototype of a fluid.
+---@field default_temperature number Default temperature of this fluid.
+---@field max_temperature number Maximum temperature this fluid can reach.
+---@field heat_capacity number The amount of energy in Joules required to heat one unit of this fluid by 1°C.
+---@field base_color Color 
+---@field flow_color Color 
+---@field gas_temperature number The temperature above which this fluid will be shown as gaseous inside tanks and pipes.
+---@field emissions_multiplier number A multiplier on the amount of emissions produced when this fluid is burnt in a generator. A value above `1.0` increases emissions and vice versa. The multiplier can't be negative.
+---@field fuel_value number The amount of energy in Joules one unit of this fluid will produce when burnt in a generator. A value of `0` means this fluid can't be used for energy generation. The value can't be negative.
+---@field factoriopedia_alternative LuaFluidPrototype? An alternative prototype that will be used to display info about this prototype in Factoriopedia.
+---@field valid boolean Is this object valid? This Lua object holds a reference to an object within the game engine. It is possible that the game-engine object is removed whilst a mod still holds the corresponding Lua object...
+---@field object_name string The class name of this object. Available even when `valid` is false. For LuaStruct objects it may also be suffixed with a dotted path to a member of the struct.
+
+---@class LuaFontPrototype
+--- Prototype of a font.
+---@field name string Name of this prototype.
+---@field from string 
+---@field size number 
+---@field spacing number 
+---@field border boolean 
+---@field filtered boolean 
+---@field border_color Color? The border color, if any.
+---@field valid boolean Is this object valid? This Lua object holds a reference to an object within the game engine. It is possible that the game-engine object is removed whilst a mod still holds the corresponding Lua object...
+---@field object_name string The class name of this object. Available even when `valid` is false. For LuaStruct objects it may also be suffixed with a dotted path to a member of the struct.
+
+---@class LuaForce
+--- `LuaForce` encapsulates data local to each "force" or "faction" of the game. Default forces are player, enemy and neutral. Players and mods can create additional forces (up to 64 total).
+---@field name string Name of the force.
+---@field technologies table<string, LuaTechnology> Technologies owned by this force, indexed by `name`.
+---@field recipes table<string, LuaRecipe> Recipes available to this force, indexed by `name`.
+---@field manual_mining_speed_modifier number Multiplier of the manual mining speed. Default value is `0`. The actual mining speed will be multiplied by `1 + manual_mining_speed_modifier`.
+---@field manual_crafting_speed_modifier number Multiplier of the manual crafting speed. Default value is `0`. The actual crafting speed will be multiplied by `1 + manual_crafting_speed_modifier`.
+---@field laboratory_speed_modifier number 
+---@field laboratory_productivity_bonus number 
+---@field worker_robots_speed_modifier number 
+---@field worker_robots_battery_modifier number 
+---@field worker_robots_storage_bonus number 
+---@field current_research LuaTechnology? The currently ongoing technology research, if any.
+---@field research_progress number Progress of current research, as a number in range `[0, 1]`.
+---@field previous_research LuaTechnology? The previous research, if any.
+---@field inserter_stack_size_bonus number The inserter stack size bonus for non stack inserters
+---@field bulk_inserter_capacity_bonus number Number of items that can be transferred by bulk inserters. When writing to this value, it must be >= 0 and <= 254.
+---@field belt_stack_size_bonus number Belt stack size bonus.
+---@field character_trash_slot_count number Number of character trash slots.
+---@field maximum_following_robot_count number Maximum number of follower robots.
+---@field following_robots_lifetime_modifier number Additional lifetime for following robots.
+---@field create_ghost_on_entity_death boolean When an entity dies, a ghost will be placed for automatic reconstruction.
+---@field circuit_network_enabled boolean 
+---@field cliff_deconstruction_enabled boolean When true, cliffs will be marked for deconstruction when trying to force-build things that collide.
+---@field mining_with_fluid boolean 
+---@field rail_support_on_deep_oil_ocean boolean 
+---@field rail_planner_allow_elevated_rails boolean 
+---@field vehicle_logistics boolean When true, cars/tanks that support logistics will be able to use them.
+---@field players table<number, LuaPlayer> Players belonging to this force.
+---@field ai_controllable boolean Enables some higher-level AI behaviour for this force. When set to `true`, biters belonging to this force will automatically expand into new territories, build new spawners, and form unit groups. By d...
+---@field logistic_networks table<string, table<number, LuaLogisticNetwork>> List of logistic networks, grouped by surface.
+---@field character_running_speed_modifier number Modifies the running speed of all characters in this force by the given value as a percentage. Setting the running modifier to `0.5` makes the character run 50% faster. The minimum value of `-1` reduc...
+---@field artillery_range_modifier number 
+---@field beacon_distribution_modifier number 
+---@field character_build_distance_bonus number 
+---@field character_item_drop_distance_bonus number 
+---@field character_reach_distance_bonus number 
+---@field character_resource_reach_distance_bonus number 
+---@field character_item_pickup_distance_bonus number 
+---@field character_loot_pickup_distance_bonus number 
+---@field character_inventory_slots_bonus number The number of additional inventory slots the character main inventory has.
+---@field deconstruction_time_to_live number The time, in ticks, before a deconstruction order is removed.
+---@field character_health_bonus number 
+---@field max_successful_attempts_per_tick_per_construction_queue number 
+---@field max_failed_attempts_per_tick_per_construction_queue number 
+---@field character_logistic_requests boolean `true` if character requester logistics is enabled.
+---@field rockets_launched number The number of rockets launched.
+---@field items_launched table<string, ItemCountType> All of the items that have been launched in rockets.
+---@field connected_players table<number, LuaPlayer> The connected players belonging to this force. This is primarily useful when you want to do some action against all online players of this force. This does *not* index using player index. See [LuaPlay...
+---@field mining_drill_productivity_bonus number 
+---@field train_braking_force_bonus number 
+---@field friendly_fire boolean If friendly fire is enabled for this force.
+---@field share_chart boolean If sharing chart data is enabled for this force.
+---@field index number This force's index in [LuaGameScript::forces](runtime:LuaGameScript::forces) (unique ID). It is assigned when a force is created, and remains so until it is [merged](runtime:on_forces_merged) (ie. del...
+---@field research_queue table<number, TechnologyID> The research queue of this force. The first technology in the array is the currently active one. Reading this attribute gives an array of [LuaTechnology](runtime:LuaTechnology). To write to this, the ...
+---@field research_enabled boolean Whether research is enabled for this force, see [LuaForce::enable_research](runtime:LuaForce::enable_research) and [LuaForce::disable_research](runtime:LuaForce::disable_research).
+---@field platforms table<number, LuaSpacePlatform> The space platforms that belong to this force mapped by their index value. This will include platforms that are pending deletion.
+---@field custom_color Color? Custom color for this force. If specified, will take priority over other sources of the force color. Writing `nil` clears custom color. Will return `nil` if it was not specified or if was set to `{0,0...
+---@field color Color Effective color of this force.
+---@field valid boolean Is this object valid? This Lua object holds a reference to an object within the game engine. It is possible that the game-engine object is removed whilst a mod still holds the corresponding Lua object...
+---@field object_name string The class name of this object. Available even when `valid` is false. For LuaStruct objects it may also be suffixed with a dotted path to a member of the struct.
+---@field get_entity_count fun(self, EntityID): number Count entities of given type. This function has O(1) time complexity as entity counts are kept and maintained in the game engine.
+---@field disable_research fun(self): any Disable research for this force.
+---@field enable_research fun(self): any Enable research for this force.
+---@field disable_all_prototypes fun(self): any Disable all recipes and technologies. Only recipes and technologies enabled explicitly will be useable from this point.
+---@field enable_all_prototypes fun(self): any Enables all recipes and technologies. The opposite of [LuaForce::disable_all_prototypes](runtime:LuaForce::disable_all_prototypes).
+---@field reset_recipes fun(self): any Load the original version of all recipes from the prototypes.
+---@field enable_all_recipes fun(self): any Unlock all recipes.
+---@field enable_all_technologies fun(self): any Unlock all technologies.
+---@field research_all_technologies fun(self, boolean): any Research all technologies.
+---@field reset_technologies fun(self): any Load the original versions of technologies from prototypes. Preserves research state of technologies.
+---@field reset fun(self): any Reset everything. All technologies are set to not researched, all modifiers are set to default values.
+---@field reset_technology_effects fun(self): any Reapplies all possible research effects, including unlocked recipes. Any custom changes are lost. Preserves research state of technologies.
+---@field chart fun(self, BoundingBox, SurfaceIdentification): any Chart a portion of the map. The chart for the given area is refreshed; it creates chart for any parts of the given area that haven't been charted yet.
+---@field clear_chart fun(self, SurfaceIdentification): any Erases chart data for this force.
+---@field rechart fun(self, SurfaceIdentification): any Force a rechart of the whole chart.
+---@field chart_all fun(self, SurfaceIdentification): any Chart all generated chunks.
+---@field copy_from fun(self, ForceID): any Copies all of the given changeable values (except charts) from the given force to this force.
+---@field copy_chart fun(self, SurfaceIdentification, ForceID, SurfaceIdentification): any Copies the given surface's chart from the given force to this force.
+---@field is_chunk_charted fun(self, ChunkPosition, SurfaceIdentification): boolean Has a chunk been charted?
+---@field is_chunk_visible fun(self, ChunkPosition, SurfaceIdentification): boolean Is the given chunk currently charted and visible (not covered by fog of war) on the map.
+---@field is_chunk_requested_for_charting fun(self, ChunkPosition, SurfaceIdentification): boolean Has a chunk been requested for charting?
+---@field cancel_charting fun(self, SurfaceIdentification): any Cancels pending chart requests for the given surface or all surfaces.
+---@field get_ammo_damage_modifier fun(self, string): number 
+---@field set_ammo_damage_modifier fun(self, string, number): any 
+---@field get_gun_speed_modifier fun(self, string): number 
+---@field set_gun_speed_modifier fun(self, string, number): any 
+---@field get_turret_attack_modifier fun(self, EntityID): number 
+---@field set_turret_attack_modifier fun(self, number, EntityID): any 
+---@field set_cease_fire fun(self, boolean, ForceID): any Add `other` force to this force's cease fire list. Forces on the cease fire list won't be targeted for attack.
+---@field get_cease_fire fun(self, ForceID): boolean Is `other` force in this force's cease fire list?
+---@field set_friend fun(self, boolean, ForceID): any Add `other` force to this force's friends list. Friends have unrestricted access to buildings and turrets won't fire at them.
+---@field get_friend fun(self, ForceID): boolean Is `other` force in this force's friends list.
+---@field is_pathfinder_busy fun(self): boolean Is pathfinder busy? When the pathfinder is busy, it won't accept any more pathfinding requests.
+---@field kill_all_units fun(self): any Kill all units and flush the pathfinder.
+---@field find_logistic_network_by_position fun(self, MapPosition, SurfaceIdentification): LuaLogisticNetwork 
+---@field set_spawn_position fun(self, MapPosition, SurfaceIdentification): any 
+---@field get_spawn_position fun(self, SurfaceIdentification): MapPosition 
+---@field set_surface_hidden fun(self, boolean, SurfaceIdentification): any 
+---@field get_surface_hidden fun(self, SurfaceIdentification): boolean 
+---@field unchart_chunk fun(self, ChunkPosition, SurfaceIdentification): any 
+---@field get_item_launched fun(self, ItemID): number Gets the count of a given item launched in rockets.
+---@field set_item_launched fun(self, number, ItemID): any Sets the count of a given item launched in rockets.
+---@field print fun(self, LocalisedString, PrintSettings): any Print text to the chat console of all players on this force. By default, messages that are identical to a message sent in the last 60 ticks are not printed again.
+---@field add_chart_tag fun(self, SurfaceIdentification, ChartTagSpec): LuaCustomChartTag Adds a custom chart tag to the given surface and returns the new tag or `nil` if the given position isn't valid for a chart tag. The chunk must be charted for a tag to be valid at that location.
+---@field find_chart_tags fun(self, BoundingBox, SurfaceIdentification): table<number, LuaCustomChartTag> Finds all custom chart tags within a given area on the given surface. If no area is given all custom chart tags on the surface are returned.
+---@field reset_evolution fun(self): any Resets evolution for this force to zero.
+---@field play_sound fun(self, PlaySoundSpecification): any Play a sound for every player in this force. The sound is not played if its location is not [charted](runtime:LuaForce::chart) for this force.
+---@field get_hand_crafting_disabled_for_recipe fun(self, RecipeID): boolean Gets if the given recipe is explicitly disabled from being hand crafted.
+---@field set_hand_crafting_disabled_for_recipe fun(self, boolean, RecipeID): any Sets if the given recipe can be hand-crafted. This is used to explicitly disable hand crafting a recipe - it won't allow hand-crafting otherwise not hand-craftable recipes.
+---@field add_research fun(self, TechnologyID): boolean Add this technology to the back of the research queue if the queue is enabled. Otherwise, set this technology to be researched now.
+---@field cancel_current_research fun(self): any Stop the research currently in progress. This will remove any dependent technologies from the research queue.
+---@field get_linked_inventory fun(self, number, EntityID): LuaInventory Gets the linked inventory for the given prototype and link ID if it exists or `nil`.
+---@field is_friend fun(self, ForceID): boolean Is this force a friend? This differs from `get_friend` in that it is always true for neutral force. This is equivalent to checking the `friend` ForceCondition.
+---@field is_enemy fun(self, ForceID): boolean Is this force an enemy? This differs from `get_cease_fire` in that it is always false for neutral force. This is equivalent to checking the `enemy` ForceCondition.
+---@field lock_space_location fun(self, SpaceLocationID): any Locks the planet to not be accessible to this force.
+---@field unlock_space_location fun(self, SpaceLocationID): any Unlocks the planet to be accessible to this force.
+---@field is_space_location_unlocked fun(self, SpaceLocationID): any Is the specified planet unlocked for this force?
+---@field lock_quality fun(self, QualityID): any Locks the quality to not be accessible to this force.
+---@field unlock_quality fun(self, QualityID): any Unlocks the quality to be accessible to this force.
+---@field is_quality_unlocked fun(self, QualityID): any Is the specified quality unlocked for this force?
+---@field lock_space_platforms fun(self): any Locks the space platforms, which disables the space platforms button
+---@field unlock_space_platforms fun(self): any Unlocks the space platforms, which enables the space platforms button
+---@field is_space_platforms_unlocked fun(self): boolean Are the space platforms unlocked? This basically just controls the availability of the space platforms button.
+---@field create_space_platform fun(self, params: string): LuaSpacePlatform Creates a new space platform on this force.
+---@field get_evolution_factor fun(self, SurfaceIdentification): number Fetches the evolution factor of this force on the given surface.
+---@field get_evolution_factor_by_pollution fun(self, SurfaceIdentification): number Fetches the pollution part of the evolution factor of this force on the given surface.
+---@field get_evolution_factor_by_time fun(self, SurfaceIdentification): number Fetches the time part of the evolution factor of this force on the given surface.
+---@field get_evolution_factor_by_killing_spawners fun(self, SurfaceIdentification): number Fetches the spawner kill part of the evolution factor of this force on the given surface.
+---@field set_evolution_factor fun(self, number, SurfaceIdentification): any Sets the evolution factor of this force on the given surface.
+---@field set_evolution_factor_by_pollution fun(self, number, SurfaceIdentification): any Sets the pollution part of the evolution factor of this force on the given surface.
+---@field set_evolution_factor_by_time fun(self, number, SurfaceIdentification): any Sets the time part of the evolution factor of this force on the given surface.
+---@field set_evolution_factor_by_killing_spawners fun(self, number, SurfaceIdentification): any Sets the spawner kill part of the evolution factor of this force on the given surface.
+---@field get_item_production_statistics fun(self, SurfaceIdentification): LuaFlowStatistics The item production statistics for this force for the given surface.
+---@field get_fluid_production_statistics fun(self, SurfaceIdentification): LuaFlowStatistics The fluid production statistics for this force for the given surface.
+---@field get_kill_count_statistics fun(self, SurfaceIdentification): LuaFlowStatistics The kill counter statistics for this force for the given surface.
+---@field get_entity_build_count_statistics fun(self, SurfaceIdentification): LuaFlowStatistics The entity build statistics for this force (built and mined) for the given surface.
+---@field get_logistic_groups fun(self, defines.logistic_group_type): table<number, string> Gets the names of the current logistic groups.
+---@field get_logistic_group fun(self, string, defines.logistic_group_type): LogisticGroup Gets the information about the given logistic group.
+---@field create_logistic_group fun(self, string, defines.logistic_group_type): any Creates the given group if it doesn't already exist.
+---@field delete_logistic_group fun(self, string, defines.logistic_group_type): any Deletes the given logistic group if it exists.
+---@field get_chunk_chart fun(self, ChunkPosition, SurfaceIdentification): string Gets the raw chart data for a given chunk as a binary string. The pixel data is returned in RGB565 format (2 bytes per pixel). Returns `nil` if the chunk has not been charted for this force.
+---@field script_trigger_research fun(self, TechnologyID): any Trigger the "scripted" [research trigger](runtime:ResearchTrigger) of a technology, researching it. Does nothing if the technology does not have a "scripted" research trigger.
+
+---@class LuaFuelCategoryPrototype : LuaPrototypeBase
+--- Prototype of a fuel category.
+---@field valid boolean Is this object valid? This Lua object holds a reference to an object within the game engine. It is possible that the game-engine object is removed whilst a mod still holds the corresponding Lua object...
+---@field object_name string The class name of this object. Available even when `valid` is false. For LuaStruct objects it may also be suffixed with a dotted path to a member of the struct.
+
+---@class LuaFurnaceControlBehavior : LuaGenericOnOffControlBehavior
+--- Control behavior for furnaces.
+---@field circuit_read_contents boolean `true` if the furnace reads its ingredients contents, product contents and materials in crafting.
+---@field include_in_crafting boolean `true` if the read contents should include items in crafting.
+---@field include_fuel boolean `true` if the read contents should include fuel (content of energy source)
+---@field circuit_read_ingredients boolean `true` if the furnace outputs ingredients of current recipe as a signals to circuit network.
+---@field circuit_read_recipe_finished boolean `true` if the the furnace sends a signal when the recipe finishes.
+---@field circuit_recipe_finished_signal SignalID? The signal sent when the furnace finishes a recipe.
+---@field circuit_read_working boolean `true` if the the furnace sends a signal when it is working.
+---@field circuit_working_signal SignalID? The signal sent when the furnace is working.
+---@field valid boolean Is this object valid? This Lua object holds a reference to an object within the game engine. It is possible that the game-engine object is removed whilst a mod still holds the corresponding Lua object...
+---@field object_name string The class name of this object. Available even when `valid` is false. For LuaStruct objects it may also be suffixed with a dotted path to a member of the struct.
+
+---@class LuaGameScript
+--- Main toplevel type, provides access to most of the API though its members. An instance of LuaGameScript is available as the global object named `game`.
+---@field allow_debug_settings boolean Whether players who are not [admins](runtime:LuaPlayer::admin) can access all debug settings. Set this to false to disallow access to most debug settings for non-admins. The following debug settings a...
+---@field object_name string The class name of this object. Available even when `valid` is false. For LuaStruct objects it may also be suffixed with a dotted path to a member of the struct.
+---@field player LuaPlayer? This property is only populated inside [custom command](runtime:LuaCommandProcessor) handlers and when writing [Lua console commands](https://wiki.factorio.com/Console#Scripting_and_cheat_commands). R...
+---@field players table<number|string, LuaPlayer> Get a table of all the players that currently exist. This sparse table allows you to find players by indexing it with either their `name` or `index`. Iterating this table with `pairs()` will provide t...
+---@field map_settings MapSettings The currently active set of map settings. Even though this property is marked as read-only, the members of the dictionary that is returned can be modified mid-game. This does not contain difficulty se...
+---@field difficulty_settings DifficultySettings The currently active set of difficulty settings. Even though this property is marked as read-only, the members of the dictionary that is returned can be modified mid-game.
+---@field difficulty defines.difficulty Current scenario difficulty.
+---@field forces table<number|string, LuaForce> Get a table of all the forces that currently exist. This sparse table allows you to find forces by indexing it with either their `name` or `index`. Iterating this table with `pairs()` will provide the...
+---@field console_command_used boolean Whether a console command has been used.
+---@field simulation LuaSimulation Simulation-related functions, or `nil` if the current game is not a simulation.
+---@field tick MapTick Current map tick.
+---@field ticks_played MapTick The number of ticks since this game was created using either "new game" or "new game from scenario". Notably, this number progresses even when the game is [tick_paused](runtime:LuaGameScript::tick_pau...
+---@field tick_paused boolean If the tick has been paused. This means that entity update has been paused.
+---@field ticks_to_run number The number of ticks to be run while the tick is paused. When [LuaGameScript::tick_paused](runtime:LuaGameScript::tick_paused) is true, ticks_to_run behaves the following way: While this is > 0, the en...
+---@field finished boolean True while the victory screen is shown.
+---@field finished_but_continuing boolean True after players finished the game and clicked "continue".
+---@field speed number Speed to update the map at. 1.0 is normal speed -- 60 UPS. Minimum value is 0.01.
+---@field surfaces table<number|string, LuaSurface> Get a table of all the surfaces that currently exist. This sparse table allows you to find surfaces by indexing it with either their `name` or `index`. Iterating this table with `pairs()` will provide...
+---@field planets table<string, LuaPlanet> 
+---@field connected_players table<number, LuaPlayer> The players that are currently online. This does *not* index using player index. See [LuaPlayer::index](runtime:LuaPlayer::index) on each player instance for the player index. This is primarily useful...
+---@field permissions LuaPermissionGroups 
+---@field backer_names table<number, string> Array of the names of all the backers that supported the game development early on. These are used as names for labs, locomotives, radars, roboports, and train stops.
+---@field default_map_gen_settings MapGenSettings The default map gen settings for this save.
+---@field enemy_has_vision_on_land_mines boolean Determines if enemy land mines are completely invisible or not.
+---@field autosave_enabled boolean True by default. Can be used to disable autosaving. Make sure to turn it back on soon after.
+---@field draw_resource_selection boolean True by default. Can be used to disable the highlighting of resource patches when they are hovered on the map.
+---@field train_manager LuaTrainManager 
+---@field blueprints table<number, LuaRecord> Records contained in the "game blueprints" tab of the blueprint library.
+---@field technology_notifications_enabled boolean True by default. Can be used to prevent the game engine from printing certain messages.
+---@field allow_tip_activation boolean If the tips are allowed to be activated in this scenario, it is false by default. Can't be modified in a simulation (menu screen, tips and tricks simulation, factoriopedia simulation etc.)
+---@field set_game_state fun(self, params: boolean): any Set scenario state. Any parameters not provided do not change the current state.
+---@field reset_game_state fun(self): any Reset scenario state (game_finished, player_won, etc.).
+---@field set_win_ending_info fun(self, params: table<number, LocalisedString>): any Set winning ending information for the current scenario.
+---@field set_lose_ending_info fun(self, params: table<number, LocalisedString>): any Set losing ending information for the current scenario.
+---@field get_entity_by_tag fun(self, string): LuaEntity Gets an entity by its [name tag](runtime:LuaEntity::name_tag). Entity name tags can also be set in the entity "extra settings" GUI in the map editor.
+---@field show_message_dialog fun(self, params: string): any Show an in-game message dialog. Can only be used when the map contains exactly one player.
+---@field is_demo fun(self): boolean Is this the demo version of Factorio?
+---@field reload_script fun(self): any Forces a reload of the scenario script from the original scenario location. This disables the replay if replay is enabled.
+---@field reload_mods fun(self): any Forces a reload of all mods. This will act like saving and loading from the mod(s) perspective. This will do nothing if run in multiplayer. This disables the replay if replay is enabled.
+---@field save_atlas fun(self): any Saves the current configuration of Atlas to a file. This will result in huge file containing all of the game graphics moved to as small space as possible. Exists mainly for debugging reasons.
+---@field check_consistency fun(self): any Run internal consistency checks. Allegedly prints any errors it finds. Exists mainly for debugging reasons.
+---@field regenerate_entity fun(self, string|table<number, string>): any Regenerate autoplacement of some entities on all surfaces. This can be used to autoplace newly-added entities. All specified entity prototypes must be autoplacable.
+---@field take_screenshot fun(self, params: boolean): any Take a screenshot of the game and save it to the `script-output` folder, located in the game's [user data directory](https://wiki.factorio.com/User_data_directory). The name of the image file can be s...
+---@field set_wait_for_screenshots_to_finish fun(self): any Forces the screenshot saving system to wait until all queued screenshots have been written to disk.
+---@field take_technology_screenshot fun(self, params: string): any Take a screenshot of the technology screen and save it to the `script-output` folder, located in the game's [user data directory](https://wiki.factorio.com/User_data_directory). The name of the image ...
+---@field remove_offline_players fun(self, table<number, PlayerIdentification>): any Remove players who are currently not connected from the map.
+---@field force_crc fun(self): any Force a CRC check. Tells all peers to calculate their current CRC, which are then compared to each other. If a mismatch is detected, the game desyncs and some peers are forced to reconnect.
+---@field create_force fun(self, string): LuaForce Create a new force. The game currently supports a maximum of 64 forces, including the three built-in forces. This means that a maximum of 61 new forces may be created. Force names must be unique.
+---@field merge_forces fun(self, ForceID, ForceID): any Marks two forces to be merged together. All players and entities in the source force will be reassigned to the target force. The source force will then be destroyed. Importantly, this does not merge t...
+---@field create_surface fun(self, string, MapGenSettings): LuaSurface Create a new surface. The game currently supports a maximum of 4 294 967 295 surfaces, including the default surface. Surface names must be unique.
+---@field server_save fun(self, string): any Instruct the server to save the map. Only actually saves when in multiplayer.
+---@field auto_save fun(self, string): any Instruct the game to perform an auto-save. Only the server will save in multiplayer. In single player a standard auto-save is triggered.
+---@field delete_surface fun(self, SurfaceIdentification): boolean Deletes the given surface and all entities on it if possible.
+---@field disable_replay fun(self): any Disables replay saving for the current save file. Once done there's no way to re-enable replay saving for the save file without loading an old save.
+---@field print fun(self, LocalisedString, PrintSettings): any Print text to the chat console all players. By default, messages that are identical to a message sent in the last 60 ticks are not printed again.
+---@field create_random_generator fun(self, number): LuaRandomGenerator Creates a deterministic standalone random generator with the given seed or if a seed is not provided the initial map seed is used. *Make sure* you actually want to use this over math.random(...) as th...
+---@field play_sound fun(self, PlaySoundSpecification): any Play a sound for every player in the game. The sound is not played if its location is not [charted](runtime:LuaForce::chart) for that player.
+---@field kick_player fun(self, PlayerIdentification, string): any Kicks the given player from this multiplayer game. Does nothing if this is a single player game or if the player running this isn't an admin.
+---@field ban_player fun(self, PlayerIdentification|string, string): any Bans the given player from this multiplayer game. Does nothing if this is a single player game of if the player running this isn't an admin.
+---@field unban_player fun(self, PlayerIdentification|string): any Unbans the given player from this multiplayer game. Does nothing if this is a single player game of if the player running this isn't an admin.
+---@field purge_player fun(self, PlayerIdentification): any Purges the given players messages from the game. Does nothing if the player running this isn't an admin.
+---@field mute_player fun(self, PlayerIdentification): any Mutes the given player. Does nothing if the player running this isn't an admin.
+---@field unmute_player fun(self, PlayerIdentification): any Unmutes the given player. Does nothing if the player running this isn't an admin.
+---@field is_multiplayer fun(self): boolean Whether the save is loaded as a multiplayer map.
+---@field get_map_exchange_string fun(self): string Gets the map exchange string for the map generation settings that were used to create this map.
+---@field get_player fun(self, number|string): LuaPlayer Gets the given player or returns `nil` if no player is found.
+---@field get_surface fun(self, number|string): LuaSurface Gets the given surface or returns `nil` if no surface is found. This is a shortcut for [LuaGameScript::surfaces](runtime:LuaGameScript::surfaces).
+---@field create_profiler fun(self, boolean): LuaProfiler Creates a [LuaProfiler](runtime:LuaProfiler), which is used for measuring script performance. LuaProfiler cannot be serialized.
+---@field create_inventory fun(self, LocalisedString, number): LuaInventory Creates an inventory that is not owned by any game object. It can be resized later with [LuaInventory::resize](runtime:LuaInventory::resize). Make sure to destroy it when you are done with it using [L...
+---@field get_script_inventories fun(self, string): table<string, table<number, LuaInventory>> Gets the inventories created through [LuaGameScript::create_inventory](runtime:LuaGameScript::create_inventory). Inventories created through console commands will be owned by `"core"`.
+---@field reset_time_played fun(self): any Resets the amount of time played for this map.
+---@field get_pollution_statistics fun(self, SurfaceIdentification): LuaFlowStatistics The pollution statistics for this the given surface.
+---@field get_vehicles fun(self, params: ForceID): table<number, LuaEntity> Returns vehicles in game.
+---@field get_entity_by_unit_number fun(self, number): LuaEntity Returns entity with a specified unit number or nil if entity with such number was not found or prototype does not have [EntityPrototypeFlags::get-by-unit-number](prototype:EntityPrototypeFlags::get_by...
+
+---@class LuaGenericOnOffControlBehavior : LuaControlBehavior
+--- An abstract base class for behaviors that support switching the entity on or off based on some condition.
+---@field disabled boolean If the entity is currently disabled because of the control behavior.
+---@field circuit_enable_disable boolean `true` if this entity enable/disable state is controlled by circuit condition
+---@field circuit_condition CircuitConditionDefinition? The circuit condition. Writing `nil` clears the circuit condition.
+---@field connect_to_logistic_network boolean `true` if this should connect to the logistic network.
+---@field logistic_condition CircuitConditionDefinition? The logistic condition. Writing `nil` clears the logistic condition.
+
+---@class LuaGroup
+--- Item group or subgroup.
+---@field name string 
+---@field localised_name LocalisedString Localised name of the group.
+---@field type string 
+---@field group LuaGroup The parent group.
+---@field subgroups table<number, LuaGroup> Subgroups of this group.
+---@field order_in_recipe string The additional order value used in recipe ordering.
+---@field order string The string used to alphabetically sort these prototypes. It is a simple string that has no additional semantic meaning.
+---@field valid boolean Is this object valid? This Lua object holds a reference to an object within the game engine. It is possible that the game-engine object is removed whilst a mod still holds the corresponding Lua object...
+---@field object_name string The class name of this object. Available even when `valid` is false. For LuaStruct objects it may also be suffixed with a dotted path to a member of the struct.
+
+---@class LuaGui
+--- The root of the GUI. This type houses the root elements, `top`, `left`, `center`, `goal`, and `screen`, to which other elements can be added to be displayed on screen. Every player can have a differen...
+---@field player LuaPlayer The player who owns this gui.
+---@field children table<string, LuaGuiElement> The children GUI elements mapped by name <> element.
+---@field top LuaGuiElement The top part of the GUI. It is a flow element inside a scroll pane element.
+---@field left LuaGuiElement The left part of the GUI. It is a flow element inside a scroll pane element.
+---@field center LuaGuiElement The center part of the GUI. It is a flow element.
+---@field goal LuaGuiElement The flow used in the objectives window. It is a flow element. The objectives window is only visible when the flow is not empty or the objective text is set.
+---@field screen LuaGuiElement For showing a GUI somewhere on the entire screen. It is an empty-widget element.
+---@field relative LuaGuiElement For showing a GUI somewhere relative to one of the game GUIs. It is an empty-widget element.
+---@field valid boolean Is this object valid? This Lua object holds a reference to an object within the game engine. It is possible that the game-engine object is removed whilst a mod still holds the corresponding Lua object...
+---@field object_name string The class name of this object. Available even when `valid` is false. For LuaStruct objects it may also be suffixed with a dotted path to a member of the struct.
+
+---@class LuaGuiElement
+--- An element of a custom GUI. This type is used to represent [any kind](runtime:GuiElementType) of a GUI element - labels, buttons and frames are all instances of this type. Just like [LuaEntity](runtim...
+---@field index number The index of this GUI element (unique amongst the GUI elements of a LuaPlayer).
+---@field gui LuaGui The GUI this element is a child of.
+---@field parent LuaGuiElement? The direct parent of this element. `nil` if this is a top-level element.
+---@field name string The name of this element. `""` if no name was set.
+---@field caption LocalisedString The text displayed on this element. For frames, this is the "heading". For other elements, like buttons or labels, this is the content. Whilst this attribute may be used on all elements without produc...
+---@field value number How much this progress bar is filled. It is a value in the range `[0, 1]`.
+---@field direction GuiDirection Direction of this element's layout.
+---@field style LuaStyle|string The style of this element. When read, this evaluates to a [LuaStyle](runtime:LuaStyle). For writing, it only accepts a string that specifies the textual identifier (prototype name) of the desired styl...
+---@field visible boolean Sets whether this GUI element is visible or completely hidden, taking no space in the layout.
+---@field text string The text contained in this textfield or text-box.
+---@field children_names table<number, string> Names of all the children of this element. These are the identifiers that can be used to access the child as an attribute of this element.
+---@field state boolean Is this checkbox or radiobutton checked?
+---@field player_index number Index into [LuaGameScript::players](runtime:LuaGameScript::players) specifying the player who owns this element.
+---@field sprite SpritePath The sprite to display on this sprite-button or sprite in the default state.
+---@field resize_to_sprite boolean Whether the sprite widget should resize according to the sprite in it. Defaults to `true`.
+---@field hovered_sprite SpritePath The sprite to display on this sprite-button when it is hovered.
+---@field clicked_sprite SpritePath The sprite to display on this sprite-button when it is clicked.
+---@field tooltip LocalisedString The text to display when hovering over this element. Writing `""` or `nil` will disable the tooltip.
+---@field elem_tooltip ElemID? The element tooltip to display when hovering over this element, or `nil`.
+---@field horizontal_scroll_policy ScrollPolicy Policy of the horizontal scroll bar.
+---@field vertical_scroll_policy ScrollPolicy Policy of the vertical scroll bar.
+---@field type GuiElementType The type of this GUI element.
+---@field children table<number, LuaGuiElement> The child-elements of this GUI element.
+---@field items table<number, LocalisedString> The items in this dropdown or listbox.
+---@field selected_index number The selected index for this dropdown or listbox. Returns `0` if none is selected.
+---@field quality LuaQualityPrototype? The quality to be shown in the bottom left corner of this sprite-button, or `nil` to show nothing.
+---@field number number? The number to be shown in the bottom right corner of this sprite-button, or `nil` to show nothing.
+---@field show_percent_for_small_numbers boolean Related to the number to be shown in the bottom right corner of this sprite-button. When set to `true`, numbers that are non-zero and smaller than one are shown as a percentage rather than the value. ...
+---@field location GuiLocation? The location of this widget when stored in [LuaGui::screen](runtime:LuaGui::screen). `nil` if not set or not in [LuaGui::screen](runtime:LuaGui::screen).
+---@field auto_center boolean Whether this frame auto-centers on window resize when stored in [LuaGui::screen](runtime:LuaGui::screen).
+---@field badge_text LocalisedString The text to display after the normal tab text (designed to work with numbers)
+---@field auto_toggle boolean Whether this button will automatically toggle when clicked.
+---@field toggled boolean Whether this button is currently toggled. When a button is toggled, it will use the `selected_graphical_set` and `selected_font_color` defined in its style.
+---@field game_controller_interaction defines.game_controller_interaction How this element should interact with game controllers.
+---@field position MapPosition The position this camera or minimap is focused on, if any.
+---@field surface_index number The surface index this camera or minimap is using.
+---@field zoom number The zoom this camera or minimap is using. This value must be positive.
+---@field minimap_player_index number The player index this minimap is using.
+---@field force string? The force this minimap is using, if any.
+---@field elem_type ElemType The elem type of this choose-elem-button.
+---@field elem_value (string|SignalID|PrototypeWithQuality)? The elem value of this choose-elem-button, if any. The `"signal"` type operates with [SignalID](runtime:SignalID). The `"with-quality"` types operate with [PrototypeWithQuality](runtime:PrototypeWithQ...
+---@field elem_filters PrototypeFilter? The elem filters of this choose-elem-button, if any. The compatible type of filter is determined by `elem_type`. Writing to this field does not change or clear the currently selected element.
+---@field selectable boolean Whether the contents of this text-box are selectable. Defaults to `true`.
+---@field word_wrap boolean Whether this text-box will word-wrap automatically. Defaults to `false`.
+---@field read_only boolean Whether this text-box is read-only. Defaults to `false`.
+---@field enabled boolean Whether this GUI element is enabled. Disabled GUI elements don't trigger events when clicked.
+---@field ignored_by_interaction boolean Whether this GUI element is ignored by interaction. This makes clicks on this element 'go through' to the GUI element or even the game surface below it.
+---@field locked boolean Whether this choose-elem-button can be changed by the player.
+---@field draw_vertical_lines boolean Whether this table should draw vertical grid lines.
+---@field draw_horizontal_lines boolean Whether this table should draw horizontal grid lines.
+---@field draw_horizontal_line_after_headers boolean Whether this table should draw a horizontal grid line below the first table row.
+---@field column_count number The number of columns in this table.
+---@field vertical_centering boolean Whether the content of this table should be vertically centered. Overrides [LuaStyle::column_alignments](runtime:LuaStyle::column_alignments). Defaults to `true`.
+---@field slider_value number The value of this slider element.
+---@field mouse_button_filter MouseButtonFlags The mouse button filters for this button or sprite-button.
+---@field numeric boolean Whether this textfield is limited to only numeric characters.
+---@field allow_decimal boolean Whether this textfield (when in numeric mode) allows decimal numbers.
+---@field allow_negative boolean Whether this textfield (when in numeric mode) allows negative numbers.
+---@field is_password boolean Whether this textfield displays as a password field, which renders all characters as `*`.
+---@field lose_focus_on_confirm boolean Whether this textfield loses focus after [defines.events.on_gui_confirmed](runtime:defines.events.on_gui_confirmed) is fired.
+---@field icon_selector boolean Whether this textfield or text-box was created with an icon selector.
+---@field drag_target LuaGuiElement? The `frame` that is being moved when dragging this GUI element, if any. This element needs to be a child of the `drag_target` at some level. Only top-level elements in [LuaGui::screen](runtime:LuaGui:...
+---@field selected_tab_index number? The selected tab index for this tabbed pane, if any.
+---@field tabs table<number, TabAndContent> The tabs and contents being shown in this tabbed-pane.
+---@field entity LuaEntity? The entity associated with this entity-preview, camera, minimap, if any.
+---@field anchor GuiAnchor? The anchor for this relative widget, if any. Setting `nil` clears the anchor.
+---@field tags Tags The tags associated with this LuaGuiElement.
+---@field raise_hover_events boolean Whether this element will raise [on_gui_hover](runtime:on_gui_hover) and [on_gui_leave](runtime:on_gui_leave).
+---@field switch_state SwitchState The switch state for this switch. If [LuaGuiElement::allow_none_state](runtime:LuaGuiElement::allow_none_state) is false this can't be set to `"none"`.
+---@field allow_none_state boolean Whether the `"none"` state is allowed for this switch. This can't be set to false if the current switch_state is 'none'.
+---@field left_label_caption LocalisedString The text shown for the left switch label.
+---@field left_label_tooltip LocalisedString The tooltip shown on the left switch label.
+---@field right_label_caption LocalisedString The text shown for the right switch label.
+---@field right_label_tooltip LocalisedString The tooltip shown on the right switch label.
+---@field valid boolean Is this object valid? This Lua object holds a reference to an object within the game engine. It is possible that the game-engine object is removed whilst a mod still holds the corresponding Lua object...
+---@field object_name string The class name of this object. Available even when `valid` is false. For LuaStruct objects it may also be suffixed with a dotted path to a member of the struct.
+---@field add fun(self, params: GuiAnchor): LuaGuiElement Add a new child element to this GuiElement.
+---@field clear fun(self): any Remove children of this element. Any [LuaGuiElement](runtime:LuaGuiElement) objects referring to the destroyed elements become invalid after this operation.
+---@field destroy fun(self): any Remove this element, along with its children. Any [LuaGuiElement](runtime:LuaGuiElement) objects referring to the destroyed elements become invalid after this operation. The top-level GUI elements - [...
+---@field get_mod fun(self): string The mod that owns this Gui element or `nil` if it's owned by the scenario script. This has a not-super-expensive, but non-free cost to get.
+---@field get_index_in_parent fun(self): number Gets the index that this element has in its parent element. This iterates through the children of the parent of this element, meaning this has a non-free cost to get, but is faster than doing the equi...
+---@field swap_children fun(self, number, number): any Swaps the children at the given indices in this element.
+---@field clear_items fun(self): any Removes the items in this dropdown or listbox.
+---@field get_item fun(self, number): LocalisedString Gets the item at the given index from this dropdown or listbox.
+---@field set_item fun(self, number, LocalisedString): any Sets the given string at the given index in this dropdown or listbox.
+---@field add_item fun(self, number, LocalisedString): any Inserts a string at the end or at the given index of this dropdown or listbox.
+---@field remove_item fun(self, number): any Removes the item at the given index from this dropdown or listbox.
+---@field get_slider_minimum fun(self): number Gets this sliders minimum value.
+---@field get_slider_maximum fun(self): number Gets this sliders maximum value.
+---@field set_slider_minimum_maximum fun(self, number, number): any Sets this sliders minimum and maximum values. The minimum can't be >= the maximum.
+---@field get_slider_value_step fun(self): number Gets the minimum distance this slider can move.
+---@field get_slider_discrete_values fun(self): boolean Returns whether this slider only allows discrete values.
+---@field set_slider_value_step fun(self, number): any Sets the minimum distance this slider can move. The minimum distance can't be > (max - min).
+---@field set_slider_discrete_values fun(self, boolean): any Sets whether this slider only allows discrete values.
+---@field focus fun(self): any Focuses this GUI element if possible.
+---@field scroll_to_top fun(self): any Scrolls this scroll bar to the top.
+---@field scroll_to_bottom fun(self): any Scrolls this scroll bar to the bottom.
+---@field scroll_to_left fun(self): any Scrolls this scroll bar to the left.
+---@field scroll_to_right fun(self): any Scrolls this scroll bar to the right.
+---@field scroll_to_element fun(self, LuaGuiElement, "in-view"|"top-third"): any Scrolls this scroll bar such that the specified GUI element is visible to the player.
+---@field select_all fun(self): any Selects all the text in this textbox.
+---@field select fun(self, number, number): any Selects a range of text in this textbox.
+---@field add_tab fun(self, LuaGuiElement, LuaGuiElement): any Adds the given tab and content widgets to this tabbed pane as a new tab.
+---@field remove_tab fun(self, LuaGuiElement): any Removes the given tab and its associated content from this tabbed pane. Removing a tab does not destroy the tab or the tab contents. It just removes them from the view.
+---@field force_auto_center fun(self): any Forces this frame to re-auto-center. Only works on frames stored directly in [LuaGui::screen](runtime:LuaGui::screen).
+---@field scroll_to_item fun(self, number, "in-view"|"top-third"): any Scrolls the scroll bar such that the specified listbox item is visible to the player.
+---@field bring_to_front fun(self): any Moves this GUI element to the "front" so it will draw over other elements. Only works for elements in [LuaGui::screen](runtime:LuaGui::screen).
+---@field close_dropdown fun(self): any Closes the dropdown list if this is a dropdown and it is open.
+
+---@class LuaHeatBufferPrototype
+--- Prototype of a heat buffer.
+---@field max_temperature number 
+---@field default_temperature number 
+---@field specific_heat number 
+---@field max_transfer number 
+---@field min_temperature_gradient number 
+---@field min_working_temperature number 
+---@field minimum_glow_temperature number 
+---@field connections table<number, HeatConnection> 
+---@field valid boolean Is this object valid? This Lua object holds a reference to an object within the game engine. It is possible that the game-engine object is removed whilst a mod still holds the corresponding Lua object...
+---@field object_name string The class name of this object. Available even when `valid` is false. For LuaStruct objects it may also be suffixed with a dotted path to a member of the struct.
+
+---@class LuaHeatEnergySourcePrototype
+--- Prototype of a heat energy source.
+---@field emissions_per_joule table<string, number> The table of emissions of this energy source in `pollution/Joule`, indexed by pollutant type. Multiplying it by energy consumption in `Watt` gives `pollution/second`.
+---@field render_no_network_icon boolean 
+---@field render_no_power_icon boolean 
+---@field max_temperature number 
+---@field default_temperature number 
+---@field specific_heat number 
+---@field max_transfer number 
+---@field min_temperature_gradient number 
+---@field min_working_temperature number 
+---@field minimum_glow_temperature number 
+---@field connections table<number, HeatConnection> 
+---@field heat_buffer_prototype LuaHeatBufferPrototype 
+---@field valid boolean Is this object valid? This Lua object holds a reference to an object within the game engine. It is possible that the game-engine object is removed whilst a mod still holds the corresponding Lua object...
+---@field object_name string The class name of this object. Available even when `valid` is false. For LuaStruct objects it may also be suffixed with a dotted path to a member of the struct.
+
+---@class LuaHelpers
+--- Provides various helper and utility functions. It is accessible through the global object named `helpers` in all stages (settings, prototype and runtime).
+---@field object_name string The class name of this object. Available even when `valid` is false. For LuaStruct objects it may also be suffixed with a dotted path to a member of the struct.
+---@field game_version string Current version of game
+---@field table_to_json fun(self, table): string Convert a table to a JSON string
+---@field json_to_table fun(self, string): AnyBasic Convert a JSON string to a table.
+---@field write_file fun(self, boolean, LocalisedString, string, number): any Write a file to the `script-output` folder, located in the game's [user data directory](https://wiki.factorio.com/User_data_directory). The name and file extension of the file can be specified via the...
+---@field send_udp fun(self, LocalisedString, number, number): any Send data to a UDP port on localhost for a specified player, if enabled. This must be enabled per-instance with `--enable-lua-udp`.
+---@field recv_udp fun(self, number): any Dispatch [defines.events.on_udp_packet_received](runtime:defines.events.on_udp_packet_received) events for any new packets received by the specified player or the server. This must be enabled per-inst...
+---@field remove_path fun(self, string): any Remove a file or directory in the `script-output` folder, located in the game's [user data directory](https://wiki.factorio.com/User_data_directory). Can be used to remove files created by [LuaHelpers...
+---@field direction_to_string fun(self, defines.direction): string Converts the given direction into the string version of the direction.
+---@field evaluate_expression fun(self, MathExpression, table<string, number>): number Evaluate an expression, substituting variables as provided.
+---@field encode_string fun(self, string): string Deflates and base64 encodes the given string.
+---@field decode_string fun(self, string): string Base64 decodes and inflates the given string.
+---@field parse_map_exchange_string fun(self, string): MapExchangeStringData Convert a map exchange string to map gen settings and map settings. Not available in settings and prototype stages.
+---@field check_prototype_translations fun(self): any Goes over all items, entities, tiles, recipes, technologies among other things and logs if the locale is incorrect. Also prints true/false if called from the console. Not available in settings and pro...
+---@field is_valid_sound_path fun(self, SoundPath): boolean Checks if the given SoundPath is valid. Not available in settings and prototype stages.
+---@field is_valid_sprite_path fun(self, SpritePath): boolean Checks if the given SpritePath is valid and contains a loaded sprite. The existence of the image is not checked for paths of type `file`. Not available in settings and prototype stages.
+---@field create_profiler fun(self, boolean): LuaProfiler Creates a [LuaProfiler](runtime:LuaProfiler), which is used for measuring script performance. LuaProfiler cannot be serialized. Not available in settings and prototype stages.
+---@field compare_versions fun(self, string, string): number Compares 2 version strings.
+---@field multilingual_to_lower fun(self, string): string Converts the given string to lowercase and returns it. Unlike `string.lower()`, this function supports [non-Latin characters](https://factorio.com/blog/post/fff-436).
+
+---@class LuaInserterControlBehavior : LuaGenericOnOffControlBehavior
+--- Control behavior for inserters.
+---@field circuit_set_filters boolean `true` if filters are set from circuit network
+---@field circuit_read_hand_contents boolean `true` if the contents of the inserter hand should be sent to the circuit network
+---@field circuit_hand_read_mode defines.control_behavior.inserter.hand_read_mode The hand read mode for the inserter.
+---@field circuit_set_stack_size boolean If the stack size of the inserter is set through the circuit network or not.
+---@field circuit_stack_control_signal SignalID? The signal used to set the stack size of the inserter.
+---@field valid boolean Is this object valid? This Lua object holds a reference to an object within the game engine. It is possible that the game-engine object is removed whilst a mod still holds the corresponding Lua object...
+---@field object_name string The class name of this object. Available even when `valid` is false. For LuaStruct objects it may also be suffixed with a dotted path to a member of the struct.
+
+---@class LuaInventory
+--- A storage of item stacks.
+---@field index defines.inventory? The inventory index this inventory uses, if any.
+---@field name string? Name of this inventory, if any. Names match keys of [defines.inventory](runtime:defines.inventory).
+---@field entity_owner LuaEntity? The entity that owns this inventory, if any.
+---@field player_owner LuaPlayer? The player that owns this inventory, if any.
+---@field equipment_owner LuaEquipment? The equipment that owns this inventory, if any.
+---@field mod_owner string? The mod that owns this inventory, if any.
+---@field weight Weight Gives a total weight of all items currently in this inventory.
+---@field max_weight Weight? Gives a maximum weight of items that can be inserted into this inventory.
+---@field valid boolean Is this object valid? This Lua object holds a reference to an object within the game engine. It is possible that the game-engine object is removed whilst a mod still holds the corresponding Lua object...
+---@field object_name string The class name of this object. Available even when `valid` is false. For LuaStruct objects it may also be suffixed with a dotted path to a member of the struct.
+---@field clear fun(self): any Clear this inventory of all items so that it becomes empty.
+---@field can_insert fun(self, ItemStackIdentification): boolean Can at least some items be inserted?
+---@field insert fun(self, ItemStackIdentification): number Insert items into this inventory.
+---@field remove fun(self, ItemStackIdentification): number Remove items from this inventory.
+---@field get_item_count fun(self, ItemWithQualityID): number Get the number of all or some items in this inventory.
+---@field get_item_count_filtered fun(self, ItemFilter): number Get the number of items in this inventory that match provided filter.
+---@field get_item_quality_counts fun(self, ItemID): table<string, number> Get the number of all or some items in this inventory, aggregated by quality.
+---@field is_empty fun(self): boolean Does this inventory contain nothing?
+---@field is_full fun(self): boolean Is every stack in this inventory full? Ignores stacks blocked by the current bar. For the input slots of crafting machines that allow counts larger than the item stack size, this may return true even ...
+---@field get_contents fun(self): ItemWithQualityCounts Get counts of all items in this inventory.
+---@field supports_bar fun(self): boolean Does this inventory support a bar? Bar is the draggable red thing, found for example on chests, that limits the portion of the inventory that may be manipulated by machines. "Supporting a bar" doesn't...
+---@field get_bar fun(self): number Get the current bar. This is the index at which the red area starts. Only useable if this inventory supports having a bar.
+---@field set_bar fun(self, number): any Set the current bar. Only useable if this inventory supports having a bar.
+---@field supports_filters fun(self): boolean If this inventory supports filters.
+---@field is_filtered fun(self): boolean If this inventory supports filters and has at least 1 filter set.
+---@field can_set_filter fun(self, ItemFilter, number): boolean If the given inventory slot filter can be set to the given filter.
+---@field get_filter fun(self, number): ItemFilter Gets the filter for the given item stack index.
+---@field set_filter fun(self, ItemFilter|nil, number): boolean Sets the filter for the given item stack index. Some inventory slots don't allow some filters (gun ammo can't be filtered for non-ammo).
+---@field find_item_stack fun(self, ItemWithQualityID): LuaItemStack Finds the first LuaItemStack in the inventory that matches the given item name.
+---@field find_empty_stack fun(self, ItemWithQualityID): LuaItemStack Finds the first empty stack. Filtered slots are excluded unless a filter item is given.
+---@field count_empty_stacks fun(self, boolean, boolean): number Counts the number of empty stacks.
+---@field get_insertable_count fun(self, ItemWithQualityID): number Gets the number of the given item that can be inserted into this inventory. This is a "best guess" number; things like assembling machine filtered slots, module slots, items with durability, and items...
+---@field sort_and_merge fun(self): any Sorts and merges the items in this inventory.
+---@field resize fun(self, number): any Resizes the inventory. Items in slots beyond the new capacity are deleted. Only inventories created by [LuaGameScript::create_inventory](runtime:LuaGameScript::create_inventory) can be resized.
+---@field destroy fun(self): any Destroys this inventory. Only inventories created by [LuaGameScript::create_inventory](runtime:LuaGameScript::create_inventory) can be destroyed this way.
+
+---@class LuaItem : LuaItemCommon
+--- A reference to an item with data. In contrast to LuaItemStack, this is binding to a specific item data even if it would move between entities or inventories.
+---@field type string Type of the item prototype
+---@field name string Name of the item prototype
+---@field prototype LuaItemPrototype Item prototype of this item
+---@field quality LuaQualityPrototype The quality of this item.
+---@field item_stack LuaItemStack? Object representing the item stack this item is located in right now. If its not possible to locate the item stack holding this item, a nil will be returned
+---@field valid boolean Is this object valid? This Lua object holds a reference to an object within the game engine. It is possible that the game-engine object is removed whilst a mod still holds the corresponding Lua object...
+---@field object_name string The class name of this object. Available even when `valid` is false. For LuaStruct objects it may also be suffixed with a dotted path to a member of the struct.
+
+---@class LuaItemCommon
+--- Common methods related to usage of item with data. It is useful when LuaItemStack contains item with data or in general with LuaItem as it can only point at an item with data.
+---@field is_blueprint boolean If this is a blueprint item.
+---@field is_blueprint_book boolean If this is a blueprint book item.
+---@field is_item_with_label boolean If this is an item with label item.
+---@field is_item_with_inventory boolean If this is an item with inventory item.
+---@field is_item_with_entity_data boolean If this is an item with entity data item.
+---@field is_selection_tool boolean If this is a selection tool item.
+---@field is_item_with_tags boolean If this is an item with tags item.
+---@field is_deconstruction_item boolean If this is a deconstruction tool item.
+---@field is_upgrade_item boolean If this is a upgrade item.
+---@field is_tool boolean If this is a tool item.
+---@field is_ammo boolean If this is an ammo item.
+---@field is_armor boolean If this is an armor item.
+---@field is_repair_tool boolean If this is a repair tool item.
+---@field item_number number? The unique identifier for this item, if any. Note that this ID stays the same no matter where the item is moved to.
+---@field preview_icons table<number, BlueprintSignalIcon> Icons of this blueprint item, blueprint book, deconstruction item or upgrade planner. An item that doesn't have icons returns `nil` on read and throws error on write.
+---@field grid LuaEquipmentGrid? The equipment grid of this item, if any.
+---@field owner_location ItemLocationData The location of this item if it can be found.
+---@field blueprint_snap_to_grid TilePosition? The snapping grid size in this blueprint item. `nil` if snapping is not enabled.
+---@field blueprint_position_relative_to_grid TilePosition? The offset from the absolute grid. `nil` if absolute snapping is not enabled.
+---@field blueprint_absolute_snapping boolean If absolute snapping is enabled on this blueprint item.
+---@field blueprint_description string The description for this blueprint or blueprint book
+---@field cost_to_build ItemWithQualityCounts List of raw materials required to build this blueprint.
+---@field default_icons table<number, BlueprintSignalIcon> The default icons for a blueprint item.
+---@field active_index number? The active blueprint index for this blueprint book. `nil` if this blueprint book is empty.
+---@field label string? The current label for this item, if any.
+---@field label_color Color? The current label color for this item, if any.
+---@field allow_manual_label_change boolean Whether the label for this item can be manually changed. When false the label can only be changed through the API.
+---@field entity_label string? If this is an item with entity data, get the stored entity label.
+---@field entity_color Color? If this is an item with entity data, get the stored entity color.
+---@field entity_logistic_sections LogisticSections If this is an item with entity data, get the stored logistic filters.
+---@field entity_request_from_buffers boolean If this is an item with entity data, get the stored request from buffer state.
+---@field entity_logistics_enabled boolean If this is an item with entity data, get the stored vehicle logistics enabled state.
+---@field entity_enable_logistics_while_moving boolean If this is an item with entity data, get the stored enable logistics while moving state.
+---@field entity_driver_is_gunner boolean If this is an item with entity data, get the stored driver is gunner state.
+---@field entity_auto_target_without_gunner boolean If this is an item with entity data, get the stored auto target without gunner state.
+---@field entity_auto_target_with_gunner boolean If this is an item with entity data, get the stored auto target with gunner state.
+---@field tags Tags 
+---@field custom_description LocalisedString The custom description this item-with-tags. This is shown over the normal item description if this is set to a non-empty value.
+---@field entity_filter_count number The number of entity filters this deconstruction item supports.
+---@field entity_filters table<number, ItemFilter> The entity filters for this deconstruction item. The attribute is a sparse array with the keys representing the index of the filter. All prototypes in this array must not have the `"not-deconstructabl...
+---@field tile_filter_count number The number of tile filters this deconstruction item supports.
+---@field tile_filters table<number, TileID> The tile filters for this deconstruction item. The attribute is a sparse array with the keys representing the index of the filter. Reading filters always returns an array of strings which are the tile...
+---@field entity_filter_mode defines.deconstruction_item.entity_filter_mode The blacklist/whitelist entity filter mode for this deconstruction item.
+---@field tile_filter_mode defines.deconstruction_item.tile_filter_mode The blacklist/whitelist tile filter mode for this deconstruction item.
+---@field tile_selection_mode defines.deconstruction_item.tile_selection_mode The tile selection mode for this deconstruction item.
+---@field trees_and_rocks_only boolean If this deconstruction item is set to allow trees and rocks only.
+---@field mapper_count number The current count of mappers in the upgrade item.
+---@field durability number Durability of the contained item. Automatically capped at the item's maximum durability.
+---@field ammo number Number of bullets left in the magazine.
+---@field get_inventory fun(self, defines.inventory): LuaInventory Access the inner inventory of an item.
+---@field clear_blueprint fun(self): any Clears this blueprint item.
+---@field is_blueprint_setup fun(self): boolean Is this blueprint item setup? I.e. is it a non-empty blueprint?
+---@field build_blueprint fun(self, params: defines.build_mode): table<number, LuaEntity> Build this blueprint at the given location. Built entities can be come invalid between the building of the blueprint and the function returning if by_player or raise_built is used and one of those eve...
+---@field create_blueprint fun(self, params: boolean): table<number, LuaEntity> Sets up this blueprint using the found blueprintable entities/tiles on the surface.
+---@field get_blueprint_entity_tags fun(self, number): Tags Gets the tags for the given blueprint entity index in this blueprint item.
+---@field set_blueprint_entity_tags fun(self, number, Tags): any Sets the tags on the given blueprint entity index in this blueprint item.
+---@field get_blueprint_entity_tag fun(self, number, string): AnyBasic Gets the given tag on the given blueprint entity index in this blueprint item.
+---@field set_blueprint_entity_tag fun(self, number, string, AnyBasic): any Sets the given tag on the given blueprint entity index in this blueprint item.
+---@field get_blueprint_entities fun(self): table<number, BlueprintEntity> The entities in this blueprint.
+---@field set_blueprint_entities fun(self, table<number, BlueprintEntity>): any Set new entities to be a part of this blueprint.
+---@field get_blueprint_tiles fun(self): table<number, Tile> A list of the tiles in this blueprint.
+---@field set_blueprint_tiles fun(self, table<number, Tile>): any Set specific tiles in this blueprint.
+---@field get_blueprint_entity_count fun(self): number Gets the number of entities in this blueprint item.
+---@field get_tag fun(self, string): AnyBasic Gets the tag with the given name or returns `nil` if it doesn't exist.
+---@field set_tag fun(self, AnyBasic, string): any Sets the tag with the given name and value.
+---@field remove_tag fun(self, string): boolean Removes a tag with the given name.
+---@field get_entity_filter fun(self, number): ItemFilter Gets the entity filter at the given index for this deconstruction item.
+---@field set_entity_filter fun(self, ItemFilter|nil, number): boolean Sets the entity filter at the given index for this deconstruction item.
+---@field get_tile_filter fun(self, number): string Gets the tile filter at the given index for this deconstruction item.
+---@field set_tile_filter fun(self, string|LuaTilePrototype|LuaTile|nil, number): boolean Sets the tile filter at the given index for this deconstruction item.
+---@field deconstruct_area fun(self, params: BoundingBox): any Deconstruct the given area with this deconstruction item.
+---@field cancel_deconstruct_area fun(self, params: BoundingBox): any Cancel deconstruct the given area with this deconstruction item.
+---@field clear_deconstruction_item fun(self): any Clears all settings/filters on this deconstruction item resetting it to default values.
+---@field clear_upgrade_item fun(self): any Clears all settings/filters on this upgrade item resetting it to default values.
+---@field get_mapper fun(self, number, "from"|"to"): UpgradeMapperSource|UpgradeMapperDestination Gets the filter at the given index for this upgrade item. Note that sources (`"from"` type) that are undefined will read as `{type = "item"}`, while destinations (`"to"` type) that are undefined will ...
+---@field set_mapper fun(self, number, UpgradeMapperSource|UpgradeMapperDestination|nil, "from"|"to"): any Sets the module filter at the given index for this upgrade item. In contrast to [LuaItemCommon::get_mapper](runtime:LuaItemCommon::get_mapper), indices past the upgrade item's current size are valid a...
+
+---@class LuaItemPrototype : LuaPrototypeBase
+--- Prototype of an item. For example, an item prototype can be obtained from [LuaPrototypes::item](runtime:LuaPrototypes::item) by its name: `prototypes.item["iron-plate"]`.
+---@field place_result LuaEntityPrototype? Prototype of the entity that will be created by placing this item, if any.
+---@field place_as_equipment_result LuaEquipmentPrototype? Prototype of the equipment that will be created by placing this item in an equipment grid, if any.
+---@field place_as_tile_result PlaceAsTileResult? The place-as-tile result if one is defined, if any.
+---@field stackable boolean Is this item allowed to stack at all?
+---@field stack_size number Maximum stack size of the item specified by this prototype.
+---@field fuel_category string? The fuel category, if any.
+---@field burnt_result LuaItemPrototype? The result of burning this item as fuel, if any.
+---@field fuel_value number Fuel value when burned.
+---@field fuel_acceleration_multiplier number The acceleration multiplier when this item is used as fuel in a vehicle.
+---@field fuel_top_speed_multiplier number The fuel top speed multiplier when this item is used as fuel in a vehicle.
+---@field fuel_emissions_multiplier number The emissions multiplier if this is used as fuel.
+---@field fuel_acceleration_multiplier_quality_bonus number Additional fuel acceleration multiplier per quality level.
+---@field fuel_top_speed_multiplier_quality_bonus number Additional fuel top speed multiplier per quality level.
+---@field flags ItemPrototypeFlags The flags for this item prototype.
+---@field rocket_launch_products table<number, Product> The results of launching this item in a rocket.
+---@field send_to_orbit_mode "not-sendable"|"manual"|"automated" How this item interacts when being sent to orbit.
+---@field can_be_mod_opened boolean If this item can be mod-opened.
+---@field spoil_result LuaItemPrototype? The spoil result of this item, if any
+---@field plant_result LuaEntityPrototype? The result entity when planting this item as a seed.
+---@field spoil_to_trigger_result SpoilToTriggerResult? 
+---@field destroyed_by_dropping_trigger table<number, TriggerItem> 
+---@field weight Weight Weight of this item. More information on how item weight is determined can be found on its [auxiliary page](runtime:item-weight).
+---@field ingredient_to_weight_coefficient number 
+---@field fuel_glow_color Color? 
+---@field default_import_location LuaSpaceLocationPrototype 
+---@field factoriopedia_alternative LuaItemPrototype? An alternative prototype that will be used to display info about this prototype in Factoriopedia.
+---@field moved_to_hub_when_building boolean 
+---@field ammo_category LuaAmmoCategoryPrototype? 
+---@field magazine_size number? Size of full magazine.
+---@field reload_time number? Amount of extra time (in ticks) it takes to reload the weapon after depleting the magazine.
+---@field equipment_grid LuaEquipmentGridPrototype? The prototype of this armor's equipment grid, if any.
+---@field resistances table<string, Resistance> Resistances of this armor item, if any, indexed by damage type name.
+---@field collision_box BoundingBox? The collision box used by character entities when wearing this armor.
+---@field drawing_box BoundingBox? The drawing box used by character entities when wearing this armor.
+---@field provides_flight boolean? If this armor provides flight to character entities when worm.
+---@field capsule_action CapsuleAction? The capsule action for this capsule item prototype.
+---@field radius_color Color? 
+---@field attack_parameters AttackParameters? The gun attack parameters.
+---@field inventory_size number? The main inventory size for item-with-inventory-prototype.
+---@field item_filters table<number, LuaItemPrototype> 
+---@field item_group_filters table<number, LuaGroup> 
+---@field item_subgroup_filters table<number, LuaGroup> 
+---@field filter_mode PrototypeFilterMode? The filter mode used by this item with inventory.
+---@field localised_filter_message LocalisedString? The localised string used when the player attempts to put items into this item with inventory that aren't allowed.
+---@field default_label_color Color? The default label color used for this item with label, if any.
+---@field draw_label_for_cursor_render boolean? If true, and this item with label has a label it is drawn in place of the normal number when held in the cursor.
+---@field speed number? The repairing speed if this is a repairing tool.
+---@field module_effects ModuleEffects? Effects of this module.
+---@field category string? The name of a [LuaModuleCategoryPrototype](runtime:LuaModuleCategoryPrototype). Used when upgrading modules: Ctrl + click modules into an entity and it will replace lower tier modules of the same cate...
+---@field tier number? Tier of the module inside its category. Used when upgrading modules: Ctrl + click modules into an entity and it will replace lower tier modules with higher tier modules if they have the same category.
+---@field requires_beacon_alt_mode boolean? 
+---@field beacon_tint table<number, Color> 
+---@field rails table<number, LuaEntityPrototype> Prototypes of all rails possible to be used by this rail planner prototype.
+---@field support LuaEntityPrototype? The rail support used by this rail planner.
+---@field manual_length_limit number? 
+---@field always_include_tiles boolean? If tiles area always included when doing selection with this selection tool prototype.
+---@field skip_fog_of_war boolean? If this selection tool skips things covered by fog of war.
+---@field entity_filter_slots number? The number of entity filters this deconstruction item has.
+---@field tile_filter_slots number? The number of tile filters this deconstruction item has.
+---@field durability_description_key string? The durability message key used when displaying the durability of this tool.
+---@field factoriopedia_durability_description_key string? The durability message key used when displaying the durability of this tool in Factoriopedia.
+---@field durability_description_value string? The durability message value used when displaying the durability of this tool.
+---@field infinite boolean? If this tool item has infinite durability.
+---@field trigger TriggerItem? 
+---@field surface LuaSurfacePrototype? 
+---@field create_electric_network boolean? 
+---@field tiles table<number, SpacePlatformTileDefinition> 
+---@field initial_items table<number, ItemProduct> 
+---@field valid boolean Is this object valid? This Lua object holds a reference to an object within the game engine. It is possible that the game-engine object is removed whilst a mod still holds the corresponding Lua object...
+---@field object_name string The class name of this object. Available even when `valid` is false. For LuaStruct objects it may also be suffixed with a dotted path to a member of the struct.
+---@field has_flag fun(self, ItemPrototypeFlag): boolean Test whether this item prototype has a certain flag set.
+---@field get_spoil_ticks fun(self, QualityID): number The number of ticks before this item spoils, or `0` if it does not spoil.
+---@field get_ammo_type fun(self, "default"|"player"|"turret"|"vehicle"): AmmoType The type of this ammo prototype.
+---@field get_inventory_size_bonus fun(self, QualityID): number The inventory size bonus for this armor prototype.
+---@field get_module_effects fun(self, QualityID): ModuleEffects Effects of this module at the specified quality.
+---@field get_selection_border_color fun(self, defines.selection_mode): Color The color used when doing normal selection with this selection tool prototype.
+---@field get_selection_mode_flags fun(self, defines.selection_mode): SelectionModeFlags Flags that affect which entities will be selected.
+---@field get_cursor_box_type fun(self, defines.selection_mode): CursorBoxRenderType 
+---@field get_entity_filter_mode fun(self, defines.selection_mode): PrototypeFilterMode The entity filter mode used by this selection tool.
+---@field get_tile_filter_mode fun(self, defines.selection_mode): PrototypeFilterMode The tile filter mode used by this selection tool.
+---@field get_entity_filters fun(self, defines.selection_mode): table<number, LuaEntityPrototype> The entity filters used by this selection tool.
+---@field get_entity_type_filters fun(self, defines.selection_mode): table<string, true> The entity type filters used by this selection tool indexed by entity type. The boolean value is meaningless and is used to allow easy lookup if a type exists in the dictionary.
+---@field get_tile_filters fun(self, defines.selection_mode): table<number, LuaTilePrototype> The tile filters used by this selection tool.
+---@field get_durability fun(self, QualityID): number The durability of this tool item prototype.
+
+---@class LuaItemStack : LuaItemCommon
+--- A reference to an item and count owned by some external entity. In most instances this is a simple reference as in: it points at a specific slot in an inventory and not the item in the slot. In the in...
+---@field valid_for_read boolean Is this valid for reading? Differs from the usual `valid` in that `valid` will be `true` even if the item stack is blank but the entity that holds it is still valid.
+---@field prototype LuaItemPrototype Prototype of the item held in this stack.
+---@field name string Prototype name of the item held in this stack.
+---@field type string Type of the item prototype.
+---@field count number Number of items in this stack.
+---@field health number How much health the item has, as a number in range `[0, 1]`.
+---@field quality LuaQualityPrototype The quality of this item.
+---@field spoil_tick MapTick The tick this item spoils, or `0` if it does not spoil. When writing, setting to anything < the current game tick will spoil the item instantly.
+---@field spoil_percent number The percent spoiled this item is if it spoils. `0` in the case of the item not spoiling.
+---@field item LuaItem? If the item has additional data, returns LuaItem pointing at the extra data, otherwise returns nil.
+---@field is_module boolean If this is a module
+---@field valid boolean Is this object valid? This Lua object holds a reference to an object within the game engine. It is possible that the game-engine object is removed whilst a mod still holds the corresponding Lua object...
+---@field object_name string The class name of this object. Available even when `valid` is false. For LuaStruct objects it may also be suffixed with a dotted path to a member of the struct.
+---@field add_ammo fun(self, number): any Add ammo to this ammo item.
+---@field drain_ammo fun(self, number): any Remove ammo from this ammo item.
+---@field add_durability fun(self, number): any Add durability to this tool item.
+---@field drain_durability fun(self, number): any Remove durability from this tool item.
+---@field use_capsule fun(self, LuaEntity, MapPosition): table<number, LuaEntity> Use the capsule item with the entity as the source, targeting the given position.
+---@field can_set_stack fun(self, ItemStackIdentification): boolean Would a call to [LuaItemStack::set_stack](runtime:LuaItemStack::set_stack) succeed?
+---@field set_stack fun(self, ItemStackIdentification): boolean Set this item stack to another item stack.
+---@field transfer_stack fun(self, number, ItemStackIdentification): boolean Transfers the given item stack into this item stack.
+---@field export_stack fun(self): string Export a supported item (blueprint, blueprint-book, deconstruction-planner, upgrade-planner, item-with-tags) to a string.
+---@field import_stack fun(self, string): number Import a supported item (blueprint, blueprint-book, deconstruction-planner, upgrade-planner, item-with-tags) from a string.
+---@field swap_stack fun(self, LuaItemStack): boolean Swaps this item stack with the given item stack if allowed.
+---@field clear fun(self): any Clear this item stack.
+---@field create_grid fun(self): LuaEquipmentGrid Creates the equipment grid for this item if it doesn't exist and this is an item-with-entity-data that supports equipment grids.
+---@field spoil fun(self): any Spoils this item if the item can spoil.
+
+---@class LuaLampControlBehavior : LuaGenericOnOffControlBehavior
+--- Control behavior for lamps.
+---@field use_colors boolean `true` if the lamp should set the color from the circuit network signals.
+---@field color_mode defines.control_behavior.lamp.color_mode 
+---@field red_signal SignalID? 
+---@field green_signal SignalID? 
+---@field blue_signal SignalID? 
+---@field rgb_signal SignalID? 
+---@field color Color? The color the lamp is showing, if any.
+---@field valid boolean Is this object valid? This Lua object holds a reference to an object within the game engine. It is possible that the game-engine object is removed whilst a mod still holds the corresponding Lua object...
+---@field object_name string The class name of this object. Available even when `valid` is false. For LuaStruct objects it may also be suffixed with a dotted path to a member of the struct.
+
+---@class LuaLazyLoadedValue
+--- A lazily loaded value. For performance reasons, we sometimes return a custom lazily-loaded value type instead of the native Lua value. This custom type lazily constructs the necessary value when [LuaL...
+---@field valid boolean Is this object valid? This Lua object holds a reference to an object within the game engine. It is possible that the game-engine object is removed whilst a mod still holds the corresponding Lua object...
+---@field object_name string The class name of this object. Available even when `valid` is false. For LuaStruct objects it may also be suffixed with a dotted path to a member of the struct.
+---@field get fun(self): Any Gets the value of this lazy loaded value.
+
+---@class LuaLoaderControlBehavior : LuaGenericOnOffControlBehavior
+--- Control behavior for loaders.
+---@field circuit_set_filters boolean `true` if filters are set from circuit network
+---@field circuit_read_transfers boolean `true` if the transfers between loader's belt and container should be pulsed to the circuit network
+---@field valid boolean Is this object valid? This Lua object holds a reference to an object within the game engine. It is possible that the game-engine object is removed whilst a mod still holds the corresponding Lua object...
+---@field object_name string The class name of this object. Available even when `valid` is false. For LuaStruct objects it may also be suffixed with a dotted path to a member of the struct.
+
+---@class LuaLogisticCell
+--- Logistic cell of a particular [LuaEntity](runtime:LuaEntity). A "Logistic Cell" is the given name for settings and properties used by what would normally be seen as a "Roboport". A logistic cell howev...
+---@field logistic_radius number Logistic radius of this cell.
+---@field logistics_connection_distance number Logistic connection distance of this cell.
+---@field construction_radius number Construction radius of this cell.
+---@field stationed_logistic_robot_count number Number of stationed logistic robots in this cell.
+---@field stationed_construction_robot_count number Number of stationed construction robots in this cell.
+---@field mobile boolean `true` if this is a mobile cell. The logistic cell created by roboport equipment considered is mobile.
+---@field transmitting boolean `true` if this cell is active.
+---@field charge_approach_distance number Radius at which the robots hover when waiting to be charged.
+---@field charging_robot_count number Number of robots currently charging.
+---@field to_charge_robot_count number Number of robots waiting to charge.
+---@field owner LuaEntity This cell's owner.
+---@field logistic_network LuaLogisticNetwork? The network that owns this cell, if any.
+---@field neighbours table<number, LuaLogisticCell> Neighbouring cells.
+---@field charging_robots table<number, LuaEntity> Robots currently being charged.
+---@field to_charge_robots table<number, LuaEntity> Robots waiting to charge.
+---@field valid boolean Is this object valid? This Lua object holds a reference to an object within the game engine. It is possible that the game-engine object is removed whilst a mod still holds the corresponding Lua object...
+---@field object_name string The class name of this object. Available even when `valid` is false. For LuaStruct objects it may also be suffixed with a dotted path to a member of the struct.
+---@field is_in_logistic_range fun(self, MapPosition): boolean Is a given position within the logistic range of this cell?
+---@field is_in_construction_range fun(self, MapPosition): boolean Is a given position within the construction range of this cell?
+---@field is_neighbour_with fun(self, LuaLogisticCell): boolean Are two cells neighbours?
+
+---@class LuaLogisticContainerControlBehavior : LuaControlBehavior
+--- Control behavior for logistic chests.
+---@field circuit_exclusive_mode_of_operation defines.control_behavior.logistic_container.exclusive_mode The circuit mode of operations for the logistic container. Can only be set on containers whose [logistic_mode](runtime:LuaEntityPrototype::logistic_mode) is set to `"requester"` or `"buffer"`.
+---@field circuit_condition_enabled boolean Whether the circuit condition is in effect
+---@field circuit_condition CircuitConditionDefinition The circuit condition for the logistic container.
+---@field valid boolean Is this object valid? This Lua object holds a reference to an object within the game engine. It is possible that the game-engine object is removed whilst a mod still holds the corresponding Lua object...
+---@field object_name string The class name of this object. Available even when `valid` is false. For LuaStruct objects it may also be suffixed with a dotted path to a member of the struct.
+
+---@class LuaLogisticNetwork
+--- A single logistic network of a given force on a given surface.
+---@field network_id number The unique logistic network ID.
+---@field custom_name string? The custom logistic network name set by the player or by script, if any.
+---@field force LuaForce The force this logistic network belongs to.
+---@field available_logistic_robots number Number of logistic robots available for a job.
+---@field all_logistic_robots number The total number of logistic robots in the network (idle and active + in roboports).
+---@field available_construction_robots number Number of construction robots available for a job.
+---@field all_construction_robots number The total number of construction robots in the network (idle and active + in roboports).
+---@field robot_limit number Maximum number of robots the network can work with. Currently only used for the personal roboport.
+---@field cells table<number, LuaLogisticCell> All cells in this network.
+---@field providers table<number, LuaEntity> All entities that have logistic provider points in this network.
+---@field empty_providers table<number, LuaEntity> All entities that have empty logistic provider points in this network.
+---@field requesters table<number, LuaEntity> All entities that have logistic requester points in this network.
+---@field storages table<number, LuaEntity> All entities that have logistic storage points in this network.
+---@field logistic_members table<number, LuaEntity> All other entities that have logistic points in this network (inserters mostly).
+---@field provider_points table<number, LuaLogisticPoint> All things that have provider points in this network.
+---@field passive_provider_points table<number, LuaLogisticPoint> All passive provider points in this network.
+---@field active_provider_points table<number, LuaLogisticPoint> All active provider points in this network.
+---@field empty_provider_points table<number, LuaLogisticPoint> All things that have empty provider points in this network.
+---@field requester_points table<number, LuaLogisticPoint> All things that have requester points in this network.
+---@field storage_points table<number, LuaLogisticPoint> All things that have storage points in this network.
+---@field robots table<number, LuaEntity> All robots in this logistic network.
+---@field construction_robots table<number, LuaEntity> All construction robots in this logistic network.
+---@field logistic_robots table<number, LuaEntity> All logistic robots in this logistic network.
+---@field valid boolean Is this object valid? This Lua object holds a reference to an object within the game engine. It is possible that the game-engine object is removed whilst a mod still holds the corresponding Lua object...
+---@field object_name string The class name of this object. Available even when `valid` is false. For LuaStruct objects it may also be suffixed with a dotted path to a member of the struct.
+---@field get_item_count fun(self, ItemWithQualityID, "storage"|"providers"): number Count given or all items in the network or given members.
+---@field get_contents fun(self, "storage"|"providers"): ItemWithQualityCounts Get item counts for the entire network, similar to how [LuaInventory::get_contents](runtime:LuaInventory::get_contents) does.
+---@field remove_item fun(self, ItemStackIdentification, "active-provider"|"passive-provider"|"buffer"|"storage"): number Remove items from the logistic network. This will actually remove the items from some logistic chests.
+---@field insert fun(self, ItemStackIdentification, "storage"|"storage-empty"|"storage-empty-slot"|"requester"): number Insert items into the logistic network. This will actually insert the items into some logistic chests.
+---@field find_cell_closest_to fun(self, MapPosition): LuaLogisticCell Find logistic cell closest to a given position.
+---@field select_pickup_point fun(self, params: boolean): LuaLogisticPoint Find the 'best' logistic point with this item ID and from the given position or from given chest type.
+---@field select_drop_point fun(self, params: "storage"|"storage-empty"|"storage-empty-slot"|"requester"): LuaLogisticPoint Find a logistic point to drop the specific item stack.
+---@field can_satisfy_request fun(self, number, boolean, ItemWithQualityID): boolean Can the network satisfy a request for a given item and count.
+---@field get_supply_counts fun(self, ItemWithQualityID): LogisticsNetworkSupplyCounts Get the amount of items of the given type indexed by the storage member.
+---@field get_supply_points fun(self, ItemWithQualityID): LogisticsNetworkSupplyPoints Gets the logistic points with of the given type indexed by the storage member.
+
+---@class LuaLogisticPoint
+--- Logistic point of a particular [LuaEntity](runtime:LuaEntity). A "Logistic point" is the name given for settings and properties used by requester, provider, and storage points in a given logistic netw...
+---@field owner LuaEntity The [LuaEntity](runtime:LuaEntity) owner of this LuaLogisticPoint.
+---@field logistic_network LuaLogisticNetwork 
+---@field logistic_member_index defines.logistic_member_index The Logistic member index of this logistic point.
+---@field filters table<number, CompiledLogisticFilter> The logistic filters for this logistic point, if this uses any. The returned array will always have an entry for each filter and will be indexed in sequence when not `nil`.
+---@field mode defines.logistic_mode The logistic mode.
+---@field force LuaForce The force of this logistic point. This will always be the same as the [LuaLogisticPoint::owner](runtime:LuaLogisticPoint::owner) force.
+---@field targeted_items_pickup ItemWithQualityCounts Items targeted to be picked up from this logistic point by robots.
+---@field targeted_items_deliver ItemWithQualityCounts Items targeted to be dropped off into this logistic point by robots.
+---@field exact boolean If this logistic point is using the exact mode. In exact mode robots never over-deliver requests.
+---@field trash_not_requested boolean Whether this logistic point is set to trash unrequested items.
+---@field enabled boolean Whether this logistic point is active, related to disabling logistics on player/spidertron. When the logistic point is disabled it won't request and auto trash will do nothing.
+---@field sections table<number, LuaLogisticSection> All logistic sections of this logistic point.
+---@field sections_count number Amount of logistic sections this logistic point has.
+---@field valid boolean Is this object valid? This Lua object holds a reference to an object within the game engine. It is possible that the game-engine object is removed whilst a mod still holds the corresponding Lua object...
+---@field object_name string The class name of this object. Available even when `valid` is false. For LuaStruct objects it may also be suffixed with a dotted path to a member of the struct.
+---@field add_section fun(self, string): LuaLogisticSection Adds a new logistic section to this logistic point if possible.
+---@field remove_section fun(self, number): boolean Removes the given logistic section if possible. Removal may fail if the section index is out of range or the section is not [manual](runtime:LuaLogisticSection::is_manual).
+---@field get_section fun(self, number): LuaLogisticSection Gets section on the selected index, if it exists
+
+---@class LuaLogisticSection
+--- Logistic section of a particular [LuaLogisticPoint](runtime:LuaLogisticPoint) or [LuaConstantCombinatorControlBehavior](runtime:LuaConstantCombinatorControlBehavior).
+---@field owner LuaEntity The [LuaEntity](runtime:LuaEntity) owner of this LuaLogisticSection.
+---@field index number The section index of this section.
+---@field filters table<number, LogisticFilter> The logistic filters for this section. This can only be written to when the section [is manual](runtime:LuaLogisticSection::is_manual).
+---@field filters_count number Amount of filters this section has
+---@field group string The group this section belongs to. An empty string when in no group. This can only be written to when the section [is manual](runtime:LuaLogisticSection::is_manual).
+---@field type defines.logistic_section_type The type of this logistic section. Sections that are not manual are controlled by game itself and may not be allowed to be changed by script.
+---@field is_manual boolean Shortcut to check whether [LuaLogisticSection::type](runtime:LuaLogisticSection::type) is equal to [manual](runtime:defines.logistic_section_type.manual).
+---@field active boolean Whether this section is active. This can only be written to when the section [is manual](runtime:LuaLogisticSection::is_manual).
+---@field multiplier number Multiplier applied to all filters before they are used by game. This can only be written to when the section [is manual](runtime:LuaLogisticSection::is_manual).
+---@field valid boolean Is this object valid? This Lua object holds a reference to an object within the game engine. It is possible that the game-engine object is removed whilst a mod still holds the corresponding Lua object...
+---@field object_name string The class name of this object. Available even when `valid` is false. For LuaStruct objects it may also be suffixed with a dotted path to a member of the struct.
+---@field set_slot fun(self, LogisticFilter, LogisticFilterIndex): LogisticFilterIndex Sets logistic request and auto-trash slot to the given value. This will silently fail if personal logistics are not researched yet. This can only be called when the section [is manual](runtime:LuaLogi...
+---@field get_slot fun(self, LogisticFilterIndex): LogisticFilter Gets current settings of logistic request and auto-trash from the given slot.
+---@field clear_slot fun(self, LogisticFilterIndex): any Clears the logistic request and auto-trash from the given slot. This can only be called when the section [is manual](runtime:LuaLogisticSection::is_manual).
+
+---@class LuaLogisticSections
+--- Logistic sections of an entity.
+---@field sections table<number, LuaLogisticSection> All logistic sections of this entity.
+---@field sections_count number Amount of logistic sections this entity has.
+---@field valid boolean Is this object valid? This Lua object holds a reference to an object within the game engine. It is possible that the game-engine object is removed whilst a mod still holds the corresponding Lua object...
+---@field object_name string The class name of this object. Available even when `valid` is false. For LuaStruct objects it may also be suffixed with a dotted path to a member of the struct.
+---@field add_section fun(self, string): LuaLogisticSection Adds a new logistic section if possible.
+---@field remove_section fun(self, number): boolean Removes the given logistic section if possible. Removal may fail if the section index is out of range or the section is not [manual](runtime:LuaLogisticSection::is_manual).
+---@field get_section fun(self, number): LuaLogisticSection Gets section on the selected index, if it exists.
+
+---@class LuaMiningDrillControlBehavior : LuaGenericOnOffControlBehavior
+--- Control behavior for mining drills.
+---@field circuit_read_resources boolean `true` if this drill should send the resources in the field to the circuit network. Which resources depends on [LuaMiningDrillControlBehavior::resource_read_mode](runtime:LuaMiningDrillControlBehavior...
+---@field resource_read_mode defines.control_behavior.mining_drill.resource_read_mode If the mining drill should send just the resources in its area or the entire field it's on to the circuit network.
+---@field resource_read_targets table<number, LuaEntity> The resource entities that the mining drill will send information about to the circuit network or an empty array.
+---@field valid boolean Is this object valid? This Lua object holds a reference to an object within the game engine. It is possible that the game-engine object is removed whilst a mod still holds the corresponding Lua object...
+---@field object_name string The class name of this object. Available even when `valid` is false. For LuaStruct objects it may also be suffixed with a dotted path to a member of the struct.
+
+---@class LuaModData : LuaPrototypeBase
+--- Arbitrary data provided by mods.
+---@field data_type string 
+---@field data table<string, AnyBasic> Provides full data of this prototype.
+---@field valid boolean Is this object valid? This Lua object holds a reference to an object within the game engine. It is possible that the game-engine object is removed whilst a mod still holds the corresponding Lua object...
+---@field object_name string The class name of this object. Available even when `valid` is false. For LuaStruct objects it may also be suffixed with a dotted path to a member of the struct.
+---@field get fun(self, string): AnyBasic Provides partial access to the data.
+
+---@class LuaModSettingPrototype : LuaPrototypeBase
+--- Prototype of a mod setting.
+---@field mod string The mod that owns this setting.
+---@field setting_type "startup"|"runtime-global"|"runtime-per-user" 
+---@field default_value boolean|number|number|string|Color The default value of this setting.
+---@field minimum_value (number|number)? The minimum value for this setting. `nil` if this setting type doesn't support a minimum.
+---@field maximum_value (number|number)? The maximum value for this setting. `nil` if this setting type doesn't support a maximum.
+---@field allowed_values (table<number, string>|table<number, number>|table<number, number>)? The allowed values for this setting. `nil` if this setting doesn't use the a fixed set of values.
+---@field allow_blank boolean? Whether this string setting allows blank values. `nil` if not a string setting.
+---@field auto_trim boolean? Whether this string setting auto-trims values. `nil` if not a string setting
+---@field valid boolean Is this object valid? This Lua object holds a reference to an object within the game engine. It is possible that the game-engine object is removed whilst a mod still holds the corresponding Lua object...
+---@field object_name string The class name of this object. Available even when `valid` is false. For LuaStruct objects it may also be suffixed with a dotted path to a member of the struct.
+
+---@class LuaModuleCategoryPrototype : LuaPrototypeBase
+--- Prototype of a module category.
+---@field valid boolean Is this object valid? This Lua object holds a reference to an object within the game engine. It is possible that the game-engine object is removed whilst a mod still holds the corresponding Lua object...
+---@field object_name string The class name of this object. Available even when `valid` is false. For LuaStruct objects it may also be suffixed with a dotted path to a member of the struct.
+
+---@class LuaNamedNoiseExpression : LuaPrototypeBase
+--- Prototype of a named noise expression.
+---@field intended_property string Name of the property that this expression is intended to provide a value for, if any.
+---@field expression string The expression itself.
+---@field valid boolean Is this object valid? This Lua object holds a reference to an object within the game engine. It is possible that the game-engine object is removed whilst a mod still holds the corresponding Lua object...
+---@field object_name string The class name of this object. Available even when `valid` is false. For LuaStruct objects it may also be suffixed with a dotted path to a member of the struct.
+
+---@class LuaNamedNoiseFunction : LuaPrototypeBase
+--- Prototype of a named noise function.
+---@field expression string 
+---@field valid boolean Is this object valid? This Lua object holds a reference to an object within the game engine. It is possible that the game-engine object is removed whilst a mod still holds the corresponding Lua object...
+---@field object_name string The class name of this object. Available even when `valid` is false. For LuaStruct objects it may also be suffixed with a dotted path to a member of the struct.
+
+---@class LuaParticlePrototype : LuaPrototypeBase
+--- Prototype of an optimized particle.
+---@field regular_trigger_effect TriggerEffectItem 
+---@field ended_in_water_trigger_effect TriggerEffectItem 
+---@field ended_on_ground_trigger_effect TriggerEffectItem 
+---@field render_layer RenderLayer 
+---@field render_layer_when_on_ground RenderLayer 
+---@field fade_out_time number 
+---@field life_time number 
+---@field regular_trigger_effect_frequency number 
+---@field movement_modifier_when_on_ground number 
+---@field movement_modifier number 
+---@field vertical_acceleration number 
+---@field mining_particle_frame_speed number 
+---@field valid boolean Is this object valid? This Lua object holds a reference to an object within the game engine. It is possible that the game-engine object is removed whilst a mod still holds the corresponding Lua object...
+---@field object_name string The class name of this object. Available even when `valid` is false. For LuaStruct objects it may also be suffixed with a dotted path to a member of the struct.
+
+---@class LuaPermissionGroup
+--- A permission group that defines what players in this group are allowed to do.
+---@field name string The name of this group. Setting the name to `nil` or an empty string sets the name to the default value.
+---@field players table<number, LuaPlayer> The players in this group.
+---@field group_id number The group ID
+---@field valid boolean Is this object valid? This Lua object holds a reference to an object within the game engine. It is possible that the game-engine object is removed whilst a mod still holds the corresponding Lua object...
+---@field object_name string The class name of this object. Available even when `valid` is false. For LuaStruct objects it may also be suffixed with a dotted path to a member of the struct.
+---@field add_player fun(self, PlayerIdentification): boolean Adds the given player to this group.
+---@field remove_player fun(self, PlayerIdentification): boolean Removes the given player from this group.
+---@field allows_action fun(self, defines.input_action): boolean Whether this group allows the given action.
+---@field set_allows_action fun(self, defines.input_action, boolean): boolean Sets whether this group allows the performance the given action.
+---@field destroy fun(self): boolean Destroys this group.
+
+---@class LuaPermissionGroups
+--- All permission groups.
+---@field groups table<number, LuaPermissionGroup> All of the permission groups.
+---@field valid boolean Is this object valid? This Lua object holds a reference to an object within the game engine. It is possible that the game-engine object is removed whilst a mod still holds the corresponding Lua object...
+---@field object_name string The class name of this object. Available even when `valid` is false. For LuaStruct objects it may also be suffixed with a dotted path to a member of the struct.
+---@field create_group fun(self, string): LuaPermissionGroup Creates a new permission group.
+---@field get_group fun(self, string|number): LuaPermissionGroup Gets the permission group with the given name or group ID.
+
+---@class LuaPlanet
+--- The runtime values of a planet
+---@field name string The planets name.
+---@field prototype LuaSpaceLocationPrototype 
+---@field surface LuaSurface? The surface for this planet if one currently exists. Planets do not default generate their surface. [LuaPlanet::create_surface](runtime:LuaPlanet::create_surface) can be used to force the surface to e...
+---@field valid boolean Is this object valid? This Lua object holds a reference to an object within the game engine. It is possible that the game-engine object is removed whilst a mod still holds the corresponding Lua object...
+---@field object_name string The class name of this object. Available even when `valid` is false. For LuaStruct objects it may also be suffixed with a dotted path to a member of the struct.
+---@field create_surface fun(self): LuaSurface Creates the associated surface if one doesn't already exist.
+---@field associate_surface fun(self, SurfaceIdentification): any Associates the given surface with this planet. Surface must not already be associated with a planet and the planet must not already have an associated surface. Planet must not be using [entities_requi...
+---@field reset_map_gen_settings fun(self): any Resets the map gen settings on this planet to the default from-prototype state.
+---@field get_space_platforms fun(self, ForceID): table<number, LuaSpacePlatform> Gets the built space platforms orbiting this planet on the given force. Note, this does not include platforms that have not yet been built.
+
+---@class LuaPlayer : LuaControl
+--- A player in the game. Pay attention that a player may or may not have a character, which is the [LuaEntity](runtime:LuaEntity) of the little guy running around the world doing things.
+---@field physical_surface LuaSurface The surface this player's physical controller is on.
+---@field physical_surface_index number Unique ID associated with the surface this player's physical controller is currently on.
+---@field physical_position MapPosition The current position of this player's physical controller.
+---@field physical_vehicle LuaEntity? The current vehicle of this player's physical controller.
+---@field character LuaEntity? The character attached to this player, if any. Returns `nil` when the player is disconnected (see [LuaPlayer::connected](runtime:LuaPlayer::connected)).
+---@field cutscene_character LuaEntity? When in a cutscene; the character this player would be using once the cutscene is over, if any. Returns `nil` when the player is disconnected (see [LuaPlayer::connected](runtime:LuaPlayer::connected))...
+---@field index number This player's index in [LuaGameScript::players](runtime:LuaGameScript::players) (unique ID). It is assigned when a player is created, and remains so (even when the player is not [connected](runtime:Lu...
+---@field gui LuaGui 
+---@field opened_self boolean `true` if the player opened itself. I.e. if they opened the character or god-controller GUI.
+---@field controller_type defines.controllers 
+---@field physical_controller_type defines.controllers The player's "physical" controller. When a player is in the remote controller, this specifies the controller they will return to. When the player is not in the remote controller, this is equivalent to...
+---@field stashed_controller_type defines.controllers? The stashed controller type, if any. This is mainly useful when a player is in the map editor.
+---@field spidertron_remote_selection table<number, LuaEntity> All SpiderVehicles currently selected by the player, if they are holding a spidertron remote.
+---@field zoom number The current player controller's zoom level. Must be positive. The baseline zoom level is 1. Values greater than 1 will zoom in closer to the world and values between 0 and 1 will zoom out away from th...
+---@field zoom_limits ZoomLimits The player's current controller's zoom limits. Reading this field creates a copy, so modifying the returned table's fields directly will not alter the player's zoom limits. To change the zoom limits f...
+---@field centered_on LuaEntity? The entity being centered on in remote view. When writing, the player will be switched to remote view (if not already in it) and centered on the given entity.
+---@field game_view_settings GameViewSettings The player's game view settings.
+---@field minimap_enabled boolean `true` if the minimap is visible.
+---@field color Color The color associated with the player. This will be used to tint the player's character as well as their buildings and vehicles.
+---@field chat_color Color The color used when this player talks in game.
+---@field name string The player's username.
+---@field tag string The tag that is shown after the player in chat, on the map and above multiplayer selection rectangles.
+---@field connected boolean `true` if the player is currently connected to the game.
+---@field admin boolean `true` if the player is an admin. Trying to change player admin status from the console when you aren't an admin does nothing.
+---@field entity_copy_source LuaEntity? The source entity used during entity settings copy-paste, if any.
+---@field afk_time number How many ticks since the last action of this player.
+---@field online_time number How many ticks did this player spend playing this save (all sessions combined).
+---@field last_online number At what tick this player was last online.
+---@field permission_group LuaPermissionGroup? The permission group this player is part of, if any.
+---@field mod_settings table<string, ModSetting> The current per-player settings for the this player, indexed by prototype name. Returns the same structure as [LuaSettings::get_player_settings](runtime:LuaSettings::get_player_settings). This table b...
+---@field ticks_to_respawn number? The number of ticks until this player will respawn. `nil` if this player is not waiting to respawn. Set to `nil` to immediately respawn the player. Set to any positive value to trigger the respawn sta...
+---@field display_resolution DisplayResolution The display resolution for this player. During [on_player_created](runtime:on_player_created), this attribute will always return a resolution of `{width=1920, height=1080}`. To get the actual resoluti...
+---@field display_scale number The display scale for this player. During [on_player_created](runtime:on_player_created), this attribute will always return a scale of `1`. To get the actual scale, listen to the [on_player_display_sc...
+---@field display_density_scale number The display density scale for this player. The display density scale is the factor of [LuaPlayer::display_scale](runtime:LuaPlayer::display_scale) that is determined by the physical DPI of the screen ...
+---@field locale string The active locale for this player. During [on_player_created](runtime:on_player_created), this attribute will be `en`. To get the actual value, listen to the [on_player_locale_changed](runtime:on_play...
+---@field blueprint_to_setup LuaItemStack The item stack containing a blueprint to be setup.
+---@field blueprints table<number, LuaRecord> Records contained in the player's blueprint library.
+---@field render_mode defines.render_mode The render mode of the player, like map or zoom to world.
+---@field input_method defines.input_method The input method of the player, mouse and keyboard or game controller
+---@field spectator boolean If `true`, zoom-to-world noise effect will be disabled and environmental sounds will be based on zoom-to-world view instead of position of player's character.
+---@field show_on_map boolean If `true`, circle and name of given player is rendered on the map/chart.
+---@field remove_unfiltered_items boolean If items not included in this map editor infinity inventory filters should be removed.
+---@field infinity_inventory_filters table<number, InfinityInventoryFilter> The filters for this map editor infinity inventory settings.
+---@field auto_sort_main_inventory boolean If the main inventory will be auto sorted.
+---@field hand_location ItemStackLocation? The original location of the item in the cursor, marked with a hand. `nil` if the cursor stack is empty. When writing, the specified inventory slot must be empty and the cursor stack must not be empty...
+---@field cursor_stack_temporary boolean Returns true if the current item stack in cursor will be destroyed after clearing the cursor. Manually putting it into inventory still preserves the item. If the cursor stack is not one of the support...
+---@field undo_redo_stack LuaUndoRedoStack The undo and redo stack for this player.
+---@field drag_target DragTarget? The wire drag target for this player, if any.
+---@field map_view_settings any The player's map view settings. To write to this, use a table containing the fields that should be changed.
+---@field valid boolean Is this object valid? This Lua object holds a reference to an object within the game engine. It is possible that the game-engine object is removed whilst a mod still holds the corresponding Lua object...
+---@field object_name string The class name of this object. Available even when `valid` is false. For LuaStruct objects it may also be suffixed with a dotted path to a member of the struct.
+---@field set_ending_screen_data fun(self, string, LocalisedString): any Setup the screen to be shown when the game is finished.
+---@field print fun(self, LocalisedString, PrintSettings): any Print text to the chat console. By default, messages that are identical to a message sent in the last 60 ticks are not printed again.
+---@field clear_console fun(self): any Clear the chat console.
+---@field get_goal_description fun(self): LocalisedString Get the current goal description, as a localised string.
+---@field set_goal_description fun(self, boolean, LocalisedString): any Set the text in the goal window (top left).
+---@field set_controller fun(self, params: LuaEntity): any Set the controller type of the player. Setting a player to [defines.controllers.editor](runtime:defines.controllers.editor) auto promotes the player to admin and enables cheat mode. Setting a player t...
+---@field drag_wire fun(self, params: MapPosition): boolean Start/end wire dragging at the specified location, wire type is based on the cursor contents
+---@field disable_recipe_groups fun(self): any Disable recipe groups.
+---@field enable_recipe_groups fun(self): any Enable recipe groups.
+---@field disable_recipe_subgroups fun(self): any Disable recipe subgroups.
+---@field enable_recipe_subgroups fun(self): any Enable recipe subgroups.
+---@field print_entity_statistics fun(self, table<number, EntityWithQualityID>): any Print entity statistics to the player's console.
+---@field print_robot_jobs fun(self): any Print construction robot job counts to the player's console.
+---@field print_lua_object_statistics fun(self): any Print LuaObject counts per mod.
+---@field unlock_achievement fun(self, string): any Unlock the achievements of the given player. This has any effect only when this is the local player, the achievement isn't unlocked so far and the achievement is of the type "achievement".
+---@field clear_cursor fun(self): boolean Invokes the "clear cursor" action on the player as if the user pressed it.
+---@field create_character fun(self, EntityWithQualityID): boolean Creates and attaches a character entity to this player. The player must not have a character already connected and must be online (see [LuaPlayer::connected](runtime:LuaPlayer::connected)).
+---@field add_alert fun(self, LuaEntity, defines.alert_type): any Adds an alert to this player for the given entity of the given alert type.
+---@field add_custom_alert fun(self, LuaEntity, SignalID, LocalisedString, boolean): any Adds a custom alert to this player.
+---@field remove_alert fun(self, params: LuaEntity): any Removes all alerts matching the given filters or if an empty filters table is given all alerts are removed.
+---@field get_alerts fun(self, params: LuaEntity): table<number, table<defines.alert_type, table<number, Alert>>> Get all alerts matching the given filters, or all alerts if no filters are given.
+---@field mute_alert fun(self, defines.alert_type): boolean Mutes alerts for the given alert category.
+---@field unmute_alert fun(self, defines.alert_type): boolean Unmutes alerts for the given alert category.
+---@field is_alert_muted fun(self, defines.alert_type): boolean If the given alert type is currently muted.
+---@field enable_alert fun(self, defines.alert_type): boolean Enables alerts for the given alert category.
+---@field disable_alert fun(self, defines.alert_type): boolean Disables alerts for the given alert category.
+---@field is_alert_enabled fun(self, defines.alert_type): boolean If the given alert type is currently enabled.
+---@field add_pin fun(self, params: boolean): any Adds a pin to this player for the given pin specification. Either entity, player, or surface and position must be defined.
+---@field pipette_entity fun(self, boolean, EntityWithQualityID): boolean Invokes the "smart pipette" action on the player as if the user pressed it. This method is deprecated in favor of [LuaPlayer::pipette](runtime:LuaPlayer::pipette) and should not be used.
+---@field pipette fun(self, boolean, PipetteID, QualityID): boolean Invokes the "smart pipette" action on the player as if the user pressed it.
+---@field can_build_from_cursor fun(self, params: defines.build_mode): boolean Checks if this player can build what ever is in the cursor on the surface the player is on.
+---@field build_from_cursor fun(self, params: defines.build_mode): any Builds whatever is in the cursor on the surface the player is on. The cursor stack will automatically be reduced as if the player built normally.
+---@field clear_inventory_highlights fun(self): any Clears the blinking of the inventory based on insertion of items
+---@field use_from_cursor fun(self, MapPosition): any Uses the current item in the cursor if it's a capsule or does nothing if not.
+---@field play_sound fun(self, PlaySoundSpecification): any Play a sound for this player. The sound is not played if its location is not [charted](runtime:LuaForce::chart) for this player.
+---@field get_associated_characters fun(self): table<number, LuaEntity> The characters associated with this player. The array will always be empty when the player is disconnected (see [LuaPlayer::connected](runtime:LuaPlayer::connected)) regardless of there being associat...
+---@field associate_character fun(self, LuaEntity): any Associates a character with this player. The character must not be connected to any controller. If this player is currently disconnected (see [LuaPlayer::connected](runtime:LuaPlayer::connected)) the ...
+---@field disassociate_character fun(self, LuaEntity): any Disassociates a character from this player. This is functionally the same as setting [LuaEntity::associated_player](runtime:LuaEntity::associated_player) to `nil`. See [LuaPlayer::get_associated_chara...
+---@field swap_characters fun(self, PlayerIdentification): boolean Swaps this player's character with another player's character.
+---@field create_local_flying_text fun(self, params: Color): any Spawn flying text that is only visible to this player. Either `position` or `create_at_cursor` are required. When `create_at_cursor` is `true`, all parameters other than `text` are ignored. If no cust...
+---@field clear_local_flying_texts fun(self): any Clear any active flying texts for this player.
+---@field get_quick_bar_slot fun(self, number): ItemFilter Gets the quick bar filter for the given slot or `nil`.
+---@field set_quick_bar_slot fun(self, LuaItemStack|ItemWithQualityID|nil, number): any Sets the quick bar filter for the given slot. If a [LuaItemStack](runtime:LuaItemStack) is provided, the slot will be set to that particular item instance if it has extra data, for example a specific ...
+---@field get_active_quick_bar_page fun(self, number): number Gets which quick bar page is being used for the given screen page or `nil` if not known.
+---@field set_active_quick_bar_page fun(self, number, number): any Sets which quick bar page is being used for the given screen page.
+---@field jump_to_cutscene_waypoint fun(self, number): any Jump to the specified cutscene waypoint. Only works when the player is viewing a cutscene.
+---@field exit_cutscene fun(self): any Exit the current cutscene. Errors if not in a cutscene.
+---@field exit_remote_view fun(self): any Exit remote view if possible. Exiting will fail if the player is in a rocket or in a platform.
+---@field is_shortcut_toggled fun(self, string): boolean Is a custom Lua shortcut currently toggled?
+---@field is_shortcut_available fun(self, string): boolean Is a custom Lua shortcut currently available?
+---@field set_shortcut_toggled fun(self, string, boolean): any Toggle or untoggle a custom Lua shortcut
+---@field set_shortcut_available fun(self, boolean, string): any Make a custom Lua shortcut available or unavailable.
+---@field connect_to_server fun(self, params: string): any Asks the player if they would like to connect to the given server. This only does anything when used on a multiplayer peer. Single player and server hosts will ignore the prompt.
+---@field toggle_map_editor fun(self): any Toggles this player into or out of the map editor. Does nothing if this player isn't an admin or if the player doesn't have permission to use the map editor.
+---@field request_translation fun(self, LocalisedString): number Requests a translation for the given localised string. If the request is successful, the [on_string_translated](runtime:on_string_translated) event will be fired with the results. Does nothing if this...
+---@field request_translations fun(self, table<number, LocalisedString>): table<number, number> Requests translation for the given set of localised strings. If the request is successful, a [on_string_translated](runtime:on_string_translated) event will be fired for each string with the results. ...
+---@field get_infinity_inventory_filter fun(self, number): InfinityInventoryFilter Gets the filter for this map editor infinity filters at the given index or `nil` if the filter index doesn't exist or is empty.
+---@field set_infinity_inventory_filter fun(self, InfinityInventoryFilter|nil, number): any Sets the filter for this map editor infinity filters at the given index.
+---@field clear_recipe_notifications fun(self): any Clears all recipe notifications for this player.
+---@field add_recipe_notification fun(self, RecipeID): any Adds the given recipe to the list of recipe notifications for this player.
+---@field clear_recipe_notification fun(self, RecipeID): any Clears the given recipe from the list of recipe notifications for this player.
+---@field get_recipe_notifications fun(self): table<number, LuaRecipePrototype> Get all recipes that currently have recipe notifications for this player.
+---@field add_to_clipboard fun(self, LuaItemStack): any Adds the given blueprint to this player's clipboard queue.
+---@field activate_paste fun(self): any Gets a copy of the currently selected blueprint in the clipboard queue into the player's cursor, as if the player activated Paste.
+---@field start_selection fun(self, MapPosition, defines.selection_mode): any Starts selection with selection tool from the specified position. Does nothing if the player's cursor is not a selection tool.
+---@field clear_selection fun(self): any Clears the player's selection tool selection position.
+---@field enter_space_platform fun(self, LuaSpacePlatform): boolean Enters the given space platform if possible.
+---@field leave_space_platform fun(self): any Ejects this player from the current space platform if in a platform. The player is left on the platform at the position of the hub.
+---@field land_on_planet fun(self): boolean Ejects this player from the current space platform and lands on the current planet.
+---@field set_zoom_limits fun(self, defines.controllers, ZoomLimits): any Sets the zoom limits for a specific controller type. To reset a controller's zoom limits to default, pass an empty table for `zoom_limits`.
+
+---@class LuaProcessionLayerInheritanceGroupPrototype : LuaPrototypeBase
+--- Prototype of a procession inheritance group which synchronizes offsets between procession steps.
+---@field valid boolean Is this object valid? This Lua object holds a reference to an object within the game engine. It is possible that the game-engine object is removed whilst a mod still holds the corresponding Lua object...
+---@field object_name string The class name of this object. Available even when `valid` is false. For LuaStruct objects it may also be suffixed with a dotted path to a member of the struct.
+
+---@class LuaProcessionPrototype : LuaPrototypeBase
+--- Prototype of a procession.
+---@field valid boolean Is this object valid? This Lua object holds a reference to an object within the game engine. It is possible that the game-engine object is removed whilst a mod still holds the corresponding Lua object...
+---@field object_name string The class name of this object. Available even when `valid` is false. For LuaStruct objects it may also be suffixed with a dotted path to a member of the struct.
+
+---@class LuaProfiler
+--- An object used to measure script performance. Since performance is non-deterministic, these objects don't allow reading the raw time values from Lua. They can be used anywhere a [LocalisedString](runt...
+---@field valid boolean Is this object valid? This Lua object holds a reference to an object within the game engine. It is possible that the game-engine object is removed whilst a mod still holds the corresponding Lua object...
+---@field object_name string The class name of this object. Available even when `valid` is false. For LuaStruct objects it may also be suffixed with a dotted path to a member of the struct.
+---@field reset fun(self): any Resets the clock, also restarting it.
+---@field stop fun(self): any Stops the clock.
+---@field restart fun(self): any Start the clock again, without resetting it.
+---@field add fun(self, LuaProfiler): any Add the duration of another timer to this timer. Useful to reduce start/stop overhead when accumulating time onto many timers at once. If other is running, the time to now will be added.
+---@field divide fun(self, number): any Divides the current duration by a set value. Useful for calculating the average of many iterations. Does nothing if this isn't stopped.
+
+---@class LuaProgrammableSpeakerControlBehavior : LuaControlBehavior
+--- Control behavior for programmable speakers.
+---@field circuit_parameters ProgrammableSpeakerCircuitParameters 
+---@field circuit_condition CircuitConditionDefinition 
+---@field valid boolean Is this object valid? This Lua object holds a reference to an object within the game engine. It is possible that the game-engine object is removed whilst a mod still holds the corresponding Lua object...
+---@field object_name string The class name of this object. Available even when `valid` is false. For LuaStruct objects it may also be suffixed with a dotted path to a member of the struct.
+
+---@class LuaPrototypeBase
+--- Base for all prototype classes.
+---@field type string Type of this prototype.
+---@field name string Name of this prototype.
+---@field order string The string used to alphabetically sort these prototypes. It is a simple string that has no additional semantic meaning.
+---@field localised_name LocalisedString 
+---@field localised_description LocalisedString 
+---@field factoriopedia_description LocalisedString Provides additional description used in factoriopedia.
+---@field group LuaGroup Group of this prototype.
+---@field subgroup LuaGroup Subgroup of this prototype.
+---@field hidden boolean 
+---@field hidden_in_factoriopedia boolean 
+---@field parameter boolean 
+---@field custom_tooltip_fields table<number, CustomTooltipField> Extra description items in the tooltip and Factoriopedia.
+
+---@class LuaPrototypes
+--- Provides read-only access to prototypes. It is accessible through the global object named `prototypes`.
+---@field object_name string The class name of this object. Available even when `valid` is false. For LuaStruct objects it may also be suffixed with a dotted path to a member of the struct.
+---@field font table<string, LuaFontPrototype> A dictionary containing every LuaFontPrototype indexed by `name`.
+---@field map_gen_preset table<string, MapGenPreset> A dictionary containing every MapGenPreset indexed by `name`. A MapGenPreset is an exact copy of the prototype table provided from the data stage.
+---@field style table<string, string> A map of styles that [LuaGuiElement](runtime:LuaGuiElement) can use. Maps from the style's name to its type, as seen on [StyleSpecification](prototype:StyleSpecification).
+---@field utility_constants table<string, AnyBasic> All utility constants. See [UtilityConstants](prototype:UtilityConstants) for possible values.
+---@field entity table<string, LuaEntityPrototype> A dictionary containing every LuaEntityPrototype indexed by `name`.
+---@field item table<string, LuaItemPrototype> A dictionary containing every LuaItemPrototype indexed by `name`.
+---@field fluid table<string, LuaFluidPrototype> A dictionary containing every LuaFluidPrototype indexed by `name`.
+---@field tile table<string, LuaTilePrototype> A dictionary containing every LuaTilePrototype indexed by `name`.
+---@field equipment table<string, LuaEquipmentPrototype> A dictionary containing every LuaEquipmentPrototype indexed by `name`.
+---@field damage table<string, LuaDamagePrototype> A dictionary containing every LuaDamagePrototype indexed by `name`.
+---@field virtual_signal table<string, LuaVirtualSignalPrototype> A dictionary containing every LuaVirtualSignalPrototype indexed by `name`.
+---@field equipment_grid table<string, LuaEquipmentGridPrototype> A dictionary containing every LuaEquipmentGridPrototype indexed by `name`.
+---@field recipe table<string, LuaRecipePrototype> A dictionary containing every LuaRecipePrototype indexed by `name`.
+---@field technology table<string, LuaTechnologyPrototype> A dictionary containing every [LuaTechnologyPrototype](runtime:LuaTechnologyPrototype) indexed by `name`.
+---@field decorative table<string, LuaDecorativePrototype> A dictionary containing every LuaDecorativePrototype indexed by `name`.
+---@field particle table<string, LuaParticlePrototype> A dictionary containing every LuaParticlePrototype indexed by `name`.
+---@field autoplace_control table<string, LuaAutoplaceControlPrototype> A dictionary containing every LuaAutoplaceControlPrototype indexed by `name`.
+---@field mod_setting table<string, LuaModSettingPrototype> A dictionary containing every LuaModSettingPrototype indexed by `name`.
+---@field custom_input table<string, LuaCustomInputPrototype> A dictionary containing every LuaCustomInputPrototype indexed by `name`.
+---@field ammo_category table<string, LuaAmmoCategoryPrototype> A dictionary containing every LuaAmmoCategoryPrototype indexed by `name`.
+---@field named_noise_expression table<string, LuaNamedNoiseExpression> A dictionary containing every LuaNamedNoiseExpression indexed by `name`.
+---@field named_noise_function table<string, LuaNamedNoiseFunction> A dictionary containing every LuaNamedNoiseFunction indexed by `name`.
+---@field item_subgroup table<string, LuaGroup> A dictionary containing every ItemSubgroup indexed by `name`.
+---@field item_group table<string, LuaGroup> A dictionary containing every ItemGroup indexed by `name`.
+---@field fuel_category table<string, LuaFuelCategoryPrototype> A dictionary containing every LuaFuelCategoryPrototype indexed by `name`.
+---@field resource_category table<string, LuaResourceCategoryPrototype> A dictionary containing every LuaResourceCategoryPrototype indexed by `name`.
+---@field achievement table<string, LuaAchievementPrototype> A dictionary containing every LuaAchievementPrototype indexed by `name`.
+---@field module_category table<string, LuaModuleCategoryPrototype> A dictionary containing every LuaModuleCategoryPrototype indexed by `name`.
+---@field equipment_category table<string, LuaEquipmentCategoryPrototype> A dictionary containing every LuaEquipmentCategoryPrototype indexed by `name`.
+---@field trivial_smoke table<string, LuaTrivialSmokePrototype> A dictionary containing every LuaTrivialSmokePrototype indexed by `name`.
+---@field shortcut table<string, LuaShortcutPrototype> A dictionary containing every LuaShortcutPrototype indexed by `name`.
+---@field recipe_category table<string, LuaRecipeCategoryPrototype> A dictionary containing every LuaRecipeCategoryPrototype indexed by `name`.
+---@field quality table<string, LuaQualityPrototype> 
+---@field surface_property table<string, LuaSurfacePropertyPrototype> 
+---@field space_location table<string, LuaSpaceLocationPrototype> 
+---@field space_connection table<string, LuaSpaceConnectionPrototype> 
+---@field custom_event table<string, LuaCustomEventPrototype> A dictionary containing every defined custom event, indexed by `name`.
+---@field active_trigger table<string, LuaActiveTriggerPrototype> A dictionary containing every LuaActiveTriggerPrototype indexed by `name`.
+---@field asteroid_chunk table<string, LuaAsteroidChunkPrototype> A dictionary containing every LuaAsteroidChunkPrototype indexed by `name`.
+---@field collision_layer table<string, LuaCollisionLayerPrototype> A dictionary containing every LuaCollisionLayerPrototype indexed by `name`.
+---@field airborne_pollutant table<string, LuaAirbornePollutantPrototype> A dictionary containing every LuaAirbornePollutantPrototype indexed by `name`.
+---@field burner_usage table<string, LuaBurnerUsagePrototype> A dictionary containing every LuaBurnerUsagePrototype indexed by `name`.
+---@field mod_data table<string, LuaModData> A dictionary containing every LuaModData indexed by `name`.
+---@field surface table<string, LuaSurfacePrototype> A dictionary containing every LuaSurfacePrototype indexed by `name`.
+---@field procession table<string, LuaProcessionPrototype> A dictionary containing every LuaProcessionPrototype indexed by `name`.
+---@field procession_layer_inheritance_group table<string, LuaProcessionLayerInheritanceGroupPrototype> A dictionary containing every LuaProcessionLayerInheritanceGroupPrototype indexed by `name`.
+---@field max_force_distraction_distance number 
+---@field max_force_distraction_chunk_distance number 
+---@field max_electric_pole_supply_area_distance number 
+---@field max_electric_pole_connection_distance number 
+---@field max_beacon_supply_area_distance number 
+---@field max_gate_activation_distance number 
+---@field max_inserter_reach_distance number 
+---@field max_pipe_to_ground_distance number 
+---@field max_underground_belt_distance number 
+---@field get_entity_filtered fun(self, table<number, EntityPrototypeFilter>): table<string, LuaEntityPrototype> Returns a dictionary of all LuaEntityPrototypes that fit the given filters. The prototypes are indexed by `name`.
+---@field get_item_filtered fun(self, table<number, ItemPrototypeFilter>): table<string, LuaItemPrototype> Returns a dictionary of all LuaItemPrototypes that fit the given filters. The prototypes are indexed by `name`.
+---@field get_equipment_filtered fun(self, table<number, EquipmentPrototypeFilter>): table<string, LuaEquipmentPrototype> Returns a dictionary of all LuaEquipmentPrototypes that fit the given filters. The prototypes are indexed by `name`.
+---@field get_mod_setting_filtered fun(self, table<number, ModSettingPrototypeFilter>): table<string, LuaModSettingPrototype> Returns a dictionary of all LuaModSettingPrototypes that fit the given filters. The prototypes are indexed by `name`.
+---@field get_achievement_filtered fun(self, table<number, AchievementPrototypeFilter>): table<string, LuaAchievementPrototype> Returns a dictionary of all LuaAchievementPrototypes that fit the given filters. The prototypes are indexed by `name`.
+---@field get_tile_filtered fun(self, table<number, TilePrototypeFilter>): table<string, LuaTilePrototype> Returns a dictionary of all LuaTilePrototypes that fit the given filters. The prototypes are indexed by `name`.
+---@field get_decorative_filtered fun(self, table<number, DecorativePrototypeFilter>): table<string, LuaDecorativePrototype> Returns a dictionary of all LuaDecorativePrototypes that fit the given filters. The prototypes are indexed by `name`.
+---@field get_fluid_filtered fun(self, table<number, FluidPrototypeFilter>): table<string, LuaFluidPrototype> Returns a dictionary of all LuaFluidPrototypes that fit the given filters. The prototypes are indexed by `name`.
+---@field get_recipe_filtered fun(self, table<number, RecipePrototypeFilter>): table<string, LuaRecipePrototype> Returns a dictionary of all LuaRecipePrototypes that fit the given filters. The prototypes are indexed by `name`.
+---@field get_technology_filtered fun(self, table<number, TechnologyPrototypeFilter>): table<string, LuaTechnologyPrototype> Returns a dictionary of all LuaTechnologyPrototypes that fit the given filters. The prototypes are indexed by `name`.
+---@field get_history fun(self, string, string): PrototypeHistory Gets the prototype history for the given type and name.
+
+---@class LuaProxyContainerControlBehavior : LuaControlBehavior
+--- Control behavior for proxy container.
+---@field read_contents boolean `true` if this proxy container is sending inventory contents to a circuit network
+---@field valid boolean Is this object valid? This Lua object holds a reference to an object within the game engine. It is possible that the game-engine object is removed whilst a mod still holds the corresponding Lua object...
+---@field object_name string The class name of this object. Available even when `valid` is false. For LuaStruct objects it may also be suffixed with a dotted path to a member of the struct.
+
+---@class LuaPumpControlBehavior : LuaGenericOnOffControlBehavior
+--- Control behavior for pumps.
+---@field set_filter boolean `true` if the pump should set its fluid filter from the circuit network signals.
+---@field valid boolean Is this object valid? This Lua object holds a reference to an object within the game engine. It is possible that the game-engine object is removed whilst a mod still holds the corresponding Lua object...
+---@field object_name string The class name of this object. Available even when `valid` is false. For LuaStruct objects it may also be suffixed with a dotted path to a member of the struct.
+
+---@class LuaQualityPrototype : LuaPrototypeBase
+--- Prototype of a quality.
+---@field color Color The color of the prototype
+---@field level number Level basically specifies the stat-increasing value of this quality level.
+---@field next LuaQualityPrototype The next higher level of the quality
+---@field next_probability number The probability multiplier of getting the next level of quality.
+---@field draw_sprite_by_default boolean 
+---@field beacon_power_usage_multiplier number 
+---@field mining_drill_resource_drain_multiplier number 
+---@field science_pack_drain_multiplier number 
+---@field default_multiplier number 
+---@field inserter_speed_multiplier number 
+---@field fluid_wagon_capacity_multiplier number 
+---@field inventory_size_multiplier number 
+---@field lab_research_speed_multiplier number 
+---@field crafting_machine_speed_multiplier number 
+---@field crafting_machine_energy_usage_multiplier number 
+---@field logistic_cell_charging_energy_multiplier number 
+---@field tool_durability_multiplier number 
+---@field accumulator_capacity_multiplier number 
+---@field flying_robot_max_energy_multiplier number 
+---@field range_multiplier number 
+---@field equipment_grid_width_bonus number 
+---@field equipment_grid_height_bonus number 
+---@field electric_pole_wire_reach_bonus number 
+---@field electric_pole_supply_area_distance_bonus number 
+---@field beacon_supply_area_distance_bonus number 
+---@field mining_drill_mining_radius_bonus number 
+---@field logistic_cell_charging_station_count_bonus number 
+---@field asteroid_collector_collection_radius_bonus number 
+---@field beacon_module_slots_bonus ItemStackIndex 
+---@field crafting_machine_module_slots_bonus ItemStackIndex 
+---@field mining_drill_module_slots_bonus ItemStackIndex 
+---@field lab_module_slots_bonus ItemStackIndex 
+---@field valid boolean Is this object valid? This Lua object holds a reference to an object within the game engine. It is possible that the game-engine object is removed whilst a mod still holds the corresponding Lua object...
+---@field object_name string The class name of this object. Available even when `valid` is false. For LuaStruct objects it may also be suffixed with a dotted path to a member of the struct.
+
+---@class LuaRCON
+--- An interface to send messages to the calling RCON interface through the global object named `rcon`.
+---@field object_name string The class name of this object. Available even when `valid` is false. For LuaStruct objects it may also be suffixed with a dotted path to a member of the struct.
+---@field print fun(self, LocalisedString): any Print text to the calling RCON interface if any.
+
+---@class LuaRadarControlBehavior : LuaControlBehavior
+--- Control behavior for radars
+---@field valid boolean Is this object valid? This Lua object holds a reference to an object within the game engine. It is possible that the game-engine object is removed whilst a mod still holds the corresponding Lua object...
+---@field object_name string The class name of this object. Available even when `valid` is false. For LuaStruct objects it may also be suffixed with a dotted path to a member of the struct.
+
+---@class LuaRailEnd
+--- Utility object that binds to a rail entity and rail_direction to allow easier traversal over rails
+---@field rail LuaEntity Rail to which this RailEnd is binding to.
+---@field direction defines.rail_direction Which end of the rail this RailEnd is binding to.
+---@field location RailLocation Location of the rail end
+---@field out_signal_location RailLocation Location of an outgoing signal, which goes to the right relative to the rail end movement.
+---@field alternative_out_signal_location RailLocation? Location of the alternative outgoing signal, which goes to the right relative to the rail end movement. Not all places have alternative outgoing signal spot, so when it is not available, a nil will be...
+---@field in_signal_location RailLocation Location of an incoming signal, which goes to the left relative to the rail end movement.
+---@field alternative_in_signal_location RailLocation? Location of the alternative incoming signal, which goes to the right relative to the rail end movement. Not all places have alternative incoming signal spot, so when it is not available, a nil will be...
+---@field valid boolean Is this object valid? This Lua object holds a reference to an object within the game engine. It is possible that the game-engine object is removed whilst a mod still holds the corresponding Lua object...
+---@field object_name string The class name of this object. Available even when `valid` is false. For LuaStruct objects it may also be suffixed with a dotted path to a member of the struct.
+---@field make_copy fun(self): LuaRailEnd Creates a copy of this LuaRailEnd object.
+---@field flip_direction fun(self): any Moves to opposite end on the rail this object points to
+---@field move_forward fun(self, defines.rail_connection_direction): boolean Moves forward by 1 rail to the specified connection direction
+---@field move_natural fun(self): boolean Moves forward by 1 rail in the natural direction. Natural direction is a move in the direction taken by the train over rail connection related to this rail end. If there are no trains, the natural dir...
+---@field move_to_segment_end fun(self): any Moves forward until a rail segment boundary is reached. If this rail end is at the segment boundary, it will not move at all. When a rail segment is cyclical, it will reach the rail segment boundary a...
+---@field get_rail_extensions fun(self, ItemID): table<number, RailExtensionData> Returns all possible rail extensions from this position as defined by the planner item.
+
+---@class LuaRailPath
+--- A rail path.
+---@field size number The total number of rails in this path.
+---@field current number The current rail index.
+---@field total_distance number The total path distance.
+---@field travelled_distance number The total distance traveled.
+---@field rails table<number, LuaEntity> Array of the rails that this path travels over.
+---@field is_front boolean If the path goes from the front of the train
+---@field valid boolean Is this object valid? This Lua object holds a reference to an object within the game engine. It is possible that the game-engine object is removed whilst a mod still holds the corresponding Lua object...
+---@field object_name string The class name of this object. Available even when `valid` is false. For LuaStruct objects it may also be suffixed with a dotted path to a member of the struct.
+
+---@class LuaRailSignalBaseControlBehavior : LuaControlBehavior
+--- Control behavior for rail signals and rail chain signals.
+---@field red_signal SignalID? 
+---@field orange_signal SignalID? 
+---@field green_signal SignalID? 
+---@field blue_signal SignalID? 
+---@field close_signal boolean If this will close the rail signal based off the circuit condition.
+---@field read_signal boolean If this will read the rail signal state.
+---@field circuit_condition CircuitConditionDefinition The circuit condition when controlling the signal through the circuit network.
+---@field valid boolean Is this object valid? This Lua object holds a reference to an object within the game engine. It is possible that the game-engine object is removed whilst a mod still holds the corresponding Lua object...
+---@field object_name string The class name of this object. Available even when `valid` is false. For LuaStruct objects it may also be suffixed with a dotted path to a member of the struct.
+
+---@class LuaRandomGenerator
+--- A deterministic random generator independent from the core games random generator that can be seeded and re-seeded at will. This random generator can be saved and loaded and will maintain its state. N...
+---@field valid boolean Is this object valid? This Lua object holds a reference to an object within the game engine. It is possible that the game-engine object is removed whilst a mod still holds the corresponding Lua object...
+---@field object_name string The class name of this object. Available even when `valid` is false. For LuaStruct objects it may also be suffixed with a dotted path to a member of the struct.
+---@field re_seed fun(self, number): any Re-seeds the random generator with the given value. Seeds that are close together will produce similar results. Seeds from 0 to 341 will produce the same results.
+
+---@class LuaReactorControlBehavior : LuaControlBehavior
+--- Control behavior for Reactor
+---@field read_fuel boolean If this will read fuel inventory and currently burning fuel
+---@field read_temperature boolean If this will read temperature of the reactor
+---@field temperature_signal SignalID? 
+---@field valid boolean Is this object valid? This Lua object holds a reference to an object within the game engine. It is possible that the game-engine object is removed whilst a mod still holds the corresponding Lua object...
+---@field object_name string The class name of this object. Available even when `valid` is false. For LuaStruct objects it may also be suffixed with a dotted path to a member of the struct.
+
+---@class LuaRecipe
+--- A crafting recipe. Recipes belong to forces (see [LuaForce](runtime:LuaForce)) because some recipes are unlocked by research, and researches are per-force.
+---@field name string Name of the recipe. This can be different than the name of the result items as there could be more recipes to make the same item.
+---@field localised_name LocalisedString Localised name of the recipe.
+---@field localised_description LocalisedString 
+---@field prototype LuaRecipePrototype The prototype for this recipe.
+---@field enabled boolean Can the recipe be used?
+---@field category string Category of the recipe.
+---@field additional_categories table<number, string> Additional categories of this recipe.
+---@field ingredients table<number, Ingredient> The ingredients to this recipe.
+---@field products table<number, Product> The results/products of this recipe.
+---@field hidden boolean Is the recipe hidden? Hidden recipes don't show up in the crafting menu.
+---@field hidden_from_flow_stats boolean Is the recipe hidden from flow statistics?
+---@field energy number Energy required to execute this recipe. This directly affects the crafting time: Recipe's energy is exactly its crafting time in seconds, when crafted in an assembling machine with crafting speed exac...
+---@field order string The string used to alphabetically sort these prototypes. It is a simple string that has no additional semantic meaning.
+---@field group LuaGroup Group of this recipe.
+---@field subgroup LuaGroup Subgroup of this recipe.
+---@field force LuaForce The force that owns this recipe.
+---@field productivity_bonus number The productivity bonus for this recipe.
+---@field valid boolean Is this object valid? This Lua object holds a reference to an object within the game engine. It is possible that the game-engine object is removed whilst a mod still holds the corresponding Lua object...
+---@field object_name string The class name of this object. Available even when `valid` is false. For LuaStruct objects it may also be suffixed with a dotted path to a member of the struct.
+---@field reload fun(self): any Reload the recipe from the prototype.
+---@field has_category fun(self, RecipeCategoryID): boolean Checks if recipe has given category
+
+---@class LuaRecipeCategoryPrototype : LuaPrototypeBase
+--- Prototype of a recipe category.
+---@field valid boolean Is this object valid? This Lua object holds a reference to an object within the game engine. It is possible that the game-engine object is removed whilst a mod still holds the corresponding Lua object...
+---@field object_name string The class name of this object. Available even when `valid` is false. For LuaStruct objects it may also be suffixed with a dotted path to a member of the struct.
+
+---@class LuaRecipePrototype : LuaPrototypeBase
+--- A crafting recipe prototype.
+---@field enabled boolean If this recipe prototype is enabled by default (enabled at the beginning of a game).
+---@field category string Category of the recipe.
+---@field additional_categories table<number, string> Additional categories of the recipe.
+---@field ingredients table<number, Ingredient> The ingredients to this recipe.
+---@field products table<number, Product> The results/products of this recipe.
+---@field main_product Product? The main product of this recipe, if any.
+---@field hidden_from_flow_stats boolean Is the recipe hidden from flow statistics (item/fluid production statistics)?
+---@field hidden_from_player_crafting boolean Is the recipe hidden from player crafting? The recipe will still show up for selection in machines.
+---@field always_show_made_in boolean Should this recipe always show "Made in" in the tooltip?
+---@field energy number Energy required to execute this recipe. This directly affects the crafting time: Recipe's energy is exactly its crafting time in seconds, when crafted in an assembling machine with crafting speed exac...
+---@field request_paste_multiplier number The multiplier used when this recipe is copied from an assembling machine to a requester chest. For each item in the recipe the item count * this value is set in the requester chest.
+---@field overload_multiplier number Used to determine how many extra items are put into an assembling machine before it's considered "full enough".
+---@field maximum_productivity number The maximal productivity bonus that can be achieved with this recipe.
+---@field allow_inserter_overload boolean If the recipe is allowed to have the extra inserter overload bonus applied (4 * stack inserter stack size).
+---@field allow_as_intermediate boolean If this recipe is enabled for the purpose of intermediate hand-crafting.
+---@field allow_intermediates boolean If this recipe is allowed to use intermediate recipes when hand-crafting.
+---@field show_amount_in_title boolean If the amount is shown in the recipe tooltip title when the recipe produces more than 1 product.
+---@field always_show_products boolean If the products are always shown in the recipe tooltip.
+---@field emissions_multiplier number The emissions multiplier for this recipe.
+---@field allow_decomposition boolean Is this recipe allowed to be broken down for the recipe tooltip "Total raw" calculations?
+---@field unlock_results boolean Is this recipe unlocks the result item(s) so they're shown in filter-select GUIs.
+---@field hide_from_signal_gui boolean Is this recipe is marked to be hidden from the signal GUI.
+---@field hide_from_flow_stats boolean 
+---@field hide_from_player_crafting boolean 
+---@field hide_from_bonus_gui boolean 
+---@field trash table<number, LuaItemPrototype> The 'trash' items that this recipe might produce as a result of spoiling.
+---@field preserve_products_in_machine_output boolean 
+---@field is_parameter boolean 
+---@field allowed_effects table<string, boolean> The allowed module effects for this recipe, if any.
+---@field allowed_module_categories table<string, true> The allowed module categories for this recipe, if any.
+---@field effect_limitation_messages table<number, LocalisedString> 
+---@field surface_conditions table<number, SurfaceCondition> The surface conditions required to craft this recipe.
+---@field alternative_unlock_methods table<number, LuaTechnologyPrototype> Additional technologies listed under "Unlocked by" on a recipe's Factoriopedia page.
+---@field crafting_machine_tints table<number, Color> 
+---@field factoriopedia_alternative LuaRecipePrototype? An alternative prototype that will be used to display info about this prototype in Factoriopedia.
+---@field result_is_always_fresh boolean 
+---@field reset_freshness_on_craft boolean 
+---@field valid boolean Is this object valid? This Lua object holds a reference to an object within the game engine. It is possible that the game-engine object is removed whilst a mod still holds the corresponding Lua object...
+---@field object_name string The class name of this object. Available even when `valid` is false. For LuaStruct objects it may also be suffixed with a dotted path to a member of the struct.
+---@field has_category fun(self, RecipeCategoryID): boolean Checks if recipe has given category
+
+---@class LuaRecord
+--- A reference to a record in the blueprint library. Records in the "my blueprints" shelf are read-only, but records in the "game blueprints" shelf are read/write.
+---@field valid_for_write boolean Is this record valid for writing? A record is invalid for write if it is a BlueprintRecord preview or if it is in the "My blueprints" shelf.
+---@field type "blueprint"|"blueprint-book"|"deconstruction-planner"|"upgrade-planner" The type of this blueprint record.
+---@field preview_icons table<number, BlueprintSignalIcon> The preview icons for this record.
+---@field is_preview boolean Checks if this record is in a preview state.
+---@field is_blueprint_preview boolean Is this blueprint record a preview? A preview record must be synced by the player before entity and tile data can be read. This property is deprecated in favor of [LuaRecord::is_preview](runtime:LuaRe...
+---@field blueprint_snap_to_grid TilePosition? The snapping grid size in this blueprint. `nil` if snapping is not enabled.
+---@field blueprint_position_relative_to_grid TilePosition? The offset from the absolute grid. `nil` if absolute snapping is not enabled.
+---@field blueprint_absolute_snapping boolean If absolute snapping is enabled on this blueprint.
+---@field blueprint_description string The description for this blueprint or blueprint book.
+---@field cost_to_build ItemWithQualityCounts List of raw materials required to build this blueprint.
+---@field default_icons table<number, BlueprintSignalIcon> The default icons for a blueprint blueprint.
+---@field contents table<ItemStackIndex, LuaRecord> The contents of this BlueprintBookRecord. This is sparse array - it may have gaps, so using `#` will not be reliable. Use [LuaRecord::contents_size](runtime:LuaRecord::contents_size) or `pairs()` to i...
+---@field contents_size ItemStackIndex The highest populated index in the contents of this BlueprintBookRecord.
+---@field entity_filters table<number, ItemFilter> The entity filters for this deconstruction planner. The attribute is a sparse array with the keys representing the index of the filter. All prototypes in this array must not have the `"not-deconstruct...
+---@field tile_filters table<number, TileID> The tile filters for this deconstruction planner. The attribute is a sparse array with the keys representing the index of the filter. Reading filters always returns an array of strings which are the t...
+---@field entity_filter_mode defines.deconstruction_item.entity_filter_mode The blacklist/whitelist entity filter mode for this deconstruction planner.
+---@field tile_filter_mode defines.deconstruction_item.tile_filter_mode The blacklist/whitelist tile filter mode for this deconstruction planner.
+---@field tile_selection_mode defines.deconstruction_item.tile_selection_mode The tile selection mode for this deconstruction planner.
+---@field trees_and_rocks_only boolean If this deconstruction planner, is set to allow trees and rocks only.
+---@field entity_filter_count number The number of entity filters this deconstruction planner supports.
+---@field tile_filter_count number The number of tile filters this deconstruction planner supports.
+---@field mapper_count number The current count of mappers in the upgrade item.
+---@field valid boolean Is this object valid? This Lua object holds a reference to an object within the game engine. It is possible that the game-engine object is removed whilst a mod still holds the corresponding Lua object...
+---@field object_name string The class name of this object. Available even when `valid` is false. For LuaStruct objects it may also be suffixed with a dotted path to a member of the struct.
+---@field export_record fun(self): string Exports this record to a string.
+---@field clear_blueprint fun(self): any Clears this blueprint.
+---@field is_blueprint_setup fun(self): boolean Is this blueprint setup? I.e. is it a non-empty blueprint?
+---@field build_blueprint fun(self, params: defines.build_mode): table<number, LuaEntity> Build this blueprint at the given location. Built entities can be come invalid between the building of the blueprint and the function returning if by_player or raise_built is used and one of those eve...
+---@field create_blueprint fun(self, params: boolean): table<number, LuaEntity> Sets up this blueprint using the found blueprintable entities/tiles on the surface.
+---@field get_blueprint_entity_tags fun(self, number): Tags Gets the tags for the given blueprint entity index in this blueprint.
+---@field set_blueprint_entity_tags fun(self, number, Tags): any Sets the tags on the given blueprint entity index in this blueprint.
+---@field get_blueprint_entity_tag fun(self, number, string): AnyBasic Gets the given tag on the given blueprint entity index in this blueprint.
+---@field set_blueprint_entity_tag fun(self, number, string, AnyBasic): any Sets the given tag on the given blueprint entity index in this blueprint.
+---@field get_blueprint_entities fun(self): table<number, BlueprintEntity> The entities in this blueprint.
+---@field set_blueprint_entities fun(self, table<number, BlueprintEntity>): any Set new entities to be a part of this blueprint.
+---@field get_blueprint_tiles fun(self): table<number, Tile> A list of the tiles in this blueprint.
+---@field set_blueprint_tiles fun(self, table<number, Tile>): any Set specific tiles in this blueprint.
+---@field get_blueprint_entity_count fun(self): number Gets the number of entities in this blueprint blueprint.
+---@field get_active_index fun(self, PlayerIdentification): number The active index of this BlueprintBookRecord. For records in "my blueprints", the result will be the same regardless of the player, but records in "game blueprints" may have different active indices p...
+---@field get_selected_record fun(self, PlayerIdentification): LuaRecord Gets the currently selected record of the book for the given player. Note: this will return a record even if the book is in a preview state.
+---@field get_entity_filter fun(self, number): ItemFilter Gets the entity filter at the given index for this deconstruction planner.
+---@field set_entity_filter fun(self, ItemFilter|nil, number): boolean Sets the entity filter at the given index for this deconstruction planner.
+---@field get_tile_filter fun(self, number): string Gets the tile filter at the given index for this deconstruction planner.
+---@field set_tile_filter fun(self, string|LuaTilePrototype|LuaTile, number): boolean Sets the tile filter at the given index for this deconstruction planner.
+---@field deconstruct_area fun(self, params: BoundingBox): any Deconstruct the given area with this deconstruction planner.
+---@field cancel_deconstruct_area fun(self, params: BoundingBox): any Cancel deconstruct the given area with this deconstruction planner.
+---@field clear_deconstruction_data fun(self): any Clears all settings/filters on this deconstruction planner, resetting it to default values.
+---@field clear_upgrade_data fun(self): any Clears all settings/filters on this upgrade planner, resetting it to default values.
+---@field get_mapper fun(self, number, "from"|"to"): UpgradeMapperSource|UpgradeMapperDestination Gets the filter at the given index for this upgrade item. Note that sources (`"from"` type) that are undefined will read as `{type = "item"}`, while destinations (`"to"` type) that are undefined will ...
+---@field set_mapper fun(self, number, UpgradeMapperSource|UpgradeMapperDestination|nil, "from"|"to"): any Sets the module filter at the given index for this upgrade item. In contrast to [LuaRecord::get_mapper](runtime:LuaRecord::get_mapper), indices past the upgrade item's current size are valid and expan...
+
+---@class LuaRemote
+--- Registry of interfaces between scripts. An interface is simply a dictionary mapping names to functions. A script or mod can then register an interface with [LuaRemote](runtime:LuaRemote), after that a...
+---@field object_name string The class name of this object. Available even when `valid` is false. For LuaStruct objects it may also be suffixed with a dotted path to a member of the struct.
+---@field interfaces table<string, table<string, true>> List of all registered interfaces. For each interface name, `remote.interfaces[name]` is a dictionary mapping the interface's registered functions to `true`.
+---@field add_interface fun(self, table<string, fun()>, string): any Add a remote interface.
+---@field remove_interface fun(self, string): boolean Removes an interface with the given name.
+---@field call fun(self, string, string): Any Call a function of an interface. Providing an unknown interface or function name will result in a script error.
+
+---@class LuaRenderObject
+--- Reference to a single [LuaRendering](runtime:LuaRendering) object.
+---@field id number Unique identifier of this render object.
+---@field type "text"|"line"|"circle"|"rectangle"|"arc"|"polygon"|"sprite"|"light"|"animation" Type of this object.
+---@field surface LuaSurface Surface this object is rendered on.
+---@field time_to_live number Time to live of this object. This will be 0 if the object does not expire.
+---@field blink_interval number Blink interval of this object based on the internal "update tick". When zero, blinking is disabled. For other values, the object will be visible the given number of ticks and then invisible for the sa...
+---@field forces (table<number, LuaForce>|ForceSet)? Forces for which this object is rendered or `nil` if visible to all forces. Writing nil or empty array will make object to be visible to all forces.
+---@field players (table<number, LuaPlayer>|table<number, PlayerIdentification>)? Players for which this object is visible or `nil` if visible to all players.
+---@field visible boolean If this object is rendered to anyone at all.
+---@field draw_on_ground boolean If this object is being drawn on the ground, under most entities and sprites. In [render_mode](runtime:LuaRenderObject::render_mode) == "chart", this value is unused.
+---@field only_in_alt_mode boolean If this object is only rendered in alt-mode.
+---@field render_mode ScriptRenderMode Whether the object is rendered in game world or on the chart (map view). When it is changed, the object is pushed to front of its new group.
+---@field use_target_orientation boolean If this object uses the target orientation.
+---@field color Color Color or tint of the object.
+---@field width number Width of the object. Value is in pixels (32 per tile).
+---@field from ScriptRenderTarget Where this line is drawn from.
+---@field to ScriptRenderTarget Where this line is drawn to.
+---@field dash_length number Dash length of this line.
+---@field gap_length number Length of the gaps in this line.
+---@field dash_offset number Starting offset to apply to dashes of this line. Cannot be greater than dash_length + gap_length.
+---@field target ScriptRenderTarget Where this object is drawn. Polygon vertices that are set to an entity will ignore this.
+---@field orientation RealOrientation Orientation of this object. Polygon vertices that are set to an entity will ignore this.
+---@field scale number Scale of the text or light.
+---@field text LocalisedString Text that is displayed by this text object.
+---@field font string Font of this text.
+---@field alignment TextAlign Alignment of this text.
+---@field vertical_alignment VerticalTextAlign Vertical alignment of this text.
+---@field scale_with_zoom boolean If this text scales with player zoom.
+---@field use_rich_text boolean If this text parses rich text tags.
+---@field filled boolean If this circle or rectangle is filled.
+---@field radius number Radius of this circle.
+---@field left_top ScriptRenderTarget Where top left corner of this rectangle is drawn.
+---@field right_bottom ScriptRenderTarget Where bottom right corner of this rectangle is drawn.
+---@field max_radius number Radius of the outer edge of this arc.
+---@field min_radius number Radius of the inner edge of this arc.
+---@field start_angle number Where this arc starts. Angle in radian.
+---@field angle number Angle of this arc. Angle in radian.
+---@field vertices table<number, ScriptRenderTarget> Vertices of this polygon.
+---@field sprite SpritePath Sprite of the sprite or light.
+---@field x_scale number Horizontal scale of this sprite or animation.
+---@field y_scale number Vertical scale of this sprite or animation.
+---@field render_layer RenderLayer Render layer of this sprite or animation.
+---@field orientation_target ScriptRenderTarget? Target to which this object rotates so that it faces the target. Note that `orientation` is still applied to the object. Writing `nil` will clear the orientation_target. `nil` if no target. Polygon ve...
+---@field oriented_offset Vector Offsets the center of the sprite or animation if `orientation_target` is given. This offset will rotate together with the sprite or animation.
+---@field intensity number Intensity of this light.
+---@field minimum_darkness number Minimum darkness at which this light is rendered.
+---@field oriented boolean If this light is rendered with the same orientation as the target entity. Note that `orientation` is still applied to the sprite.
+---@field animation string Animation prototype name of this animation.
+---@field animation_speed number Animation speed of this animation. Animation speed in frames per tick.
+---@field animation_offset number Animation offset of this animation. Animation offset in frames.
+---@field valid boolean Is this object valid? This Lua object holds a reference to an object within the game engine. It is possible that the game-engine object is removed whilst a mod still holds the corresponding Lua object...
+---@field object_name string The class name of this object. Available even when `valid` is false. For LuaStruct objects it may also be suffixed with a dotted path to a member of the struct.
+---@field destroy fun(self): any Destroys this object. Does not error when the object is invalid.
+---@field bring_to_front fun(self): any Reorder this object so that it is drawn in front of the already existing objects.
+---@field move_to_back fun(self): any Reorder this object so that it is drawn in the back of the already existing objects.
+---@field set_dashes fun(self, number, number): any Set the length of the dashes and the length of the gaps in this line.
+---@field set_corners fun(self, ScriptRenderTarget, ScriptRenderTarget): any Set the corners of the rectangle with this id.
+
+---@class LuaRendering
+--- Allows rendering of geometric shapes, text and sprites in the game world through the global object named `rendering`. Each render object is identified by an id that is universally unique for the lifet...
+---@field object_name string The class name of this object. Available even when `valid` is false. For LuaStruct objects it may also be suffixed with a dotted path to a member of the struct.
+---@field draw_line fun(self, params: number): LuaRenderObject Create a line.
+---@field draw_text fun(self, params: TextAlign): LuaRenderObject Create a text. Not all fonts support scaling.
+---@field draw_circle fun(self, params: number): LuaRenderObject Create a circle.
+---@field draw_rectangle fun(self, params: number): LuaRenderObject Create a rectangle.
+---@field draw_arc fun(self, params: number): LuaRenderObject Create an arc.
+---@field draw_polygon fun(self, params: number): LuaRenderObject Create a triangle mesh defined by a triangle strip.
+---@field draw_sprite fun(self, params: number): LuaRenderObject Create a sprite.
+---@field draw_light fun(self, params: number): LuaRenderObject Create a light. The base game uses the utility sprites `light_medium` and `light_small` for lights.
+---@field draw_animation fun(self, params: string): LuaRenderObject Create an animation.
+---@field get_all_objects fun(self, string): table<number, LuaRenderObject> Gets an array of all valid objects.
+---@field clear fun(self, string): any Destroys all render objects.
+---@field get_object_by_id fun(self, number): LuaRenderObject Gives LuaRenderObject for given object ID. May return nil if object does not exist or is invalid.
+
+---@class LuaResourceCategoryPrototype : LuaPrototypeBase
+--- Prototype of a resource category.
+---@field valid boolean Is this object valid? This Lua object holds a reference to an object within the game engine. It is possible that the game-engine object is removed whilst a mod still holds the corresponding Lua object...
+---@field object_name string The class name of this object. Available even when `valid` is false. For LuaStruct objects it may also be suffixed with a dotted path to a member of the struct.
+
+---@class LuaRoboportControlBehavior : LuaControlBehavior
+--- Control behavior for roboports.
+---@field read_items_mode defines.control_behavior.roboport.read_items_mode Selects contents that are to be read from the roboport
+---@field read_logistics boolean Legacy field, please use LuaRoboportControlBehavior::read_items_mode instead. `true` if the roboport should report the logistics network content to the circuit network.
+---@field read_robot_stats boolean `true` if the roboport should report the robot statistics to the circuit network.
+---@field available_logistic_output_signal SignalID? 
+---@field total_logistic_output_signal SignalID? 
+---@field available_construction_output_signal SignalID? 
+---@field total_construction_output_signal SignalID? 
+---@field roboport_count_output_signal SignalID? 
+---@field valid boolean Is this object valid? This Lua object holds a reference to an object within the game engine. It is possible that the game-engine object is removed whilst a mod still holds the corresponding Lua object...
+---@field object_name string The class name of this object. Available even when `valid` is false. For LuaStruct objects it may also be suffixed with a dotted path to a member of the struct.
+
+---@class LuaRocketSiloControlBehavior : LuaControlBehavior
+--- Control behavior for rocket silos.
+---@field read_mode defines.control_behavior.rocket_silo.read_mode The items read mode for the rocket silo.
+---@field valid boolean Is this object valid? This Lua object holds a reference to an object within the game engine. It is possible that the game-engine object is removed whilst a mod still holds the corresponding Lua object...
+---@field object_name string The class name of this object. Available even when `valid` is false. For LuaStruct objects it may also be suffixed with a dotted path to a member of the struct.
+
+---@class LuaSchedule
+--- The schedule of a particular [LuaTrain](runtime:LuaTrain) or [LuaSpacePlatform](runtime:LuaSpacePlatform).
+---@field owner (LuaTrain|LuaSpacePlatform)? The owner of this schedule.
+---@field interrupt_count number 
+---@field current number The schedule index of the current destination.
+---@field tick_of_last_schedule_change MapTick 
+---@field tick_of_last_activity MapTick The time when the train or space platform was last considered active for the inactivity condition. Note: when writing, value must not be larger than LuaGameScript::tick
+---@field ticks_in_station MapTick How long this train or space platform has been in the current station.
+---@field group string? The group this schedule is part of, if any.
+---@field valid boolean Is this object valid? This Lua object holds a reference to an object within the game engine. It is possible that the game-engine object is removed whilst a mod still holds the corresponding Lua object...
+---@field object_name string The class name of this object. Available even when `valid` is false. For LuaStruct objects it may also be suffixed with a dotted path to a member of the struct.
+---@field add_wait_condition fun(self, number, ScheduleRecordPosition, WaitConditionType): any Adds the given wait condition to the given record.
+---@field remove_wait_condition fun(self, number, ScheduleRecordPosition): any Removes the given wait condition from the given record.
+---@field set_wait_condition_mode fun(self, number, string, ScheduleRecordPosition): any Sets the comparison on the given wait condition.
+---@field change_wait_condition fun(self, number, ScheduleRecordPosition, WaitCondition): any Changes the wait condition on the given record to the new values.
+---@field add_record fun(self, AddRecordData): number Adds the given record to the end of the current schedule or at the given index using the provided data.
+---@field remove_record fun(self, ScheduleRecordPosition): any Removes the record at the given record position, if the record position is valid.
+---@field copy_record fun(self, number, number, LuaSchedule): any Copies the record from the given schedule at the given index into this schedule at the given index.
+---@field add_interrupt fun(self, ScheduleInterrupt): any Adds the given interrupt to the schedule if an interrupt with the given name does not already exist.
+---@field remove_interrupt fun(self, number): any Removes the interrupt at the given index, if the index is valid.
+---@field activate_interrupt fun(self, number): any Activates the interrupt at the given index, if the index is valid.
+---@field change_interrupt fun(self, number, ScheduleInterrupt): any Changes the interrupt at the given index to the provided values. Note, the names must match.
+---@field rename_interrupt fun(self, string, string): any 
+---@field go_to_station fun(self, number): any Sets the train or space platform to go to a destination, including changing the train/space platform to automatic mode.
+---@field set_stopped fun(self, boolean): any Sets whether this train is in [manual mode](runtime:LuaTrain::manual_mode) or this space platform is [paused](runtime:LuaSpacePlatform::paused).
+---@field set_allow_unloading fun(self, boolean, ScheduleRecordPosition): any Sets if unloading is allowed at the given schedule record position. Only relevant for space platforms.
+---@field drag_record fun(self, number, number, number): any 
+---@field drag_interrupt fun(self, number, number): any 
+---@field drag_wait_condition fun(self, number, ScheduleRecordPosition, number): any 
+---@field get_record fun(self, ScheduleRecordPosition): ScheduleRecord 
+---@field get_records fun(self, number): table<number, ScheduleRecord> 
+---@field set_records fun(self, number, table<number, ScheduleRecord>): any 
+---@field clear_records fun(self, number): any 
+---@field get_interrupt fun(self, number): ScheduleInterrupt 
+---@field get_interrupts fun(self): table<number, ScheduleInterrupt> 
+---@field set_interrupts fun(self, table<number, ScheduleInterrupt>): any 
+---@field clear_interrupts fun(self): any Removes all interrupts.
+---@field get_wait_condition fun(self, number, ScheduleRecordPosition): WaitCondition Gets the wait condition at the given record position if one exists.
+---@field get_wait_conditions fun(self, ScheduleRecordPosition): table<number, WaitCondition> Gets the wait conditions at the given record position if they exist.
+---@field get_wait_condition_count fun(self, ScheduleRecordPosition): number The number of wait conditions in the given schedule record.
+---@field get_inside_interrupt fun(self, number): boolean Gets if the given interrupt can be triggered inside other interrupts.
+---@field set_inside_interrupt fun(self, number, boolean): any Sets if the given interrupt can be triggered inside other interrupts.
+---@field get_record_count fun(self, number): number If the given index is invalid, `nil` is returned.
+
+---@class LuaSegment
+--- An individual segment of a [LuaSegmentedUnit](runtime:LuaSegmentedUnit). If the segment exists in a generated chunk, you can access the entity representation using [LuaSegment::entity](runtime:LuaSegm...
+---@field prototype LuaEntityPrototype The prototype for the entity representation of the segment.
+---@field unit LuaSegmentedUnit The segmented unit that owns the segment.
+---@field entity LuaEntity? The actual entity representation of the segment if it exists. A segment's entity will be automatically destroyed if the segment moves into chunks that have not yet been fully generated or onto "out-of...
+---@field position MapPosition? The position of the segment if one has been assigned. A position may not be assigned if the unit's number of body nodes is fewer than [LuaSegmentedUnit::max_body_nodes](runtime:LuaSegmentedUnit::max_b...
+---@field orientation RealOrientation? The relative orientation of the segment if one has been assigned. An orientation may not be assigned if the unit's number of body nodes is fewer than [LuaSegmentedUnit::max_body_nodes](runtime:LuaSegm...
+---@field valid boolean Is this object valid? This Lua object holds a reference to an object within the game engine. It is possible that the game-engine object is removed whilst a mod still holds the corresponding Lua object...
+---@field object_name string The class name of this object. Available even when `valid` is false. For LuaStruct objects it may also be suffixed with a dotted path to a member of the struct.
+
+---@class LuaSegmentedUnit
+--- A surface-level object composed of one [SegmentedUnitPrototype](prototype:SegmentedUnitPrototype) followed by up to 63 [SegmentPrototype](prototype:SegmentPrototype)s. This object is not an entity, an...
+---@field prototype LuaEntityPrototype The prototype of the `segmented-unit` entity that defines the traits and behaviors of the unit.
+---@field surface LuaSurface The surface on which the unit is located.
+---@field territory LuaTerritory? The territory that the unit is protecting.
+---@field segments table<number, LuaSegment> The segments that compose the unit.
+---@field force LuaForce The force that the unit belongs to. Changing this also changes the force of all segment entities. Always returns a [LuaForce](runtime:LuaForce), but may be assigned to any [ForceID](runtime:ForceID) t...
+---@field unit_number number A unique number identifying this unit for the lifetime of the save. These are allocated sequentially and not re-used (until overflow). These numbers are allocated from the same pool as [LuaEntity::uni...
+---@field health number The current health of the unit. Health is automatically clamped to be between `0` and [LuaSegmentedUnit::max_health](runtime:LuaSegmentedUnit::max_health).
+---@field max_health number The maximum health of the unit.
+---@field health_ratio number The ratio of [LuaSegmentedUnit::health](runtime:LuaSegmentedUnit::health) to [LuaSegmentedUnit::max_health](runtime:LuaSegmentedUnit::max_health). Values are clamped between `0` (no health) and `1` (f...
+---@field speed number The current instantaneous speed in tiles per map tick. Must always be greater than or equal to 0; segmented units are currently incapable of naturally moving in reverse. When setting this value, note ...
+---@field target_speed number The speed in tiles per tick that the unit is currently attempting to reach, as determined by its AI. Must always be greater than or equal to 0.
+---@field acceleration number The rate at which [LuaSegmentedUnit::speed](runtime:LuaSegmentedUnit::speed) is changing over time, in tiles per tick per tick. This value represents unit's most recent change in speed. If its speed i...
+---@field max_body_nodes number The maximum length of [LuaSegmentedUnit::get_body_nodes](runtime:LuaSegmentedUnit::get_body_nodes).
+---@field activity_mode defines.segmented_unit_activity_mode The current activity mode of the unit. Setting this field can cause the segmented unit to "wake up" or force it into a lower activity mode, but not permanently. Segmented units will generally try to u...
+---@field minimum_activity_mode defines.segmented_unit_activity_mode The lowest-level activity mode that the unit is allowed to be in. Set this field to prevent the segmented unit from falling asleep or entering minimal mode. Set this field to `nil` or [asleep](runtime...
+---@field valid boolean Is this object valid? This Lua object holds a reference to an object within the game engine. It is possible that the game-engine object is removed whilst a mod still holds the corresponding Lua object...
+---@field object_name string The class name of this object. Available even when `valid` is false. For LuaStruct objects it may also be suffixed with a dotted path to a member of the struct.
+---@field destroy fun(self, params: boolean): any Destroys the segmented unit.
+---@field die fun(self, LuaEntity, DamageTypeID, ForceID): any Immediately kills the unit. Unlike [LuaSegmentedUnit::destroy](runtime:LuaSegmentedUnit::destroy), `die` will trigger the [on_segmented_unit_died](runtime:on_segmented_unit_died) event and the unit's ...
+---@field damage fun(self, LuaEntity, number, ForceID, LuaEntity, DamageTypeID): number Damages the unit.
+---@field move_forward fun(self, number): any Moves the unit forward by a fixed distance according to its natural movement patterns and AI configuration. This movement occurs in addition to the unit's current speed, but affects neither [LuaSegmen...
+---@field clone fun(self, params: ForceID): LuaSegmentedUnit Clones this unit.
+---@field get_body_nodes fun(self): table<number, MapPosition> Gets the nodes that define the shape of the unit's body from front to back. Segments are moved along the path these nodes create. The returned array will always contain at least 1 position, but will n...
+---@field set_body_nodes fun(self, table<number, MapPosition>): any Overwrites the segmented unit's body nodes, which are a series of points that make up the general shape of the unit. Segments are moved along the path these nodes create. For best results, adjacent no...
+---@field get_ai_state fun(self): SegmentedUnitAIState Gets the state of the unit's AI. This method returns a copy of the internal AI state. Modifying the returned table will not affect the unit's AI.
+---@field set_ai_state fun(self, SegmentedUnitAIState): any Sets the segmented unit's AI.
+
+---@class LuaSelectorCombinatorControlBehavior : LuaCombinatorControlBehavior
+--- Control behavior for selector combinators.
+---@field parameters SelectorCombinatorParameters The selector combinator parameters. `parameters` may be `nil` in order to clear the parameters.
+---@field valid boolean Is this object valid? This Lua object holds a reference to an object within the game engine. It is possible that the game-engine object is removed whilst a mod still holds the corresponding Lua object...
+---@field object_name string The class name of this object. Available even when `valid` is false. For LuaStruct objects it may also be suffixed with a dotted path to a member of the struct.
+
+---@class LuaSettings
+--- Object containing the three different types of mod settings: startup settings, global runtime settings and per-player runtime settings. An instance of LuaSettings is available through the global objec...
+---@field startup table<string, ModSetting> The startup mod settings, indexed by prototype name.
+---@field global table<string, ModSetting> The current global mod settings, indexed by prototype name. Even though this attribute is marked as read-only, individual settings can be changed by overwriting their [ModSetting](runtime:ModSetting) ...
+---@field player_default table<string, ModSetting> The **default** player mod settings for this map, indexed by prototype name. Changing these settings only affects the default settings for future players joining the game. Individual settings can be c...
+---@field object_name string The class name of this object. Available even when `valid` is false. For LuaStruct objects it may also be suffixed with a dotted path to a member of the struct.
+---@field get_player_settings fun(self, PlayerIdentification): table<string, ModSetting> Gets the current per-player settings for the given player, indexed by prototype name. Returns the same structure as [LuaPlayer::mod_settings](runtime:LuaPlayer::mod_settings). This table becomes inval...
+
+---@class LuaShortcutPrototype : LuaPrototypeBase
+--- Prototype of a shortcut.
+---@field action string 
+---@field item_to_spawn LuaItemPrototype? The item to create when this shortcut is used, if any.
+---@field technology_to_unlock LuaTechnologyPrototype? The technology that needs to be researched once (in any save) for this shortcut to be unlocked (in all saves).
+---@field toggleable boolean 
+---@field associated_control_input string? The control input that is associated with this shortcut, if any.
+---@field valid boolean Is this object valid? This Lua object holds a reference to an object within the game engine. It is possible that the game-engine object is removed whilst a mod still holds the corresponding Lua object...
+---@field object_name string The class name of this object. Available even when `valid` is false. For LuaStruct objects it may also be suffixed with a dotted path to a member of the struct.
+
+---@class LuaSimulation
+--- Functions for use during simulations. This object cannot be saved, and cannot be used outside of a simulation. The simulation object instance can be obtained from [LuaGameScript::simulation](runtime:L...
+---@field camera_player_cursor_position MapPosition? 
+---@field camera_position MapPosition? 
+---@field camera_surface_index number? 
+---@field hide_cursor any 
+---@field camera_zoom any 
+---@field camera_player any 
+---@field camera_player_cursor_direction any 
+---@field camera_alt_info any 
+---@field smart_belt_building any 
+---@field gui_tooltip_interval any 
+---@field active_quickbars any 
+---@field valid boolean Is this object valid? This Lua object holds a reference to an object within the game engine. It is possible that the game-engine object is removed whilst a mod still holds the corresponding Lua object...
+---@field object_name string The class name of this object. Available even when `valid` is false. For LuaStruct objects it may also be suffixed with a dotted path to a member of the struct.
+---@field create_test_player fun(self, params: string): LuaPlayer 
+---@field get_slot_position fun(self, params: "character"|"entity"): MapPosition 
+---@field get_widget_position fun(self, params: string): MapPosition 
+---@field activate_rail_planner fun(self, params: defines.build_mode): any Activate the rail planner at the given position.
+---@field deactivate_rail_planner fun(self): any Deactivate the rail planner.
+---@field move_cursor fun(self, params: MapPosition): boolean Move the cursor towards the given position at the given speed.
+---@field mouse_down fun(self): any Send a left mouse button-down event at its current position.
+---@field mouse_up fun(self): any Send a left mouse button-up event at its current position.
+---@field mouse_click fun(self): any Send a left mouse button click event at its current position. This is equivalent to calling [LuaSimulation::mouse_down](runtime:LuaSimulation::mouse_down), then [LuaSimulation::mouse_up](runtime:LuaSi...
+---@field control_down fun(self, params: string): any Send a control press event at the current cursor position.
+---@field control_up fun(self, params: string): any Send a control release event at the current cursor position.
+---@field control_press fun(self, params: string): any Send a control down and up event at the current cursor position. This is equivalent to calling [LuaSimulation::control_down](runtime:LuaSimulation::control_down), then [LuaSimulation::control_up](runt...
+---@field write fun(self, params: string): any Write text as if it was typed by a player. Overwrites existing text by selecting it first.
+---@field scroll_clipboard_forwards fun(self): any Scroll the clipboard forwards by one entry.
+---@field scroll_clipboard_backwards fun(self): any Scroll the clipboard backwards by one entry.
+
+---@class LuaSpaceConnectionPrototype : LuaPrototypeBase
+--- Prototype of a space connection.
+---@field from LuaSpaceLocationPrototype 
+---@field to LuaSpaceLocationPrototype 
+---@field length number 
+---@field asteroid_spawn_definitions table<number, SpaceConnectionAsteroidSpawnDefinition> 
+---@field factoriopedia_alternative LuaSpaceConnectionPrototype? An alternative prototype that will be used to display info about this prototype in Factoriopedia.
+---@field valid boolean Is this object valid? This Lua object holds a reference to an object within the game engine. It is possible that the game-engine object is removed whilst a mod still holds the corresponding Lua object...
+---@field object_name string The class name of this object. Available even when `valid` is false. For LuaStruct objects it may also be suffixed with a dotted path to a member of the struct.
+
+---@class LuaSpaceLocationPrototype : LuaPrototypeBase
+--- Prototype of a space location, such as a planet.
+---@field position MapPosition 
+---@field solar_power_in_space number 
+---@field asteroid_spawn_influence number 
+---@field asteroid_spawn_definitions table<number, SpaceLocationAsteroidSpawnDefinition> 
+---@field factoriopedia_alternative LuaSpaceLocationPrototype? An alternative prototype that will be used to display info about this prototype in Factoriopedia.
+---@field map_seed_offset number? 
+---@field map_gen_settings MapGenSettings? 
+---@field entities_require_heating boolean? 
+---@field pollutant_type LuaAirbornePollutantPrototype? 
+---@field player_effects table<number, TriggerItem> 
+---@field ticks_between_player_effects number? 
+---@field surface_properties table<string, number> A mapping of the surface property name to the value.
+---@field valid boolean Is this object valid? This Lua object holds a reference to an object within the game engine. It is possible that the game-engine object is removed whilst a mod still holds the corresponding Lua object...
+---@field object_name string The class name of this object. Available even when `valid` is false. For LuaStruct objects it may also be suffixed with a dotted path to a member of the struct.
+
+---@class LuaSpacePlatform
+--- A space platform.
+---@field force LuaForce The force of this space platform.
+---@field name string The name of this space platform.
+---@field index number The unique index of this space platform.
+---@field space_location LuaSpaceLocationPrototype? The space location this space platform is stopped at or `nil`. Write operation requires a valid space location and will cancel pending item requests.
+---@field last_visited_space_location LuaSpaceLocationPrototype? The space location this space platform previously went through or stopped at.
+---@field space_connection LuaSpaceConnectionPrototype? The space connection this space platform is traveling through or `nil`. Write operation requires a valid space connection and it sets the distance to 0.5.
+---@field distance number? The point on space connection this platform is at or `nil`. It is represented as a number in range `[0, 1]`, with 0 being [LuaSpaceConnectionPrototype::from](runtime:LuaSpaceConnectionPrototype::from)...
+---@field state defines.space_platform_state The current state of this space platform.
+---@field paused boolean When `true`, the platform has paused thrust and does not advance its schedule.
+---@field starter_pack ItemIDAndQualityIDPair? The starter pack used to create this space platform.
+---@field surface LuaSurface The surface that belongs to this platform (if it has been created yet).
+---@field hub LuaEntity? The hub on this platform. `nil` if the platform has not had the starter pack applied or hub was destroyed but the platform not yet deleted. If the hub is destroyed the platform will be deleted at the ...
+---@field schedule PlatformSchedule? This platform's current schedule, if any. Set to `nil` to clear. The schedule can't be changed by modifying the returned table. Instead, changes must be made by assigning a new table to this attribute...
+---@field speed number 
+---@field scheduled_for_deletion number If this platform is scheduled for deletion. Returns how many ticks are left before the platform will be deleted. 0 if not scheduled for deletion.
+---@field weight Weight The total weight of the platform.
+---@field damaged_tiles table<number, table> The damaged tiles on this platform.
+---@field ejected_items table<number, EjectedItem> All items that have been thrown overboard.
+---@field hidden boolean If this platform is hidden from the remote view surface list.
+---@field valid boolean Is this object valid? This Lua object holds a reference to an object within the game engine. It is possible that the game-engine object is removed whilst a mod still holds the corresponding Lua object...
+---@field object_name string The class name of this object. Available even when `valid` is false. For LuaStruct objects it may also be suffixed with a dotted path to a member of the struct.
+---@field destroy fun(self, number): any Schedules this space platform for deletion.
+---@field cancel_deletion fun(self): any Cancels deletion of this space platform if it was scheduled for deletion.
+---@field apply_starter_pack fun(self): LuaEntity Applies the starter pack for this platform if it hasn't already been applied.
+---@field damage_tile fun(self, params: LuaEntity): any Damages the given tile if it exists, the chunk is generated, and it is a platform foundation tile.
+---@field repair_tile fun(self, number, TilePosition): any Repairs the given tile if it's damaged.
+---@field destroy_asteroid_chunks fun(self, params: BoundingBox): number Destroys all asteroid chunks from the given area. If no area and no position are given, then the entire surface is searched.
+---@field create_asteroid_chunks fun(self, table<number, AsteroidChunk>): any Creates the given asteroid chunks on this platform.
+---@field find_asteroid_chunks_filtered fun(self, params: BoundingBox): table<number, AsteroidChunk> Find asteroid chunks of a given name in a given area. If no filters are given, returns all asteroid chunks in the search area. If multiple filters are specified, returns only asteroid chunks matching ...
+---@field can_leave_current_location fun(self): boolean Returns `true` when the space platform isn't waiting on any delivery from the planet.
+---@field get_schedule fun(self): LuaSchedule 
+---@field eject_item fun(self, ItemStackIdentification, Vector, MapPosition): any Ejects an item into space on this space platform. If a LuaItemStack is provided, the actual item is ejected and removed from the source.
+---@field clear_ejected_items fun(self): any Removes all ejected items from this space platform.
+
+---@class LuaSpacePlatformHubControlBehavior : LuaControlBehavior
+--- Control behavior for space platform hubs
+---@field read_contents boolean `true` if this hub is sending its content to a circuit network
+---@field send_to_platform boolean Whether the signals are used for circuit conditions in the platform's schedule
+---@field read_moving_from boolean Whether current connection "from" end is sent to circuit network.
+---@field read_moving_to boolean Whether current connection "to" end is sent to circuit network.
+---@field read_speed boolean Whether current speed of space platform is sent to circuit network.
+---@field speed_signal SignalID? Signal to be transmitted with platform's current speed.
+---@field read_damage_taken boolean Whether damage taken by the space platform is sent to circuit network.
+---@field damage_taken_signal SignalID? Signal to be transmitted with platform's damage taken value.
+---@field valid boolean Is this object valid? This Lua object holds a reference to an object within the game engine. It is possible that the game-engine object is removed whilst a mod still holds the corresponding Lua object...
+---@field object_name string The class name of this object. Available even when `valid` is false. For LuaStruct objects it may also be suffixed with a dotted path to a member of the struct.
+
+---@class LuaSplitterControlBehavior : LuaControlBehavior
+--- Control behavior for splitter.
+---@field set_input_side boolean 
+---@field input_left_condition CircuitConditionDefinition 
+---@field input_right_condition CircuitConditionDefinition 
+---@field set_output_side boolean 
+---@field output_left_condition CircuitConditionDefinition 
+---@field output_right_condition CircuitConditionDefinition 
+---@field set_filter boolean 
+---@field valid boolean Is this object valid? This Lua object holds a reference to an object within the game engine. It is possible that the game-engine object is removed whilst a mod still holds the corresponding Lua object...
+---@field object_name string The class name of this object. Available even when `valid` is false. For LuaStruct objects it may also be suffixed with a dotted path to a member of the struct.
+
+---@class LuaStorageTankControlBehavior : LuaControlBehavior
+--- Control behavior for storage tanks.
+---@field read_contents boolean If the storage tank content is sent to circuit network
+---@field valid boolean Is this object valid? This Lua object holds a reference to an object within the game engine. It is possible that the game-engine object is removed whilst a mod still holds the corresponding Lua object...
+---@field object_name string The class name of this object. Available even when `valid` is false. For LuaStruct objects it may also be suffixed with a dotted path to a member of the struct.
+
+---@class LuaStyle
+--- Style of a GUI element. All of the attributes listed here may be `nil` if not available for a particular GUI element.
+---@field gui LuaGui Gui of the [LuaGuiElement](runtime:LuaGuiElement) of this style.
+---@field name string Name of this style.
+---@field minimal_width number Minimal width ensures, that the widget will never be smaller than than that size. It can't be squashed to be smaller.
+---@field maximal_width number Maximal width ensures, that the widget will never be bigger than than that size. It can't be stretched to be bigger.
+---@field minimal_height number Minimal height ensures, that the widget will never be smaller than than that size. It can't be squashed to be smaller.
+---@field maximal_height number Maximal height ensures, that the widget will never be bigger than than that size. It can't be stretched to be bigger.
+---@field natural_width number Natural width specifies the width of the element tries to have, but it can still be squashed/stretched to have a smaller or bigger size.
+---@field natural_height number Natural height specifies the height of the element tries to have, but it can still be squashed/stretched to have a smaller or bigger size.
+---@field top_padding number 
+---@field right_padding number 
+---@field bottom_padding number 
+---@field left_padding number 
+---@field top_margin number 
+---@field right_margin number 
+---@field bottom_margin number 
+---@field left_margin number 
+---@field horizontal_align ("left"|"center"|"right")? Horizontal align of the inner content of the widget, if any.
+---@field vertical_align ("top"|"center"|"bottom")? Vertical align of the inner content of the widget, if any.
+---@field font_color Color 
+---@field font string 
+---@field top_cell_padding number Space between the table cell contents top and border.
+---@field right_cell_padding number Space between the table cell contents right and border.
+---@field bottom_cell_padding number Space between the table cell contents bottom and border.
+---@field left_cell_padding number Space between the table cell contents left and border.
+---@field horizontally_stretchable boolean? Whether the GUI element stretches its size horizontally to other elements. `nil` if this element does not support stretching.
+---@field vertically_stretchable boolean? Whether the GUI element stretches its size vertically to other elements. `nil` if this element does not support stretching.
+---@field horizontally_squashable boolean? Whether the GUI element can be squashed (by maximal width of some parent element) horizontally. `nil` if this element does not support squashing. This is mainly meant to be used for scroll-pane. The d...
+---@field vertically_squashable boolean? Whether the GUI element can be squashed (by maximal height of some parent element) vertically. `nil` if this element does not support squashing. This is mainly meant to be used for scroll-pane. The de...
+---@field rich_text_setting defines.rich_text_setting How this GUI element handles rich text.
+---@field hovered_font_color Color 
+---@field clicked_font_color Color 
+---@field disabled_font_color Color 
+---@field pie_progress_color Color 
+---@field clicked_vertical_offset number 
+---@field selected_font_color Color 
+---@field selected_hovered_font_color Color 
+---@field selected_clicked_font_color Color 
+---@field strikethrough_color Color 
+---@field draw_grayscale_picture boolean 
+---@field horizontal_spacing number Horizontal space between individual cells.
+---@field vertical_spacing number Vertical space between individual cells.
+---@field use_header_filler boolean 
+---@field bar_width number 
+---@field color Color 
+---@field column_alignments table<number, Alignment> Array containing the alignment for every column of this table element. Even though this property is marked as read-only, the alignment can be changed by indexing the LuaCustomTable, like so:
+---@field single_line boolean 
+---@field extra_top_padding_when_activated number 
+---@field extra_bottom_padding_when_activated number 
+---@field extra_left_padding_when_activated number 
+---@field extra_right_padding_when_activated number 
+---@field extra_top_margin_when_activated number 
+---@field extra_bottom_margin_when_activated number 
+---@field extra_left_margin_when_activated number 
+---@field extra_right_margin_when_activated number 
+---@field extra_padding_when_activated any Sets `extra_top/right/bottom/left_padding_when_activated` to this value. An array with two values sets top/bottom padding to the first value and left/right padding to the second value. An array with f...
+---@field extra_margin_when_activated any Sets `extra_top/right/bottom/left_margin_when_activated` to this value. An array with two values sets top/bottom margin to the first value and left/right margin to the second value. An array with four...
+---@field stretch_image_to_widget_size boolean 
+---@field badge_font string 
+---@field badge_horizontal_spacing number 
+---@field default_badge_font_color Color 
+---@field selected_badge_font_color Color 
+---@field disabled_badge_font_color Color 
+---@field width any Sets both minimal and maximal width to the given value.
+---@field height any Sets both minimal and maximal height to the given value.
+---@field size any Sets both width and height to the given value. Also accepts an array with two values, setting width to the first and height to the second one.
+---@field padding any Sets top/right/bottom/left paddings to this value. An array with two values sets top/bottom padding to the first value and left/right padding to the second value. An array with four values sets top, r...
+---@field margin any Sets top/right/bottom/left margins to this value. An array with two values sets top/bottom margin to the first value and left/right margin to the second value. An array with four values sets top, righ...
+---@field cell_padding any Space between the table cell contents and border. Sets top/right/bottom/left cell paddings to this value.
+---@field valid boolean Is this object valid? This Lua object holds a reference to an object within the game engine. It is possible that the game-engine object is removed whilst a mod still holds the corresponding Lua object...
+---@field object_name string The class name of this object. Available even when `valid` is false. For LuaStruct objects it may also be suffixed with a dotted path to a member of the struct.
+
+---@class LuaSurface
+--- A "domain" of the world. Surfaces can only be created and deleted through the API. Surfaces are uniquely identified by their name. Every game contains at least the surface "nauvis".
+---@field name string The name of this surface. Names are unique among surfaces. The default surface can't be renamed.
+---@field index number This surface's index in [LuaGameScript::surfaces](runtime:LuaGameScript::surfaces) (unique ID). It is assigned when a surface is created, and remains so until it is [deleted](runtime:on_surface_delete...
+---@field map_gen_settings MapGenSettings The generation settings for this surface. These can be modified after surface generation, but note that this will not retroactively update the surface. To manually regenerate it, [LuaSurface::regenera...
+---@field generate_with_lab_tiles boolean When set to true, new chunks will be generated with lab tiles, instead of using the surface's map generation settings.
+---@field always_day boolean When set to true, the sun will always shine.
+---@field daytime number Current time of day, as a number in range `[0, 1)`.
+---@field darkness number Amount of darkness at the current time, as a number in range `[0, 1]`.
+---@field wind_speed number Current wind speed in tiles per tick.
+---@field wind_orientation RealOrientation Current wind direction.
+---@field wind_orientation_change number Change in wind orientation per tick.
+---@field peaceful_mode boolean Is peaceful mode enabled on this surface?
+---@field no_enemies_mode boolean Is no-enemies mode enabled on this surface?
+---@field freeze_daytime boolean True if daytime is currently frozen.
+---@field ticks_per_day number The number of ticks per day for this surface.
+---@field dusk number The daytime when dusk starts.
+---@field dawn number The daytime when dawn starts.
+---@field evening number The daytime when evening starts.
+---@field morning number The daytime when morning starts.
+---@field daytime_parameters table Parameters of daytime. Equivalent as reading [dusk](runtime:LuaSurface::dusk), [evening](runtime:LuaSurface::evening), [morning](runtime:LuaSurface::morning) and [dawn](runtime:LuaSurface::dawn) at th...
+---@field solar_power_multiplier number The multiplier of solar power on this surface. Cannot be less than 0.
+---@field min_brightness number The minimal brightness during the night. Defaults to `0.15`. This has an effect on both rendering and game mechanics such as biter spawns and solar power.
+---@field brightness_visual_weights ColorModifier Defines how surface daytime brightness influences each color channel of the current color lookup table (LUT). The LUT is multiplied by `((1 - weight) + brightness * weight)` and result is clamped to r...
+---@field show_clouds boolean If clouds are shown on this surface. If false, clouds are never shown. If true the player must also have clouds enabled in graphics settings for them to be shown.
+---@field has_global_electric_network boolean Whether this surface currently has a global electric network.
+---@field platform LuaSpacePlatform? 
+---@field planet LuaPlanet? The planet associated with this surface, if there is one. Use [LuaPlanet::associate_surface](runtime:LuaPlanet::associate_surface) to create a new association with a planet.
+---@field deletable boolean If this surface can be deleted.
+---@field global_effect ModuleEffects? Surface-wide effects applied to entities with effect receivers. `nil` if this surface is not using surface-wide effect source.
+---@field pollutant_type LuaAirbornePollutantPrototype? The type of pollutant enabled on the surface, or `nil` if no pollutant is enabled.
+---@field localised_name LocalisedString? Localised name of this surface. When set, will replace the internal surface name in places where a player sees surface name. Value may be ignored if a surface has a SpacePlatform or Planet object atta...
+---@field ignore_surface_conditions boolean If surface condition checks should not be performed on this surface.
+---@field pollution_statistics LuaFlowStatistics The pollution statistics for this surface.
+---@field global_electric_network_statistics LuaFlowStatistics? The global electric network statistics for this surface.
+---@field valid boolean Is this object valid? This Lua object holds a reference to an object within the game engine. It is possible that the game-engine object is removed whilst a mod still holds the corresponding Lua object...
+---@field object_name string The class name of this object. Available even when `valid` is false. For LuaStruct objects it may also be suffixed with a dotted path to a member of the struct.
+---@field get_pollution fun(self, MapPosition): number Get the pollution for a given position. Pollution is stored per chunk, so this will return the same value for all positions in one chunk.
+---@field set_pollution fun(self, number, MapPosition): any Set the pollution for a given position. Pollution changes by this are not included in pollution statistics and do not affect evolution factors (as opposed to [LuaSurface::pollute](runtime:LuaSurface::...
+---@field can_place_entity fun(self, params: defines.build_check_type): boolean Check for collisions with terrain or other entities.
+---@field can_fast_replace fun(self, params: defines.direction): boolean If there exists an entity at the given location that can be fast-replaced with the given entity parameters.
+---@field find_entity fun(self, EntityWithQualityID, MapPosition): LuaEntity Find an entity of the given name at the given position. This checks both the exact position and the bounding box of the entity.
+---@field find_entities fun(self, BoundingBox): table<number, LuaEntity> Find entities in a given area. If no area is given all entities on the surface are returned.
+---@field find_entities_filtered fun(self, EntitySearchFilters): table<number, LuaEntity> Find all entities of the given type or name in the given area. If no filters (`name`, `type`, `force`, etc.) are given, this returns all entities in the search area. If multiple filters are specified,...
+---@field find_tiles_filtered fun(self, TileSearchFilters): table<number, LuaTile> Find all tiles of the given name in the given area. If no filters are given, this returns all tiles in the search area. If no `area` or `position` and `radius` is given, the entire surface is searched...
+---@field count_entities_filtered fun(self, EntitySearchFilters): number Count entities of given type or name in a given area. Works just like [LuaSurface::find_entities_filtered](runtime:LuaSurface::find_entities_filtered), except this only returns the count. As it doesn'...
+---@field count_tiles_filtered fun(self, TileSearchFilters): number Count tiles of a given name in a given area. Works just like [LuaSurface::find_tiles_filtered](runtime:LuaSurface::find_tiles_filtered), except this only returns the count. As it doesn't construct all...
+---@field find_non_colliding_position fun(self, MapPosition, boolean, EntityID, number, number): MapPosition Find a non-colliding position within a given radius. Special care needs to be taken when using a radius of `0`. The game will not stop searching until it finds a suitable position, so it is important ...
+---@field find_non_colliding_position_in_box fun(self, boolean, EntityID, number, BoundingBox): MapPosition Find a non-colliding position within a given rectangle.
+---@field spill_item_stack fun(self, params: boolean): table<number, LuaEntity> Spill items on the ground centered at a given location.
+---@field spill_inventory fun(self, params: boolean): table<number, LuaEntity> Spill inventory on the ground centered at a given location.
+---@field find_enemy_units fun(self, MapPosition, ForceID, number): table<number, LuaEntity> Find enemy units (entities with type "unit") of a given force within an area. This is more efficient than [LuaSurface::find_entities](runtime:LuaSurface::find_entities).
+---@field find_units fun(self, params: BoundingBox): table<number, LuaEntity> Find units (entities with type "unit") of a given force and force condition within a given area. This is more efficient than [LuaSurface::find_entities](runtime:LuaSurface::find_entities).
+---@field find_nearest_enemy fun(self, params: ForceID): LuaEntity Find the enemy military target ([military entity](https://wiki.factorio.com/Military_units_and_structures)) closest to the given position.
+---@field find_nearest_enemy_entity_with_owner fun(self, params: ForceID): LuaEntity Find the enemy entity-with-owner closest to the given position.
+---@field set_multi_command fun(self, params: Command): number Give a command to multiple units. This will automatically select suitable units for the task.
+---@field create_entity fun(self, params: BlueprintInventoryWithFilters): LuaEntity Create an entity on this surface.
+---@field create_segmented_unit fun(self, params: ForceID): LuaSegmentedUnit Create a segmented unit on the surface. This differs from creating an entity with type `"segmented-unit"` in that this method can create the entity in non-generated chunks and with any arbitrary body ...
+---@field create_territory fun(self, params: table<number, ChunkPosition>): LuaTerritory Create a territory on the surface.
+---@field create_trivial_smoke fun(self, params: TrivialSmokeID): any 
+---@field create_particle fun(self, params: number): any Creates a particle at the given location
+---@field create_unit_group fun(self, params: ForceID): LuaCommandable Create a new unit group at a given position.
+---@field build_enemy_base fun(self, ForceID, MapPosition, number): any Send a group to build a new base. The specified force must be AI-controlled; i.e. `force.ai_controllable` must be `true`.
+---@field get_tile fun(self, number, number): LuaTile Get the tile at a given position. An alternative call signature for this method is passing it a single [TilePosition](runtime:TilePosition). Non-integer values will result in them being rounded down.
+---@field set_tiles fun(self, boolean, PlayerIdentification, boolean, boolean, boolean|"abort_on_collision", table<number, Tile>, number): any Set tiles at specified locations. Can automatically correct the edges around modified tiles. Placing a [mineable](runtime:LuaTilePrototype::mineable_properties) tile on top of a non-mineable or [found...
+---@field pollute fun(self, number, EntityID, MapPosition): any Spawn pollution at the given position.
+---@field get_chunks fun(self): LuaChunkIterator Get an iterator going over every chunk on this surface. Chunks may or may not be generated; use [LuaSurface::is_chunk_generated](runtime:LuaSurface::is_chunk_generated) to check a chunk's state before...
+---@field is_chunk_generated fun(self, ChunkPosition): boolean Is a given chunk generated?
+---@field request_to_generate_chunks fun(self, MapPosition, number): any Request that the game's map generator generate chunks at the given position for the given radius on this surface. If the radius is `0`, then only the chunk at the given position is generated.
+---@field force_generate_chunk_requests fun(self): any Blocks and generates all chunks that have been requested using all available threads.
+---@field set_chunk_generated_status fun(self, ChunkPosition, defines.chunk_generated_status): any Set generated status of a chunk. Useful when copying chunks.
+---@field get_territories fun(self): table<number, LuaTerritory> Get all territories on the surface.
+---@field get_territory_for_chunk fun(self, ChunkPosition): LuaTerritory Get the territory that the given chunk is assigned to. If the chunk is not part of any territory or the territory for the chunk has not yet been generated, then this returns `nil`.
+---@field set_territory_for_chunks fun(self, table<number, ChunkPosition>, LuaTerritory): any Removes the given chunks from their current territories and adds them to the given territory if provided. This does not affect the [LuaTerritory::get_patrol_path](runtime:LuaTerritory::get_patrol_path...
+---@field clear_territory_for_chunks fun(self, table<number, ChunkPosition>): any Removes the chunk from the territory it is associated with (if any) and allows the map generator to potentially generate a new territory for the chunk in the future. To prevent the game from generatin...
+---@field get_segmented_units fun(self): table<number, LuaSegmentedUnit> Get all segmented units that exist on the surface.
+---@field find_logistic_network_by_position fun(self, ForceID, MapPosition): LuaLogisticNetwork Find the logistic network that covers a given position.
+---@field find_closest_logistic_network_by_position fun(self, ForceID, MapPosition): LuaLogisticNetwork Find the logistic network with a cell closest to a given position.
+---@field find_logistic_networks_by_construction_area fun(self, ForceID, MapPosition): table<number, LuaLogisticNetwork> Finds all of the logistics networks whose construction area intersects with the given position.
+---@field deconstruct_area fun(self, params: BoundingBox): any Place a deconstruction request.
+---@field cancel_deconstruct_area fun(self, params: BoundingBox): any Cancel a deconstruction order.
+---@field upgrade_area fun(self, params: BoundingBox): any Place an upgrade request.
+---@field cancel_upgrade_area fun(self, params: BoundingBox): any Cancel a upgrade order.
+---@field get_hidden_tile fun(self, TilePosition): string The hidden tile name.
+---@field get_double_hidden_tile fun(self, TilePosition): string The double hidden tile name or `nil` if there isn't one for the given position.
+---@field set_hidden_tile fun(self, TilePosition, TileID): any Set the hidden tile for the specified position. While during normal gameplay only [non-mineable](runtime:LuaTilePrototype::mineable_properties) or [foundation](runtime:LuaTilePrototype::is_foundation)...
+---@field set_double_hidden_tile fun(self, TilePosition, TileID): any Set double hidden tile for the specified position. During normal gameplay, only [non-mineable](runtime:LuaTilePrototype::mineable_properties) tiles can become double hidden. Does nothing if hidden til...
+---@field get_connected_tiles fun(self, BoundingBox, boolean, TilePosition, table<number, TileID>): table<number, TilePosition> Gets all tiles of the given types that are connected horizontally or vertically to the given tile position including the given tile position. This won't find tiles in non-generated chunks.
+---@field delete_chunk fun(self, ChunkPosition): any 
+---@field regenerate_entity fun(self, table<number, ChunkPosition>, string|table<number, string>): any Regenerate autoplacement of some entities on this surface. This can be used to autoplace newly-added entities. All specified entity prototypes must be autoplacable. If nothing is given all entities ar...
+---@field regenerate_decorative fun(self, table<number, ChunkPosition>, string|table<number, string>): any Regenerate autoplacement of some decoratives on this surface. This can be used to autoplace newly-added decoratives. All specified decorative prototypes must be autoplacable. If nothing is given all d...
+---@field print fun(self, LocalisedString, PrintSettings): any Print text to the chat console of all players on this surface. By default, messages that are identical to a message sent in the last 60 ticks are not printed again.
+---@field destroy_decoratives fun(self, params: BoundingBox): any Removes all decoratives from the given area. If no area and no position are given, then the entire surface is searched.
+---@field create_decoratives fun(self, params: boolean): any Adds the given decoratives to the surface. This will merge decoratives of the same type that already exist effectively increasing the "amount" field.
+---@field find_decoratives_filtered fun(self, params: BoundingBox): table<number, DecorativeResult> Find decoratives of a given name in a given area. If no filters are given, returns all decoratives in the search area. If multiple filters are specified, returns only decoratives matching every given ...
+---@field clear_pollution fun(self): any Clears all pollution on this surface.
+---@field play_sound fun(self, PlaySoundSpecification): any Play a sound for every player on this surface. The sound is not played if its location is not [charted](runtime:LuaForce::chart) for that player.
+---@field get_resource_counts fun(self): table<string, number> Gets the resource amount of all resources on this surface
+---@field get_random_chunk fun(self): ChunkPosition Gets a random generated chunk position or 0,0 if no chunks have been generated on this surface.
+---@field clone_area fun(self, params: boolean): any Clones the given area. Entities are cloned in an order such that they can always be created, eg rails before trains.
+---@field clone_brush fun(self, params: boolean): any Clones the given area. [defines.events.on_entity_cloned](runtime:defines.events.on_entity_cloned) is raised for each entity, and then [defines.events.on_area_cloned](runtime:defines.events.on_area_clo...
+---@field clone_entities fun(self, params: boolean): any Clones the given entities. Entities are cloned in an order such that they can always be created, eg rails before trains.
+---@field clear fun(self, boolean): any Clears this surface deleting all entities and chunks on it.
+---@field request_path fun(self, params: BoundingBox): number Generates a path with the specified constraints (as an array of [PathfinderWaypoints](runtime:PathfinderWaypoint)) using the unit pathfinding algorithm. This path can be used to emulate pathing behavi...
+---@field get_script_areas fun(self, string): table<number, ScriptArea> Gets the script areas that match the given name or if no name is given all areas are returned.
+---@field get_script_area fun(self, string|number): ScriptArea Gets the first script area by name or id.
+---@field edit_script_area fun(self, ScriptArea, number): any Sets the given script area to the new values.
+---@field add_script_area fun(self, ScriptArea): number Adds the given script area.
+---@field remove_script_area fun(self, number): boolean Removes the given script area.
+---@field get_script_positions fun(self, string): table<number, ScriptPosition> Gets the script positions that match the given name or if no name is given all positions are returned.
+---@field get_script_position fun(self, string|number): ScriptPosition Gets the first script position by name or id.
+---@field edit_script_position fun(self, number, ScriptPosition): any Sets the given script position to the new values.
+---@field add_script_position fun(self, ScriptPosition): number Adds the given script position.
+---@field remove_script_position fun(self, number): boolean Removes the given script position.
+---@field get_map_exchange_string fun(self): string Gets the map exchange string for the current map generation settings of this surface.
+---@field get_starting_area_radius fun(self): number Gets the starting area radius of this surface.
+---@field get_closest fun(self, table<number, LuaEntity>, MapPosition): LuaEntity Gets the closest entity in the list to this position.
+---@field get_total_pollution fun(self): number Gets the total amount of pollution on the surface by iterating over all the chunks containing pollution.
+---@field entity_prototype_collides fun(self, defines.direction, MapPosition, EntityID, boolean): boolean Whether the given entity prototype collides at the given position and direction.
+---@field decorative_prototype_collides fun(self, MapPosition, DecorativeID): boolean Whether the given decorative prototype collides at the given position and direction.
+---@field calculate_tile_properties fun(self, table<number, MapPosition>, table<number, string>): table<string, table<number, number>> Calculate values for a list of tile properties at a list of positions. Requests for unrecognized properties will be ignored, so this can also be used to test whether those properties exist.
+---@field get_entities_with_force fun(self, ChunkPosition, ForceID): table<number, LuaEntity> Returns all the military targets (entities with force) on this chunk for the given force.
+---@field create_entities_from_blueprint_string fun(self, params: PlayerIdentification): number This method only works when used in simulations. Places entities via the given blueprint string. These entities are force-built.
+---@field build_checkerboard fun(self, BoundingBox): any Sets the given area to the checkerboard lab tiles.
+---@field get_property fun(self, SurfacePropertyID): number Gets the value of surface property on this surface.
+---@field set_property fun(self, SurfacePropertyID, number): any Sets the value of surface property on this surface.
+---@field create_global_electric_network fun(self): any Creates a global electric network for this surface, if one doesn't exist already.
+---@field destroy_global_electric_network fun(self): any Destroys the global electric network for this surface, if it exists.
+---@field execute_lightning fun(self, params: EntityID): any Creates lightning. If other entities which can be lightning targets are nearby, the final position will be adjusted.
+---@field clear_hidden_tiles fun(self): any Completely removes hidden and double hidden tiles data on this surface.
+---@field get_default_cover_tile fun(self, ForceID, TileID): LuaTilePrototype Gets the cover tile for the given force and tile on this surface if one is set.
+---@field set_default_cover_tile fun(self, ForceID, TileID, TileID|nil): any Sets the cover tile for the given force and tile on this surface.
+
+---@class LuaSurfacePropertyPrototype : LuaPrototypeBase
+--- Prototype of a surface property.
+---@field localised_unit_key string 
+---@field default_value number 
+---@field is_time boolean 
+---@field valid boolean Is this object valid? This Lua object holds a reference to an object within the game engine. It is possible that the game-engine object is removed whilst a mod still holds the corresponding Lua object...
+---@field object_name string The class name of this object. Available even when `valid` is false. For LuaStruct objects it may also be suffixed with a dotted path to a member of the struct.
+
+---@class LuaSurfacePrototype : LuaPrototypeBase
+--- Prototype of a surface.
+---@field surface_properties table<SurfacePropertyID, number> 
+---@field factoriopedia_alternative LuaSurfacePrototype? An alternative prototype that will be used to display info about this prototype in Factoriopedia.
+---@field valid boolean Is this object valid? This Lua object holds a reference to an object within the game engine. It is possible that the game-engine object is removed whilst a mod still holds the corresponding Lua object...
+---@field object_name string The class name of this object. Available even when `valid` is false. For LuaStruct objects it may also be suffixed with a dotted path to a member of the struct.
+
+---@class LuaTechnology
+--- One research item.
+---@field force LuaForce The force this technology belongs to.
+---@field name string Name of this technology.
+---@field localised_name LocalisedString Localised name of this technology.
+---@field localised_description LocalisedString 
+---@field prototype LuaTechnologyPrototype The prototype of this technology.
+---@field enabled boolean Can this technology be researched?
+---@field visible_when_disabled boolean If this technology will be visible in the research GUI even though it is disabled.
+---@field upgrade boolean Is this an upgrade-type research?
+---@field researched boolean Has this technology been researched? Switching from `false` to `true` will trigger the technology advancement perks; switching from `true` to `false` will reverse them.
+---@field prerequisites table<string, LuaTechnology> Prerequisites of this technology. The result maps technology name to the [LuaTechnology](runtime:LuaTechnology) object.
+---@field successors table<string, LuaTechnology> Successors of this technology, i.e. technologies which have this technology as a prerequisite.
+---@field research_unit_ingredients table<number, ResearchIngredient> The types of ingredients that labs will require to research this technology.
+---@field research_unit_count number The number of research units required for this technology. This is multiplied by the current research cost multiplier, unless [LuaTechnologyPrototype::ignore_tech_cost_multiplier](runtime:LuaTechnolog...
+---@field research_unit_energy number Amount of energy required to finish a unit of research.
+---@field order string The string used to alphabetically sort these prototypes. It is a simple string that has no additional semantic meaning.
+---@field level number The current level of this technology. For level-based technology writing to this is the same as researching the technology to the previous level. Writing the level will set [LuaTechnology::enabled](ru...
+---@field research_unit_count_formula MathExpression? The count formula, if this research has any. See [TechnologyUnit::count_formula](prototype:TechnologyUnit::count_formula) for details.
+---@field saved_progress number Saved technology progress fraction as a value in range `[0, 1)`. 0 means there is no saved progress.
+---@field valid boolean Is this object valid? This Lua object holds a reference to an object within the game engine. It is possible that the game-engine object is removed whilst a mod still holds the corresponding Lua object...
+---@field object_name string The class name of this object. Available even when `valid` is false. For LuaStruct objects it may also be suffixed with a dotted path to a member of the struct.
+---@field reload fun(self): any Reload this technology from its prototype.
+---@field research_recursive fun(self): any Research this technology and all of its prerequisites recursively.
+
+---@class LuaTechnologyPrototype : LuaPrototypeBase
+--- A Technology prototype.
+---@field enabled boolean If this technology prototype is enabled by default (enabled at the beginning of a game).
+---@field essential boolean If this technology prototype is essential, meaning it is shown in the condensed technology graph.
+---@field visible_when_disabled boolean If this technology will be visible in the research GUI even though it is disabled.
+---@field ignore_tech_cost_multiplier boolean If this technology ignores the technology cost multiplier setting. [LuaTechnologyPrototype::research_unit_count](runtime:LuaTechnologyPrototype::research_unit_count) will already take this setting int...
+---@field upgrade boolean If the is technology prototype is an upgrade to some other technology.
+---@field prerequisites table<string, LuaTechnologyPrototype> Prerequisites of this technology. The result maps technology name to the [LuaTechnologyPrototype](runtime:LuaTechnologyPrototype) object.
+---@field successors table<string, LuaTechnologyPrototype> Successors of this technology, i.e. technologies which have this technology as a prerequisite.
+---@field research_unit_ingredients table<number, ResearchIngredient> The types of ingredients that labs will require to research this technology.
+---@field effects table<number, TechnologyModifier> Effects applied when this technology is researched.
+---@field research_unit_count number The number of research units required for this technology. This is multiplied by the current research cost multiplier, unless [LuaTechnologyPrototype::ignore_tech_cost_multiplier](runtime:LuaTechnolog...
+---@field research_unit_energy number Amount of energy required to finish a unit of research.
+---@field level number The level of this research.
+---@field max_level number The max level of this research.
+---@field research_unit_count_formula MathExpression? The count formula, if this research has any. See [TechnologyUnit::count_formula](prototype:TechnologyUnit::count_formula) for details.
+---@field research_trigger ResearchTrigger? The trigger that will research this technology if any.
+---@field allows_productivity boolean 
+---@field factoriopedia_alternative LuaTechnologyPrototype? An alternative prototype that will be used to display info about this prototype in Factoriopedia.
+---@field valid boolean Is this object valid? This Lua object holds a reference to an object within the game engine. It is possible that the game-engine object is removed whilst a mod still holds the corresponding Lua object...
+---@field object_name string The class name of this object. Available even when `valid` is false. For LuaStruct objects it may also be suffixed with a dotted path to a member of the struct.
+
+---@class LuaTerritory
+--- A set of chunks on a single [LuaSurface](runtime:LuaSurface) that can be guarded by one or more [LuaSegmentedUnit](runtime:LuaSegmentedUnit)s. A territory is owned by the surface for which it was crea...
+---@field surface LuaSurface The surface on which this territory is located.
+---@field valid boolean Is this object valid? This Lua object holds a reference to an object within the game engine. It is possible that the game-engine object is removed whilst a mod still holds the corresponding Lua object...
+---@field object_name string The class name of this object. Available even when `valid` is false. For LuaStruct objects it may also be suffixed with a dotted path to a member of the struct.
+---@field destroy fun(self): any Immediately destroys the territory, along with any segmented units guarding it. All associated chunks are cleared from the territory system, allowing the map generator to potentially generate new terr...
+---@field get_chunks fun(self): table<number, ChunkPositionAndArea> Gets all chunks that are a part of the territory. Chunks may or may not be generated; use [LuaSurface::is_chunk_generated](runtime:LuaSurface::is_chunk_generated) to check a chunk's state before acces...
+---@field get_segmented_units fun(self): table<number, LuaSegmentedUnit> Gets the [LuaSegmentedUnit](runtime:LuaSegmentedUnit)s that guard this territory.
+---@field regenerate_segmented_units fun(self): any Regenerates any segmented units that were created when the territory was generated by the map generator. If the territory was created or modified by a script, and the surface's map generator is config...
+---@field regenerate_patrol_path fun(self): any Regenerates the patrol path for the territory according to the game's default territory generation algorithm and overwrites the territory's current patrol path.
+---@field get_patrol_path fun(self): table<number, MapPosition> Get the path that the territory's units follow when patrolling the territory. Will not be empty. It is common that the territory's patrol path is fully contained within the territory's chunks, but it ...
+---@field set_patrol_path fun(self, table<number, MapPosition>): any Overwrite the territory patrol path for units that guard the territory. It is recommended that the territory's patrol path be fully contained within the territory's chunks, but it is not strictly nece...
+
+---@class LuaTile
+--- A single "square" on the map.
+---@field name string Prototype name of this tile. E.g. `"sand-3"` or `"grass-2"`.
+---@field prototype LuaTilePrototype 
+---@field position TilePosition The position this tile references.
+---@field hidden_tile string? The name of the [LuaTilePrototype](runtime:LuaTilePrototype) hidden under this tile, if any. During normal gameplay, only [non-mineable](runtime:LuaTilePrototype::mineable_properties) or [foundation](...
+---@field double_hidden_tile string? The name of the [LuaTilePrototype](runtime:LuaTilePrototype) double hidden under this tile or `nil` if there is no double hidden tile. During normal gameplay, only [non-mineable](runtime:LuaTileProtot...
+---@field surface LuaSurface The surface this tile is on.
+---@field valid boolean Is this object valid? This Lua object holds a reference to an object within the game engine. It is possible that the game-engine object is removed whilst a mod still holds the corresponding Lua object...
+---@field object_name string The class name of this object. Available even when `valid` is false. For LuaStruct objects it may also be suffixed with a dotted path to a member of the struct.
+---@field collides_with fun(self, CollisionLayerID): boolean What type of things can collide with this tile?
+---@field to_be_deconstructed fun(self, ForceID): boolean Is this tile marked for deconstruction?
+---@field order_deconstruction fun(self, ForceID, PlayerIdentification): LuaEntity Orders deconstruction of this tile by the given force.
+---@field cancel_deconstruction fun(self, ForceID, PlayerIdentification): any Cancels deconstruction if it is scheduled, does nothing otherwise.
+---@field has_tile_ghost fun(self, ForceID): boolean Does this tile have any tile ghosts on it.
+---@field get_tile_ghosts fun(self, ForceID): table<number, LuaEntity> Gets all tile ghosts on this tile.
+
+---@class LuaTilePrototype : LuaPrototypeBase
+--- Prototype of a tile.
+---@field collision_mask CollisionMask The collision mask this tile uses
+---@field layer number 
+---@field autoplace_specification AutoplaceSpecification? Autoplace specification for this prototype, if any.
+---@field walking_speed_modifier number 
+---@field vehicle_friction_modifier number 
+---@field map_color Color 
+---@field decorative_removal_probability number The probability that decorative entities will be removed from on top of this tile when this tile is generated.
+---@field automatic_neighbors boolean 
+---@field allowed_neighbors table<string, LuaTilePrototype> 
+---@field needs_correction boolean If this tile needs correction logic applied when it's generated in the world.
+---@field mineable_properties table 
+---@field fluid LuaFluidPrototype? The fluid offshore pump produces on this tile, if any.
+---@field next_direction LuaTilePrototype? The next direction of this tile, if any. Used when a tile has multiple directions (such as hazard concrete)
+---@field items_to_place_this table<number, ItemToPlace> Items that when placed will produce this tile, if any. Construction bots will choose the first item in the list to build this tile.
+---@field can_be_part_of_blueprint boolean False if this tile is not allowed in blueprints regardless of the ability to build it.
+---@field absorptions_per_second table<string, number> A table of pollution emissions per second this tile will absorb, indexed by the name of each absorbed pollution type.
+---@field is_foundation boolean True if this tile can be used as a foundation for other tiles, false otherwise. Foundation tiles can be [hidden](runtime:LuaTile::hidden_tile).
+---@field allows_being_covered boolean True if this tile can be [hidden](runtime:LuaTile::hidden_tile) or replaced by another tile through player actions.
+---@field check_collision_with_entities boolean True if building this tile should check for colliding entities above and prevent building if such are found. Also during mining tiles above this tile checks for entities colliding with this tile and p...
+---@field destroys_dropped_items boolean 
+---@field max_health number 
+---@field weight Weight 
+---@field default_cover_tile LuaTilePrototype? 
+---@field frozen_variant LuaTilePrototype? 
+---@field thawed_variant LuaTilePrototype? 
+---@field trigger_effect table<number, TriggerEffectItem> 
+---@field default_destroyed_dropped_item_trigger table<number, TriggerItem> 
+---@field scorch_mark_color Color? 
+---@field bound_decoratives table<number, LuaDecorativePrototype> 
+---@field ambient_sounds_group LuaTilePrototype? 
+---@field factoriopedia_alternative LuaTilePrototype? An alternative prototype that will be used to display info about this prototype in Factoriopedia.
+---@field valid boolean Is this object valid? This Lua object holds a reference to an object within the game engine. It is possible that the game-engine object is removed whilst a mod still holds the corresponding Lua object...
+---@field object_name string The class name of this object. Available even when `valid` is false. For LuaStruct objects it may also be suffixed with a dotted path to a member of the struct.
+
+---@class LuaTrain
+--- A train. Trains are a sequence of connected rolling stocks -- locomotives and wagons.
+---@field manual_mode boolean When `true`, the train is explicitly controlled by the player or script. When `false`, the train moves autonomously according to its schedule.
+---@field speed number Current speed. Changing the speed of the train is potentially an unsafe operation because train uses the speed for its internal calculations of break distances, etc.
+---@field max_forward_speed number Current max speed when moving forward, depends on locomotive prototype and fuel.
+---@field max_backward_speed number Current max speed when moving backwards, depends on locomotive prototype and fuel.
+---@field weight number The weight of this train.
+---@field carriages table<number, LuaEntity> The rolling stocks this train is composed of, with the numbering starting at the [front](runtime:LuaTrain::front_stock) of the train.
+---@field locomotives table Locomotives of the train.
+---@field cargo_wagons table<number, LuaEntity> The cargo carriages the train contains.
+---@field fluid_wagons table<number, LuaEntity> The fluid carriages the train contains.
+---@field schedule TrainSchedule? This train's current schedule, if any. Set to `nil` to clear. The schedule can't be changed by modifying the returned table. Instead, changes must be made by assigning a new table to this attribute.
+---@field state defines.train_state This train's current state.
+---@field front_stock LuaEntity? The front stock of this train, if any. The front of the train is in the direction that a majority of locomotives are pointing in. If it's a tie, the North and West directions take precedence.
+---@field back_stock LuaEntity? The back stock of this train, if any. The back of the train is at the opposite end of the [front](runtime:LuaTrain::front_stock).
+---@field station LuaEntity? The train stop this train is stopped at, if any.
+---@field has_path boolean If this train has a path.
+---@field path_end_rail LuaEntity? The destination rail this train is currently pathing to, if any.
+---@field path_end_stop LuaEntity? The destination train stop this train is currently pathing to, if any.
+---@field id number The unique train ID.
+---@field passengers table<number, LuaPlayer> The player passengers on the train This does *not* index using player index. See [LuaPlayer::index](runtime:LuaPlayer::index) on each player instance for the player index.
+---@field riding_state RidingState The riding state of this train.
+---@field killed_players table<number, number> The players killed by this train. The keys are the player indices, the values are how often this train killed that player.
+---@field kill_count number The total number of kills by this train.
+---@field path LuaRailPath? The path this train is using, if any.
+---@field signal LuaEntity? The signal this train is arriving or waiting at, if any.
+---@field group string The group this train belongs to. Setting the group will apply the schedule of the group to this train.
+---@field front_end LuaRailEnd Front end of the train: Rail and direction on that rail where the train will go when moving forward
+---@field back_end LuaRailEnd Back end of the train: Rail and direction on that rail where the train will go when moving backward
+---@field valid boolean Is this object valid? This Lua object holds a reference to an object within the game engine. It is possible that the game-engine object is removed whilst a mod still holds the corresponding Lua object...
+---@field object_name string The class name of this object. Available even when `valid` is false. For LuaStruct objects it may also be suffixed with a dotted path to a member of the struct.
+---@field get_item_count fun(self, ItemFilter): number Get the amount of a particular item stored in the train.
+---@field get_contents fun(self): ItemWithQualityCounts Get a mapping of the train's inventory.
+---@field remove_item fun(self, ItemStackIdentification): number Remove some items from the train.
+---@field insert fun(self, ItemStackIdentification): any Insert a stack into the train.
+---@field clear_items_inside fun(self): any Clear all items in this train.
+---@field recalculate_path fun(self, boolean): boolean Checks if the path is invalid and tries to re-path if it isn't.
+---@field get_fluid_count fun(self, string): number Get the amount of a particular fluid stored in the train.
+---@field get_fluid_contents fun(self): table<string, FluidAmount> Gets a mapping of the train's fluid inventory.
+---@field remove_fluid fun(self, Fluid): number Remove some fluid from the train.
+---@field insert_fluid fun(self, Fluid): number Inserts the given fluid into the first available location in this train.
+---@field clear_fluids_inside fun(self): any Clears all fluids in this train.
+---@field go_to_station fun(self, number): any Go to the station specified by the index in the train's schedule.
+---@field get_rails fun(self): table<number, LuaEntity> Gets all rails under the train.
+---@field get_rail_end fun(self, defines.rail_direction): LuaRailEnd Gets a LuaRailEnd object pointing away from the train at specified end of the train
+---@field get_schedule fun(self): LuaSchedule 
+
+---@class LuaTrainManager
+--- The train manager manages all the train in the game. LuaTrainManager allows to perform some direct queries to the train manager. There is always exactly one train manager instance in a game, it can be...
+---@field valid boolean Is this object valid? This Lua object holds a reference to an object within the game engine. It is possible that the game-engine object is removed whilst a mod still holds the corresponding Lua object...
+---@field object_name string The class name of this object. Available even when `valid` is false. For LuaStruct objects it may also be suffixed with a dotted path to a member of the struct.
+---@field get_train_by_id fun(self, number): LuaTrain Searches for a train with given ID.
+---@field get_trains fun(self, TrainFilter): table<number, LuaTrain> Gets all trains that pass given filter
+---@field get_train_stops fun(self, TrainStopFilter): table<number, LuaEntity> Gets all train stops that pass given filter
+---@field request_train_path fun(self, params: table<number, TrainPathFinderGoal>): TrainPathFinderOneGoalResult|TrainPathAllGoalsResult Direct access to train pathfinder. Allows to search rail paths or querying which stops are accessible
+
+---@class LuaTrainStopControlBehavior : LuaGenericOnOffControlBehavior
+--- Control behavior for train stops.
+---@field send_to_train boolean `true` if the train stop should send the circuit network contents to the train to use.
+---@field read_from_train boolean `true` if the train stop should send the train contents to the circuit network.
+---@field read_stopped_train boolean `true` if the train stop should send the stopped train id to the circuit network.
+---@field set_trains_limit boolean `true` if the trains_limit_signal is used to set a limit of trains incoming for train stop.
+---@field read_trains_count boolean `true` if the train stop should send amount of incoming trains to the circuit network.
+---@field stopped_train_signal SignalID? The signal that will be sent when using the send-train-id option.
+---@field trains_count_signal SignalID? The signal that will be sent when using the read-trains-count option.
+---@field trains_limit_signal SignalID? The signal to be used by set-trains-limit to limit amount of incoming trains
+---@field set_priority boolean `true` if the priority_signal is used to set a priority of the train stop.
+---@field priority_signal SignalID? The signal to be used by set-priority change priority of the train stop
+---@field valid boolean Is this object valid? This Lua object holds a reference to an object within the game engine. It is possible that the game-engine object is removed whilst a mod still holds the corresponding Lua object...
+---@field object_name string The class name of this object. Available even when `valid` is false. For LuaStruct objects it may also be suffixed with a dotted path to a member of the struct.
+
+---@class LuaTransportBeltControlBehavior : LuaGenericOnOffControlBehavior
+--- Control behavior for transport belts.
+---@field read_contents boolean If the belt will read the contents and send them to the circuit network.
+---@field read_contents_mode defines.control_behavior.transport_belt.content_read_mode The read mode for the belt.
+---@field valid boolean Is this object valid? This Lua object holds a reference to an object within the game engine. It is possible that the game-engine object is removed whilst a mod still holds the corresponding Lua object...
+---@field object_name string The class name of this object. Available even when `valid` is false. For LuaStruct objects it may also be suffixed with a dotted path to a member of the struct.
+
+---@class LuaTransportLine
+--- One line on a transport belt.
+---@field owner LuaEntity The entity this transport line belongs to.
+---@field output_lines table<number, LuaTransportLine> The transport lines that this transport line outputs items to or an empty table if none.
+---@field input_lines table<number, LuaTransportLine> The transport lines that this transport line is fed by or an empty table if none.
+---@field line_length number Length of the transport line. Items can be inserted at line position from 0 up to returned value
+---@field total_segment_length number Total length of segment which consists of this line, all lines in front and lines in the back directly connected.
+---@field valid boolean Is this object valid? This Lua object holds a reference to an object within the game engine. It is possible that the game-engine object is removed whilst a mod still holds the corresponding Lua object...
+---@field object_name string The class name of this object. Available even when `valid` is false. For LuaStruct objects it may also be suffixed with a dotted path to a member of the struct.
+---@field clear fun(self): any Remove all items from this transport line.
+---@field get_item_count fun(self, ItemFilter): number Count some or all items on this line, similar to how [LuaInventory::get_item_count](runtime:LuaInventory::get_item_count) does.
+---@field remove_item fun(self, ItemStackIdentification): number Remove some items from this line.
+---@field can_insert_at fun(self, number): boolean Can an item be inserted at a given position?
+---@field can_insert_at_back fun(self): boolean Can an item be inserted at the back of this line?
+---@field insert_at fun(self, number, ItemStackIdentification, number): boolean Insert items at a given position.
+---@field insert_at_back fun(self, number, ItemStackIdentification): boolean Insert items at the back of this line.
+---@field force_insert_at fun(self, number, ItemStackIdentification, number): any Force insert item at a given position. Inserts item onto a transport line. If a position is out of range, it is clamped to a closest valid position on the transport line. Item will be inserted regardl...
+---@field get_contents fun(self): ItemWithQualityCounts Get counts of all items on this line, similar to how [LuaInventory::get_contents](runtime:LuaInventory::get_contents) does.
+---@field get_detailed_contents fun(self): table<number, DetailedItemOnLine> Get detailed information of items on this line, such as their position.
+---@field line_equals fun(self, LuaTransportLine): boolean Returns whether the associated internal transport line of this line is the same as the others associated internal transport line. This can return true even when the [LuaTransportLine::owner](runtime:L...
+---@field get_line_item_position fun(self, number): MapPosition Get a map position related to a position on a transport line.
+
+---@class LuaTrivialSmokePrototype : LuaPrototypeBase
+--- Prototype of a trivial smoke.
+---@field color Color 
+---@field start_scale number 
+---@field end_scale number 
+---@field movement_slow_down_factor number 
+---@field duration number 
+---@field spread_duration number 
+---@field fade_away_duration number 
+---@field fade_in_duration number 
+---@field glow_fade_away_duration number 
+---@field cyclic boolean 
+---@field affected_by_wind boolean 
+---@field show_when_smoke_off boolean 
+---@field glow_animation boolean 
+---@field render_layer RenderLayer 
+---@field valid boolean Is this object valid? This Lua object holds a reference to an object within the game engine. It is possible that the game-engine object is removed whilst a mod still holds the corresponding Lua object...
+---@field object_name string The class name of this object. Available even when `valid` is false. For LuaStruct objects it may also be suffixed with a dotted path to a member of the struct.
+
+---@class LuaTurretControlBehavior : LuaGenericOnOffControlBehavior
+--- Control behavior for turrets.
+---@field set_priority_list boolean `true` if the turret's target priority list will be determined from the signals on the circuit network.
+---@field set_ignore_unlisted_targets boolean `true` if the turret will ignore targets not on its priority list if a circuit condition is met.
+---@field ignore_unlisted_targets_condition CircuitConditionDefinition The condition under which the turret will ignore targets not on its priority list.
+---@field read_ammo boolean `true` if the turret will send the ammunition or fluid it contains to the circuit network.
+---@field valid boolean Is this object valid? This Lua object holds a reference to an object within the game engine. It is possible that the game-engine object is removed whilst a mod still holds the corresponding Lua object...
+---@field object_name string The class name of this object. Available even when `valid` is false. For LuaStruct objects it may also be suffixed with a dotted path to a member of the struct.
+
+---@class LuaUndoRedoStack
+--- The undo queue for a player. The term `item_index` refers to the index of an undo item in the queue, while `action_index` refers to the index of one of the individual actions that make up an undo item...
+---@field player_index number The index of the player to whom this stack belongs to.
+---@field valid boolean Is this object valid? This Lua object holds a reference to an object within the game engine. It is possible that the game-engine object is removed whilst a mod still holds the corresponding Lua object...
+---@field object_name string The class name of this object. Available even when `valid` is false. For LuaStruct objects it may also be suffixed with a dotted path to a member of the struct.
+---@field get_undo_item fun(self, number): table<number, UndoRedoAction> Gets an undo item from the undo stack.
+---@field get_undo_item_count fun(self): number The number undo items in the undo stack.
+---@field remove_undo_item fun(self, number): any Removes an undo item from the undo stack.
+---@field remove_undo_action fun(self, number, number): any Removes an undo action from the specified undo item on the undo stack.
+---@field get_redo_item fun(self, number): table<number, UndoRedoAction> Gets an undo item from the redo stack.
+---@field get_redo_item_count fun(self): number The number of undo items in the redo stack.
+---@field remove_redo_item fun(self, number): any Removes an undo item from the redo stack.
+---@field remove_redo_action fun(self, number, number): any Removes an undo action from the specified undo item on the redo stack.
+---@field get_undo_tags fun(self, number, number): Tags Gets all tags for the given undo action.
+---@field get_undo_tag fun(self, number, number, string): AnyBasic Gets the tag with the given name from a specific undo item action, or `nil` if it doesn't exist.
+---@field set_undo_tag fun(self, number, number, AnyBasic, string): any Sets a new tag with the given name and value on the specified undo item action.
+---@field remove_undo_tag fun(self, number, number, string): boolean Removes a tag with the given name from the specified undo item.
+---@field get_redo_tags fun(self, number, number): Tags Gets all tags for the given redo action.
+---@field get_redo_tag fun(self, number, number, string): AnyBasic Gets the tag with the given name from a specific redo item action, or `nil` if it doesn't exist.
+---@field set_redo_tag fun(self, number, number, AnyBasic, string): any Sets a new tag with the given name and value on the specified redo item action.
+---@field remove_redo_tag fun(self, number, number, string): boolean Removes a tag with the given name from the specified redo item.
+
+---@class LuaVirtualSignalPrototype : LuaPrototypeBase
+--- Prototype of a virtual signal.
+---@field special boolean Whether this is a special signal. The `everything`, `anything`, `each`, and `unknown` signals are considered special.
+---@field factoriopedia_alternative LuaVirtualSignalPrototype? An alternative prototype that will be used to display info about this prototype in Factoriopedia.
+---@field valid boolean Is this object valid? This Lua object holds a reference to an object within the game engine. It is possible that the game-engine object is removed whilst a mod still holds the corresponding Lua object...
+---@field object_name string The class name of this object. Available even when `valid` is false. For LuaStruct objects it may also be suffixed with a dotted path to a member of the struct.
+
+---@class LuaVoidEnergySourcePrototype
+--- Prototype of a void energy source.
+---@field emissions_per_joule table<string, number> The table of emissions of this energy source in `pollution/Joule`, indexed by pollutant type. Multiplying it by energy consumption in `Watt` gives `pollution/second`.
+---@field render_no_network_icon boolean 
+---@field render_no_power_icon boolean 
+---@field valid boolean Is this object valid? This Lua object holds a reference to an object within the game engine. It is possible that the game-engine object is removed whilst a mod still holds the corresponding Lua object...
+---@field object_name string The class name of this object. Available even when `valid` is false. For LuaStruct objects it may also be suffixed with a dotted path to a member of the struct.
+
+---@class LuaWallControlBehavior : LuaControlBehavior
+--- Control behavior for walls.
+---@field circuit_condition CircuitConditionDefinition The circuit condition.
+---@field open_gate boolean 
+---@field read_sensor boolean 
+---@field output_signal SignalID? 
+---@field valid boolean Is this object valid? This Lua object holds a reference to an object within the game engine. It is possible that the game-engine object is removed whilst a mod still holds the corresponding Lua object...
+---@field object_name string The class name of this object. Available even when `valid` is false. For LuaStruct objects it may also be suffixed with a dotted path to a member of the struct.
+
+---@class LuaWireConnector
+--- A wire connector of a given entity. Allows to find wires, add or remove wires and do some basic operations specific to those connectors.
+---@field owner LuaEntity The entity this wire connector belongs to. May return entity ghost instead if this wire connector belongs to inner entity.
+---@field wire_type defines.wire_type The type of wires that can be connected to this connector.
+---@field wire_connector_id defines.wire_connector_id Identifier of this connector in the entity this connector belongs to.
+---@field is_ghost boolean If this connector is owned by an entity inside of a ghost. If any of 2 ends of a wire attaches to a ghost connector, then a wire is considered to be a ghost.
+---@field connection_count number Amount of wires going out of this connector. It includes all wires (ghost wires and real wires).
+---@field connections table<number, WireConnection> All wire connectors this connector is connected to. It includes all wires (ghost wires and real wires).
+---@field real_connection_count number Amount of real wires going out of this connector. It only includes wires for which both wire connectors are real (not ghosts).
+---@field real_connections table<number, WireConnection> All wire connectors this connector is connected to with real wires. It only includes wires that are between two non-ghost entities.
+---@field network_id number Index of a CircuitNetwork or ElectricSubNetwork which is going through this wire connector. Returns 0 if there is no network associated with this wire connector right now. CircuitNetwork indexes are i...
+---@field valid boolean Is this object valid? This Lua object holds a reference to an object within the game engine. It is possible that the game-engine object is removed whilst a mod still holds the corresponding Lua object...
+---@field object_name string The class name of this object. Available even when `valid` is false. For LuaStruct objects it may also be suffixed with a dotted path to a member of the struct.
+---@field is_connected_to fun(self, defines.wire_origin, LuaWireConnector): boolean Checks if this connector has any wire going to the other connector.
+---@field connect_to fun(self, defines.wire_origin, boolean, LuaWireConnector): boolean Connects this connector to other wire connector.
+---@field disconnect_from fun(self, defines.wire_origin, LuaWireConnector): boolean Disconnects this connector from other wire connector.
+---@field disconnect_all fun(self, defines.wire_origin): boolean Removes all wires going out of this wire connector.
+---@field can_wire_reach fun(self, LuaWireConnector|LuaEntity): boolean Checks if a wire can reach from this connector to the other connector.
+---@field have_common_neighbour fun(self, boolean, LuaWireConnector): boolean Checks if this and other wire connector have a common neighbour.
+

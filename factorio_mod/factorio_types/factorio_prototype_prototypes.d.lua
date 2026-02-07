@@ -1,0 +1,4357 @@
+---@meta
+
+--- Factorio Prototype API: prototypes (generated from prototype-api.json).
+
+
+---@class AccumulatorPrototype : EntityWithOwnerPrototype
+--- Entity with energy source with specialised animation for charging/discharging. Used for the [accumulator](https://wiki.factorio.com/Accumulator) entity.
+---@field energy_source ElectricEnergySource The capacity of the energy source buffer specifies the capacity of the accumulator.
+---@field chargable_graphics ChargableGraphics? 
+---@field circuit_wire_max_distance number? The maximum circuit wire distance for this entity.
+---@field draw_copper_wires boolean? 
+---@field draw_circuit_wires boolean? 
+---@field circuit_connector CircuitConnectorDefinition? 
+---@field default_output_signal SignalIDConnector? The name of the signal that is the default for when an accumulator is connected to the circuit network.
+
+---@class AchievementPrototype : Prototype
+--- This prototype definition is used for the in-game achievements.
+---@field icons table<number, IconData> Can't be an empty array.
+---@field icon FileName? Path to the icon file. Only loaded, and mandatory if `icons` is not defined.
+---@field icon_size SpriteSizeType? The size of the square icon, in pixels. E.g. `32` for a 32px by 32px icon. Must be larger than `0`. The base game uses 128px icons for achievements. Only loaded if `icons` is not defined.
+---@field steam_stats_name string? Unusable by mods, as this refers to unlocking the achievement through Steam.
+---@field allowed_without_fight boolean? If this is set to `false`, it is not possible to complete the achievement on the peaceful difficulty setting or when the enemy base generation settings have been changed.
+
+---@class AchievementPrototypeWithCondition : AchievementPrototype
+---@field objective_condition ("game-finished"|"rocket-launched"|"late-research")? The condition that needs to be met to receive the achievement. Required for `"complete-objective-achievement"`, `"dont-build-entity-achievement"`, and `"dont-craft-manually-achievement"`. Not allowed ...
+
+---@class ActiveDefenseEquipmentPrototype : EquipmentPrototype
+--- Used by [discharge defense](https://wiki.factorio.com/Discharge_defense) and [personal laser defense](https://wiki.factorio.com/Personal_laser_defense).
+---@field automatic boolean 
+---@field attack_parameters AttackParameters 
+
+---@class ActiveTriggerPrototype : Prototype
+--- The abstract base of all active trigger prototypes. Active triggers are a special type of trigger delivery mechanism that function of a period of time and do not result in the creation or deletion of ...
+
+---@class AgriculturalTowerPrototype : EntityWithOwnerPrototype
+---@field graphics_set CraftingMachineGraphicsSet? 
+---@field crane AgriculturalCraneProperties 
+---@field energy_source EnergySource 
+---@field input_inventory_size ItemStackIndex 
+---@field output_inventory_size ItemStackIndex? 
+---@field energy_usage Energy The amount of energy this agricultural tower uses for each planted or harvested [plant](prototype:PlantPrototype).
+---@field crane_energy_usage Energy The amount of energy this agricultural tower uses while the crane is moving.
+---@field radius number The radius represents [grid tiles](prototype:AgriculturalTowerPrototype::growth_grid_tile_size) which are created around the agricultural tower from its [collision box](prototype:EntityPrototype::coll...
+---@field growth_grid_tile_size number? The size of one grid tile a [plant](prototype:PlantPrototype) is planted into. Must be positive.
+---@field growth_area_radius number? The minimum radius of empty space a [plant](prototype:PlantPrototype) requires around it to be planted. Must be >= 0 and <= growth_grid_tile_size / 2
+---@field random_growth_offset number? The maximum offset from the grid tile center which will be applied to the planting spot selected by this agricultural tower. Must be >= 0 and < 1.
+---@field randomize_planting_tile boolean? Whether the agricultural tower will start from a random grid tile when given a planting task.
+---@field radius_visualisation_picture Sprite? 
+---@field central_orienting_sound InterruptibleSound? 
+---@field arm_extending_sound InterruptibleSound? 
+---@field grappler_orienting_sound InterruptibleSound? 
+---@field grappler_extending_sound InterruptibleSound? 
+---@field planting_sound Sound? 
+---@field harvesting_sound Sound? 
+---@field central_orienting_sound_source string? 
+---@field arm_extending_sound_source string? 
+---@field grappler_orienting_sound_source string? 
+---@field grappler_extending_sound_source string? 
+---@field planting_procedure_points table<number, Vector3D> 
+---@field harvesting_procedure_points table<number, Vector3D> 
+---@field circuit_wire_max_distance number? The maximum circuit wire distance for this entity.
+---@field draw_copper_wires boolean? 
+---@field draw_circuit_wires boolean? 
+---@field circuit_connector CircuitConnectorDefinition? 
+---@field accepted_seeds table<number, ItemID> When missing, all items with [plant result](prototype:ItemPrototype::plant_result) will be accepted. When provided, only items on this list that have plant result will be accepted.
+
+---@class AirbornePollutantPrototype : Prototype
+--- A type of pollution that can spread throughout the chunks of a map.
+---@field localised_name_with_amount string? The translated plural string key to use when displaying this pollution's name with an amount. See [Tutorial:Localisation](https://wiki.factorio.com/Tutorial:Localisation).
+---@field chart_color Color 
+---@field icon Sprite 
+---@field affects_evolution boolean 
+---@field affects_water_tint boolean If true, large amounts of this pollution will cause water tiles to turn a sickly green.
+---@field damages_trees boolean? If true, trees will occasionally take damage from this pollutant type. When they do, some amount of pollution is removed from the chunk equal to the map's `pollution_restored_per_tree_damage` setting.
+
+---@class AmbientSound
+--- This prototype is used to make sound while playing the game. This includes the game's [music](https://store.steampowered.com/app/436090/Factorio__Soundtrack/), composed by Daniel James Taylor.
+---@field type "ambient-sound" Specification of the type of the prototype.
+---@field name string Unique textual identification of the prototype.
+---@field weight number? Cannot be less than zero. Cannot be defined if `track_type` is `"hero-track"`.
+---@field track_type AmbientSoundType 
+---@field planet SpaceLocationID? Track without a planet is bound to space platforms.
+---@field sound Sound? Static music track. One of `sound` or `variable_sound` must be defined. Both cannot be defined together.
+---@field variable_sound VariableAmbientSoundVariableSound? Variable music track. One of `sound` or `variable_sound` must be defined. Both cannot be defined together.
+
+---@class AmmoCategory : Prototype
+--- An ammo category. Each weapon has an ammo category, and can use any ammo with the same ammo category. Ammo categories can also be upgraded by technologies.
+---@field bonus_gui_order Order? 
+---@field icons table<number, IconData> Can't be an empty array.
+---@field icon FileName? Path to the icon file. Only loaded if `icons` is not defined.
+---@field icon_size SpriteSizeType? The size of the square icon, in pixels. E.g. `32` for a 32px by 32px icon. Must be larger than `0`. Only loaded if `icons` is not defined.
+
+---@class AmmoItemPrototype : ItemPrototype
+--- Ammo used for a gun.
+---@field ammo_type AmmoType|table<number, AmmoType> When using a plain [AmmoType](prototype:AmmoType) (no array), the ammo type applies to everything (`"default"`). When using an array of AmmoTypes, they have the additional [AmmoType::source_type](prot...
+---@field magazine_size number? Number of shots before ammo item is consumed. Must be >= `1`.
+---@field reload_time number? Amount of extra time (in ticks) it takes to reload the weapon after depleting the magazine. Must be >= `0`.
+---@field ammo_category AmmoCategoryID 
+---@field shoot_protected boolean? 
+
+---@class AmmoTurretPrototype : TurretPrototype
+--- A turret that consumes [ammo items](prototype:AmmoItemPrototype).
+---@field energy_source ElectricEnergySource? 
+---@field energy_per_shot Energy? 
+---@field inventory_size ItemStackIndex 
+---@field automated_ammo_count ItemCountType Shift of the "alt-mode icon" relative to the turret's position.
+---@field prepare_with_no_ammo boolean? 
+
+---@class AnimationPrototype
+--- Specifies an animation that can be used with [LuaRendering::draw_animation](runtime:LuaRendering::draw_animation) at runtime.
+---@field type "animation" 
+---@field name string Name of the animation. Can be used with [LuaRendering::draw_animation](runtime:LuaRendering::draw_animation) at runtime.
+---@field layers table<number, Animation> If this property is present, all Animation definitions have to be placed as entries in the array, and they will all be loaded from there. `layers` may not be an empty table. Each definition in the arr...
+---@field filename FileName? Only loaded if `layers` is not defined. Mandatory if neither `stripes` nor `filenames` are defined. The path to the sprite file to use.
+---@field priority SpritePriority? Only loaded if `layers` is not defined.
+---@field flags SpriteFlags? Only loaded if `layers` is not defined.
+---@field size (SpriteSizeType|(SpriteSizeType, SpriteSizeType))? Only loaded if `layers` is not defined. The width and height of one frame. If this is a tuple, the first member of the tuple is the width and the second is the height. Otherwise the size is both width...
+---@field width SpriteSizeType? Only loaded if `layers` is not defined. Mandatory if `size` is not defined. Width of one frame in pixels, from 0-4096.
+---@field height SpriteSizeType? Only loaded if `layers` is not defined. Mandatory if `size` is not defined. Height of one frame in pixels, from 0-4096.
+---@field x SpriteSizeType? Only loaded if `layers` is not defined. Horizontal position of the animation in the source file in pixels.
+---@field y SpriteSizeType? Only loaded if `layers` is not defined. Vertical position of the animation in the source file in pixels.
+---@field position (SpriteSizeType, SpriteSizeType) Only loaded if `layers` is not defined. Loaded only when `x` and `y` are both `0`. The first member of the tuple is `x` and the second is `y`.
+---@field shift Vector? Only loaded if `layers` is not defined. The shift in tiles. `util.by_pixel()` can be used to divide the shift by 32 which is the usual pixel height/width of 1 tile in normal resolution. Note that 32 p...
+---@field rotate_shift boolean? Only loaded if `layers` is not defined.
+---@field apply_special_effect boolean? Only loaded if `layers` is not defined.
+---@field scale number? Only loaded if `layers` is not defined. Values other than `1` specify the scale of the sprite on default zoom. A scale of `2` means that the picture will be two times bigger on screen (and thus more p...
+---@field draw_as_shadow boolean? Only loaded if `layers` is not defined. Only one of `draw_as_shadow`, `draw_as_glow` and `draw_as_light` can be true. This takes precedence over `draw_as_glow` and `draw_as_light`.
+---@field draw_as_glow boolean? Only loaded if `layers` is not defined. Only one of `draw_as_shadow`, `draw_as_glow` and `draw_as_light` can be true. This takes precedence over `draw_as_light`. Draws first as a normal sprite, then a...
+---@field draw_as_light boolean? Only loaded if `layers` is not defined. Only one of `draw_as_shadow`, `draw_as_glow` and `draw_as_light` can be true.
+---@field mipmap_count number? Only loaded if `layers` is not defined. Only loaded if this is an icon, that is it has the flag `"group=icon"` or `"group=gui"`. Note that `mipmap_count` doesn't make sense in an animation, as it is n...
+---@field apply_runtime_tint boolean? Only loaded if `layers` is not defined.
+---@field tint_as_overlay boolean? Only loaded if `layers` is not defined.
+---@field invert_colors boolean? Only loaded if `layers` is not defined.
+---@field tint Color? Only loaded if `layers` is not defined.
+---@field blend_mode BlendMode? Only loaded if `layers` is not defined.
+---@field load_in_minimal_mode boolean? Only loaded if `layers` is not defined. Minimal mode is entered when mod loading fails. You are in it when you see the gray box after (part of) the loading screen that tells you a mod error. Modders c...
+---@field premul_alpha boolean? Only loaded if `layers` is not defined. Whether alpha should be pre-multiplied.
+---@field allow_forced_downscale boolean? Only loaded if `layers` is not defined. If `true`, the sprite may be downsampled to half its size on load even when 'Sprite quality' graphics setting is set to 'High'. Whether downsampling happens dep...
+---@field generate_sdf boolean? Only loaded if `layers` is not defined. Unused.
+---@field surface SpriteUsageSurfaceHint? Only loaded if `layers` is not defined. Provides hint to sprite atlas system, so it can try to put sprites that are intended to be used at the same locations to the same sprite atlas.
+---@field usage SpriteUsageHint? Only loaded if `layers` is not defined. Provides hint to sprite atlas system, so it can pack sprites that are related to each other to the same sprite atlas.
+---@field run_mode AnimationRunMode? Only loaded if `layers` is not defined.
+---@field frame_count number? Only loaded if `layers` is not defined. Can't be `0`.
+---@field line_length number? Only loaded if `layers` is not defined. Once the specified number of pictures is loaded, other pictures are loaded on other line. This is to allow having longer animations in matrix, to input files wi...
+---@field animation_speed number? Only loaded if `layers` is not defined. Modifier of the animation playing speed, the default of `1` means one animation frame per tick (60 fps). The speed of playing can often vary depending on the us...
+---@field max_advance number? Only loaded if `layers` is not defined. If `layers` are used, `max_advance` of the first layer is used for all layers. Maximum amount of frames the animation can move forward in one update.
+---@field repeat_count number? Only loaded if `layers` is not defined. How many times to repeat the animation to complete an animation cycle. E.g. if one layer is 10 frames, a second layer of 1 frame would need `repeat_count = 10` ...
+---@field dice number? Only loaded if `layers` is not defined.
+---@field dice_x number? Only loaded if `layers` is not defined.
+---@field dice_y number? Only loaded if `layers` is not defined.
+---@field frame_sequence AnimationFrameSequence? Only loaded if `layers` is not defined.
+---@field stripes table<number, Stripe> Only loaded if `layers` is not defined.
+---@field filenames table<number, FileName> Only loaded if neither `layers` nor `stripes` are defined.
+---@field slice number? Only loaded if `layers` is not defined and if `filenames` is defined.
+---@field lines_per_file number? Only loaded if `layers` is not defined. Mandatory if `filenames` is defined.
+
+---@class ArithmeticCombinatorPrototype : CombinatorPrototype
+--- An [arithmetic combinator](https://wiki.factorio.com/Arithmetic_combinator).
+---@field plus_symbol_sprites Sprite4Way? 
+---@field minus_symbol_sprites Sprite4Way? 
+---@field multiply_symbol_sprites Sprite4Way? 
+---@field divide_symbol_sprites Sprite4Way? 
+---@field modulo_symbol_sprites Sprite4Way? 
+---@field power_symbol_sprites Sprite4Way? 
+---@field left_shift_symbol_sprites Sprite4Way? 
+---@field right_shift_symbol_sprites Sprite4Way? 
+---@field and_symbol_sprites Sprite4Way? 
+---@field or_symbol_sprites Sprite4Way? 
+---@field xor_symbol_sprites Sprite4Way? 
+
+---@class ArmorPrototype : ToolPrototype
+--- Armor to wear on your in-game [character](prototype:CharacterPrototype) for defense and buffs.
+---@field equipment_grid EquipmentGridID? Name of the [EquipmentGridPrototype](prototype:EquipmentGridPrototype) that this armor has.
+---@field resistances table<number, Resistance> What amount of damage the armor takes on what type of damage is incoming.
+---@field inventory_size_bonus ItemStackIndex? By how many slots the inventory of the player is expanded when the armor is worn.
+---@field provides_flight boolean? 
+---@field collision_box BoundingBox? 
+---@field drawing_box BoundingBox? 
+---@field takeoff_sound Sound? Only loaded if `provides_flight` is `true`.
+---@field flight_sound InterruptibleSound? Only loaded if `provides_flight` is `true`.
+---@field landing_sound Sound? Only loaded if `provides_flight` is `true`.
+---@field steps_sound Sound? 
+---@field moving_sound Sound? 
+
+---@class ArrowPrototype : EntityPrototype
+--- The arrows used for example in the campaign, they are literally just arrows.
+---@field arrow_picture Sprite 
+---@field circle_picture Sprite? 
+---@field blinking boolean? 
+
+---@class ArtilleryFlarePrototype : EntityPrototype
+--- The entity spawned by the [artillery targeting remote](https://wiki.factorio.com/Artillery_targeting_remote).
+---@field pictures AnimationVariations? Picture variation count and individual frame count must be equal to shadow variation count.
+---@field life_time number 
+---@field shadows AnimationVariations? Shadow variation variation count and individual frame count must be equal to picture variation count.
+---@field render_layer RenderLayer? 
+---@field render_layer_when_on_ground RenderLayer? 
+---@field regular_trigger_effect TriggerEffect? 
+---@field regular_trigger_effect_frequency number? 
+---@field ended_in_water_trigger_effect TriggerEffect? 
+---@field movement_modifier_when_on_ground number? 
+---@field movement_modifier number? 
+---@field creation_shift Vector? 
+---@field initial_speed Vector? 
+---@field initial_height number? 
+---@field initial_vertical_speed number? 
+---@field initial_frame_speed number? 
+---@field shots_per_flare number? How many artillery shots should be fired at the position of this flare.
+---@field early_death_ticks number? How long this flare stays alive after `shots_per_flare` amount of shots have been shot at it.
+---@field shot_category AmmoCategoryID? Only artillery turrets/wagons whose ammo's [ammo_category](prototype:AmmoItemPrototype::ammo_category) matches this category will shoot at this flare. Defaults to all ammo categories being able to sho...
+---@field map_color Color 
+---@field selection_priority number? The entity with the higher number is selectable before the entity with the lower number. The value `0` will be treated the same as `nil`.
+
+---@class ArtilleryProjectilePrototype : EntityPrototype
+--- The projectile shot by [artillery](https://wiki.factorio.com/Artillery).
+---@field reveal_map boolean 
+---@field picture Sprite? 
+---@field shadow Sprite? 
+---@field chart_picture Sprite? 
+---@field action Trigger? 
+---@field final_action Trigger? 
+---@field height_from_ground number? 
+---@field rotatable boolean? Whether the picture of the projectile is rotated to match the direction of travel.
+---@field map_color Color 
+---@field collision_box BoundingBox? Must have a collision box size of zero.
+
+---@class ArtilleryTurretPrototype : EntityWithOwnerPrototype
+--- An [artillery turret](https://wiki.factorio.com/Artillery_turret).
+---@field gun ItemID Name of a [GunPrototype](prototype:GunPrototype).
+---@field inventory_size ItemStackIndex Must be > 0.
+---@field ammo_stack_limit ItemCountType Must be > 0.
+---@field automated_ammo_count ItemCountType? Must be > 0.
+---@field turret_rotation_speed number 
+---@field manual_range_modifier number Must be positive.
+---@field alert_when_attacking boolean? 
+---@field disable_automatic_firing boolean? 
+---@field base_picture_secondary_draw_order number? 
+---@field base_picture_render_layer RenderLayer? 
+---@field base_picture Animation4Way? 
+---@field cannon_base_shift Vector3D 
+---@field cannon_base_pictures RotatedSprite? 
+---@field cannon_barrel_pictures RotatedSprite? 
+---@field rotating_sound InterruptibleSound? 
+---@field turn_after_shooting_cooldown number? 
+---@field cannon_parking_frame_count number? 
+---@field cannon_parking_speed number? Must be positive.
+---@field circuit_wire_max_distance number? The maximum circuit wire distance for this entity.
+---@field draw_copper_wires boolean? 
+---@field draw_circuit_wires boolean? 
+---@field circuit_connector CircuitConnectorDefinition? 
+---@field cannon_barrel_recoil_shiftings table<number, Vector3D> 
+---@field cannon_barrel_recoil_shiftings_load_correction_matrix table<number, Vector3D> Only loaded if `cannon_barrel_recoil_shiftings` is loaded.
+---@field cannon_barrel_light_direction Vector3D? Only loaded if `cannon_barrel_recoil_shiftings` is loaded.
+---@field is_military_target boolean? Whether this prototype should be a high priority target for enemy forces. See [Military units and structures](https://wiki.factorio.com/Military_units_and_structures).
+
+---@class ArtilleryWagonPrototype : RollingStockPrototype
+--- An [artillery wagon](https://wiki.factorio.com/Artillery_wagon).
+---@field gun ItemID Name of a [GunPrototype](prototype:GunPrototype).
+---@field inventory_size ItemStackIndex Must be > 0.
+---@field ammo_stack_limit ItemCountType Must be > 0.
+---@field automated_ammo_count ItemCountType? Must be > 0.
+---@field turret_rotation_speed number 
+---@field manual_range_modifier number Must be > 0.
+---@field disable_automatic_firing boolean? 
+---@field cannon_base_pictures RollingStockRotatedSlopedGraphics? 
+---@field cannon_base_height number? 
+---@field cannon_base_shift_when_vertical number? 
+---@field cannon_base_shift_when_horizontal number? 
+---@field cannon_barrel_pictures RollingStockRotatedSlopedGraphics? 
+---@field rotating_sound InterruptibleSound? 
+---@field turn_after_shooting_cooldown number? 
+---@field cannon_parking_frame_count number? 
+---@field cannon_parking_speed number? Must be positive.
+---@field cannon_barrel_recoil_shiftings table<number, Vector3D> 
+---@field cannon_barrel_recoil_shiftings_load_correction_matrix table<number, Vector3D> Only loaded if `cannon_barrel_recoil_shiftings` is loaded.
+---@field cannon_barrel_light_direction Vector3D? Only loaded if `cannon_barrel_recoil_shiftings` is loaded.
+
+---@class AssemblingMachinePrototype : CraftingMachinePrototype
+--- An assembling machine - like the assembling machines 1/2/3 in the game, but you can use your own recipe categories.
+---@field fixed_recipe RecipeID? The preset recipe of this machine. This machine does not show a recipe selection if this is set. The base game uses this for the [rocket silo](https://wiki.factorio.com/Rocket_silo).
+---@field fixed_quality QualityID? Only loaded when fixed_recipe is provided.
+---@field gui_title_key string? The locale key of the title of the GUI that is shown when the player opens the assembling machine. May not be longer than 200 characters.
+---@field circuit_wire_max_distance number? The maximum circuit wire distance for this entity.
+---@field draw_copper_wires boolean? 
+---@field draw_circuit_wires boolean? 
+---@field default_recipe_finished_signal SignalIDConnector? 
+---@field default_working_signal SignalIDConnector? 
+---@field enable_logistic_control_behavior boolean? 
+---@field ingredient_count number? Sets the maximum number of ingredients this machine can craft with. Any recipe with more ingredients than this will be unavailable in this machine. This only counts item ingredients, not fluid ingredi...
+---@field max_item_product_count number? 
+---@field circuit_connector (CircuitConnectorDefinition, CircuitConnectorDefinition, CircuitConnectorDefinition, CircuitConnectorDefinition) 
+---@field circuit_connector_flipped (CircuitConnectorDefinition, CircuitConnectorDefinition, CircuitConnectorDefinition, CircuitConnectorDefinition) 
+---@field fluid_boxes_off_when_no_fluid_recipe boolean? 
+---@field disabled_when_recipe_not_researched boolean? Defaults to true if `fixed_recipe` is not given.
+
+---@class AsteroidChunkPrototype : Prototype
+---@field minable MinableProperties? 
+---@field dying_trigger_effect TriggerEffect? 
+---@field graphics_set AsteroidGraphicsSet? 
+---@field icons table<number, IconData> Can't be an empty array.
+---@field icon FileName? Path to the icon file. Only loaded, and mandatory if `icons` is not defined.
+---@field icon_size SpriteSizeType? The size of the square icon, in pixels. E.g. `32` for a 32px by 32px icon. Must be larger than `0`. Only loaded if `icons` is not defined.
+---@field hide_from_signal_gui boolean? 
+
+---@class AsteroidCollectorPrototype : EntityWithOwnerPrototype
+---@field arm_inventory_size ItemStackIndex? 
+---@field arm_inventory_size_quality_increase ItemStackIndex? 
+---@field inventory_size ItemStackIndex? 
+---@field inventory_size_quality_increase ItemStackIndex? 
+---@field graphics_set AsteroidCollectorGraphicsSet 
+---@field passive_energy_usage Energy 
+---@field arm_energy_usage Energy 
+---@field arm_slow_energy_usage Energy If `arm_energy_usage` is not met, attempts to move slower at the cost of `arm_slow_energy_usage`.
+---@field energy_usage_quality_scaling number? 
+---@field arm_count_base number? 
+---@field arm_count_quality_scaling number? 
+---@field head_collection_radius number? 
+---@field collection_box_offset number? 
+---@field deposit_radius number? 
+---@field arm_speed_base number? 
+---@field arm_speed_quality_scaling number? 
+---@field arm_angular_speed_cap_base number? 
+---@field arm_angular_speed_cap_quality_scaling number? 
+---@field tether_size number? 
+---@field unpowered_arm_speed_scale number? 
+---@field minimal_arm_swing_segment_retraction number? 
+---@field held_items_offset number? 
+---@field held_items_spread number? 
+---@field held_items_display_count number? 
+---@field munch_sound Sound? 
+---@field deposit_sound Sound? 
+---@field arm_extend_sound Sound? 
+---@field arm_retract_sound Sound? 
+---@field energy_source ElectricEnergySource|VoidEnergySource 
+---@field circuit_wire_max_distance number? The maximum circuit wire distance for this entity.
+---@field draw_copper_wires boolean? 
+---@field draw_circuit_wires boolean? 
+---@field radius_visualisation_picture Sprite? 
+---@field collection_radius number Must be positive.
+---@field circuit_connector (CircuitConnectorDefinition, CircuitConnectorDefinition, CircuitConnectorDefinition, CircuitConnectorDefinition) 
+---@field arm_color_gradient table<number, Color> 
+
+---@class AsteroidPrototype : EntityWithOwnerPrototype
+---@field mass number? 
+---@field graphics_set AsteroidGraphicsSet? 
+---@field emissions_per_second table<AirbornePollutantID, number> Emissions cannot be larger than zero, asteroids cannot produce pollution.
+
+---@class AutoplaceControl : Prototype
+--- A setting in the map creation GUI. Used by the [autoplace system](prototype:AutoplaceSpecification::control).
+---@field category "resource"|"terrain"|"cliff"|"enemy" Controls in what tab the autoplace is shown in the map generator GUI.
+---@field richness boolean? Sets whether this control's richness can be changed. The map generator GUI will only show the richness slider when the `category` is `"resource"`. If the autoplace control is used to generate ores, yo...
+---@field can_be_disabled boolean? Whether there is an "enable" checkbox for the autoplace control in the map generator GUI. If this is false, the autoplace control cannot be disabled from the GUI.
+---@field related_to_fight_achievements boolean? Whether this settings being lower than default disables fight related achievements.
+---@field hidden boolean? Hides the autoplace control from the map generation screen.
+
+---@class BatteryEquipmentPrototype : EquipmentPrototype
+--- Used by [personal battery](https://wiki.factorio.com/Personal_battery).
+
+---@class BeaconPrototype : EntityWithOwnerPrototype
+--- Entity with the ability to transfer [module](prototype:ModulePrototype) effects to its neighboring entities.
+---@field energy_usage Energy The constant power usage of this beacon.
+---@field energy_source ElectricEnergySource|VoidEnergySource 
+---@field supply_area_distance number The maximum distance that this beacon can supply its neighbors with its module's effects. Max distance is 64.
+---@field distribution_effectivity number The multiplier of the module's effects, when shared between neighbors.
+---@field distribution_effectivity_bonus_per_quality_level number? Must be 0 or positive.
+---@field module_slots ItemStackIndex The number of module slots in this beacon.
+---@field quality_affects_module_slots boolean? If set, [QualityPrototype::beacon_module_slots_bonus](prototype:QualityPrototype::beacon_module_slots_bonus) will be added to module slots count.
+---@field quality_affects_supply_area_distance boolean? If set, [QualityPrototype::beacon_supply_area_distance_bonus](prototype:QualityPrototype::beacon_supply_area_distance_bonus) will be added to supply_area_distance. Total value will be clamped to be wi...
+---@field graphics_set BeaconGraphicsSet? The graphics for the beacon.
+---@field animation Animation? Only loaded if `graphics_set` is not defined. The animation for the beacon, when in use.
+---@field base_picture Animation? Only loaded if `graphics_set` is not defined. The picture of the beacon when it is not on.
+---@field perceived_performance PerceivedPerformance? Affects animation speed.
+---@field radius_visualisation_picture Sprite? 
+---@field allowed_effects EffectTypeLimitation? The types of [modules](prototype:ModulePrototype) that a player can place inside of the beacon.
+---@field allowed_module_categories table<number, ModuleCategoryID> Sets the [module categories](prototype:ModuleCategory) that are allowed to be inserted into this machine.
+---@field profile table<number, number> Extra multiplier applied to the effects received from beacon by the effect receiver based on amount of beacons that are in range of that effect receiver. If there are more beacons that reach the effec...
+---@field beacon_counter ("total"|"same_type")? The beacon counter used by effect receiver when deciding which sample to take from `profile`.
+
+---@class BeamPrototype : EntityPrototype
+--- Used as a laser beam.
+---@field action Trigger? 
+---@field width number 
+---@field damage_interval number Damage interval can't be 0. A value of 1 will cause the attack to be applied each tick.
+---@field target_offset Vector? 
+---@field random_target_offset boolean? 
+---@field action_triggered_automatically boolean? Whether this beams should trigger its action every `damage_interval`. If false, the action is instead triggered when its owner triggers shooting.
+---@field graphics_set BeamGraphicsSet 
+
+---@class BeltImmunityEquipmentPrototype : EquipmentPrototype
+--- Used by [belt immunity equipment](https://wiki.factorio.com/Belt_immunity_equipment).
+---@field energy_consumption Energy The continuous power consumption of the belt immunity equipment.
+
+---@class BlueprintBookPrototype : ItemWithInventoryPrototype
+--- A [blueprint book](https://wiki.factorio.com/Blueprint_book).
+---@field inventory_size ItemStackIndex|"dynamic" The inventory size of the item.
+---@field stack_size 1 Count of items of the same name that can be stored in one inventory slot. Must be 1 when the `"not-stackable"` flag is set.
+---@field draw_label_for_cursor_render boolean? If the item will draw its label when held in the cursor in place of the item count.
+
+---@class BlueprintItemPrototype : SelectionToolPrototype
+--- A [blueprint](https://wiki.factorio.com/Blueprint).
+---@field stack_size 1 Count of items of the same name that can be stored in one inventory slot. Must be 1 when the `"not-stackable"` flag is set.
+---@field draw_label_for_cursor_render boolean? Whether the item will draw its label when held in the cursor in place of the item count.
+---@field select SelectionModeData The [SelectionModeData::mode](prototype:SelectionModeData::mode) is hardcoded to `"blueprint"`. The filters are parsed, but then ignored and forced to be empty.
+---@field alt_select SelectionModeData The [SelectionModeData::mode](prototype:SelectionModeData::mode) is hardcoded to `"blueprint"`. The filters are parsed, but then ignored and forced to be empty.
+---@field always_include_tiles boolean? This property is hardcoded to `false`.
+
+---@class BoilerPrototype : EntityWithOwnerPrototype
+--- A [boiler](https://wiki.factorio.com/Boiler). It heats fluid and optionally outputs it as a different fluid.
+---@field pictures BoilerPictureSet? 
+---@field energy_source EnergySource 
+---@field fluid_box FluidBox The input fluid box. If `mode` is `"heat-fluid-inside"`, the fluid is heated up directly in this fluidbox.
+---@field output_fluid_box FluidBox The output fluid box. If `mode` is `"output-to-separate-pipe"` and this has a [filter](prototype:FluidBox::filter), the heated input fluid is converted to the output fluid that is set in the filter. T...
+---@field energy_consumption Energy 
+---@field burning_cooldown number Controls for how many ticks the boiler will show the fire and fire_glow after the energy source runs out of energy. Note that `fire` and `fire_glow` alpha is set to the light intensity of the energy s...
+---@field target_temperature number? Only loaded, and mandatory if `mode` is `"output-to-separate-pipe"`. This is the temperature that the input fluid must reach to be moved to the output fluid box.
+---@field fire_glow_flicker_enabled boolean? If this is set to false, `fire_glow` alpha is always 1 instead of being controlled by the light intensity of the energy source.
+---@field fire_flicker_enabled boolean? If this is set to false, `fire` alpha is always 1 instead of being controlled by the light intensity of the energy source.
+---@field mode ("heat-fluid-inside"|"output-to-separate-pipe")? In the `"output-to-separate-pipe"` mode, fluid is transferred from the `fluid_box` to the `output_fluid_box` when enough energy is available to [heat](prototype:FluidPrototype::heat_capacity) the inpu...
+
+---@class BuildEntityAchievementPrototype : AchievementPrototype
+--- This prototype is used for receiving an achievement when the player builds an entity.
+---@field to_build EntityID This will trigger the achievement, if this entity is placed.
+---@field amount number? How many entities need to be built.
+---@field limited_to_one_game boolean? If this is false, the player carries over their statistics from this achievement through all their saves.
+---@field within MapTick? The achievement must be completed within this time limit.
+
+---@class BurnerGeneratorPrototype : EntityWithOwnerPrototype
+--- An entity that produces power from a burner energy source.
+---@field energy_source ElectricEnergySource The output energy source of the generator. Any emissions specified on this energy source are ignored, they must be specified on `burner`.
+---@field burner BurnerEnergySource The input energy source of the generator.
+---@field animation Animation4Way? Plays when the generator is active. `idle_animation` must have the same frame count as animation.
+---@field max_power_output Energy How much energy this generator can produce.
+---@field idle_animation Animation4Way? Plays when the generator is inactive. Idle animation must have the same frame count as `animation`.
+---@field always_draw_idle_animation boolean? Whether the `idle_animation` should also play when the generator is active.
+---@field perceived_performance PerceivedPerformance? Affects animation speed and working sound.
+
+---@class BurnerUsagePrototype : Prototype
+--- Set of data affecting tooltips, looks of gui slots etc when [burner](prototype:BurnerEnergySource) is not supposed to be burning items but eating them.
+---@field empty_slot_sprite Sprite 
+---@field empty_slot_caption LocalisedString 
+---@field empty_slot_description LocalisedString? 
+---@field icon Sprite 
+---@field no_fuel_status LocalisedString? 
+---@field accepted_fuel_key string 
+---@field burned_in_key string 
+
+---@class CapsulePrototype : ItemPrototype
+--- A capsule, for example a [combat robot capsule](https://wiki.factorio.com/Combat_robot_capsules) or the [raw fish](https://wiki.factorio.com/Raw_fish).
+---@field capsule_action CapsuleAction 
+---@field radius_color Color? Color of the range radius that is shown around the player when they hold the capsule.
+
+---@class CaptureRobotPrototype : FlyingRobotPrototype
+---@field capture_speed number? Must be >= 0.001.
+---@field search_radius number? Must be >= 0.0.
+---@field destroy_action Trigger? 
+---@field capture_animation Animation? 
+
+---@class CarPrototype : VehiclePrototype
+--- Entity with specialized properties for acceleration, braking, and turning.
+---@field animation RotatedAnimation? Animation speed 1 means 1 frame per tile.
+---@field effectivity number Modifies the efficiency of energy transfer from burner output to wheels.
+---@field consumption Energy 
+---@field rotation_speed number 
+---@field rotation_snap_angle number Vehicle will snap the vertical, horizontal or diagonal axis if it's within this angle
+---@field energy_source BurnerEnergySource|VoidEnergySource 
+---@field turret_animation RotatedAnimation? Animation speed 1 means 1 frame per tile.
+---@field light_animation RotatedAnimation? Must have the same frame count as `animation`.
+---@field render_layer RenderLayer? 
+---@field tank_driving boolean? If this car prototype uses tank controls to drive.
+---@field auto_sort_inventory boolean? If this car prototype keeps the trunk inventory sorted.
+---@field has_belt_immunity boolean? If this car is immune to movement by belts.
+---@field immune_to_tree_impacts boolean? If this car gets damaged by driving over/against [trees](prototype:TreePrototype).
+---@field immune_to_rock_impacts boolean? If this car gets damaged by driving over/against [rocks](prototype:SimpleEntityPrototype::count_as_rock_for_filtered_deconstruction).
+---@field immune_to_cliff_impacts boolean? If this car gets damaged by driving against [cliffs](prototype:CliffPrototype).
+---@field turret_rotation_speed number? 
+---@field turret_return_timeout number? Timeout in ticks specifying how long the turret must be inactive to return to the default position.
+---@field inventory_size ItemStackIndex Size of the car inventory.
+---@field trash_inventory_size ItemStackIndex? If set to 0 then the car will not have a Logistics tab.
+---@field light LightDefinition? 
+---@field sound_no_fuel Sound? 
+---@field darkness_to_render_light_animation number? 
+---@field track_particle_triggers FootstepTriggerEffectList? 
+---@field guns table<number, ItemID> The names of the [GunPrototype](prototype:GunPrototype)s this car prototype uses.
+
+---@class CargoBayPrototype : EntityWithOwnerPrototype
+---@field graphics_set CargoBayConnectableGraphicsSet? 
+---@field platform_graphics_set CargoBayConnectableGraphicsSet? A special variant which renders on space platforms. If not specified, the game will fall back to the regular graphics set.
+---@field inventory_size_bonus ItemStackIndex Cannot be 0.
+---@field hatch_definitions table<number, CargoHatchDefinition> 
+---@field build_grid_size 2 Has to be 2 for 2x2 grid.
+
+---@class CargoLandingPadPrototype : EntityWithOwnerPrototype
+---@field graphics_set CargoBayConnectableGraphicsSet? 
+---@field inventory_size ItemStackIndex 
+---@field trash_inventory_size ItemStackIndex? 
+---@field circuit_wire_max_distance number? The maximum circuit wire distance for this entity.
+---@field draw_copper_wires boolean? 
+---@field draw_circuit_wires boolean? 
+---@field circuit_connector CircuitConnectorDefinition? 
+---@field cargo_station_parameters CargoStationParameters 
+---@field robot_animation Animation? Drawn when a robot brings/takes items from this landing pad.
+---@field robot_landing_location_offset Vector? The offset from the center of this landing pad where a robot visually brings/takes items.
+---@field robot_opened_duration number? 
+---@field robot_animation_sound Sound? Played when a robot brings/takes items from this landing pad. Only loaded if `robot_animation` is defined.
+---@field radar_range number? In chunks. The radius of how many chunks this cargo landing pad charts around itself.
+---@field radar_visualisation_color Color? 
+
+---@class CargoPodPrototype : EntityWithOwnerPrototype
+---@field default_graphic ProcessionGraphic? Has to be of type 'pod-catalogue'.
+---@field default_shadow_graphic ProcessionGraphic? Has to be of type 'pod-catalogue'.
+---@field procession_graphic_catalogue ProcessionGraphicCatalogue? 
+---@field procession_audio_catalogue ProcessionAudioCatalogue? 
+---@field shadow_slave_entity EntityID? 
+---@field inventory_size ItemStackIndex 
+---@field spawned_container EntityID 
+---@field impact_trigger Trigger? 
+
+---@class CargoWagonPrototype : RollingStockPrototype
+--- A [cargo wagon](https://wiki.factorio.com/Cargo_wagon).
+---@field inventory_size ItemStackIndex Size of the inventory of the wagon. The inventory can be limited using the red bar and filtered. This functionality cannot be turned off.
+---@field quality_affects_inventory_size boolean? 
+
+---@class ChainActiveTriggerPrototype : ActiveTriggerPrototype
+--- Jumps between targets and applies a [Trigger](prototype:Trigger) to them.
+---@field action Trigger? The trigger to apply when jumping to a new target.
+---@field max_jumps number? Max number of jumps per trigger.
+---@field max_range_per_jump number? Max length of jumps.
+---@field max_range number? Max distance jumps are allowed to travel away from the original target.
+---@field jump_delay_ticks MapTick? Tick delay between each jump. `0` means that all jumps are instantaneous.
+---@field fork_chance number? Chance that a new fork will spawn after each jump. `0` for 0% chance and `1` for 100% chance. Must be between 0 and 1.
+---@field fork_chance_increase_per_quality_level number? 
+---@field max_forks_per_jump number? Maximum number of forks that can spawn from a single jump.
+---@field max_forks number? Maximum number of forks allowed to spawn for the entire chain.
+
+---@class ChangedSurfaceAchievementPrototype : AchievementPrototype
+--- This prototype is used for receiving an achievement when the player changes to a surface.
+---@field surface string? This will trigger the achievement, if the player changes to this surface.
+
+---@class CharacterCorpsePrototype : EntityPrototype
+--- The corpse of a [CharacterPrototype](prototype:CharacterPrototype).
+---@field time_to_live number 0 for infinite.
+---@field render_layer RenderLayer? 
+---@field pictures AnimationVariations? Mandatory if `picture` is not defined.
+---@field picture Animation? Mandatory if `pictures` is not defined.
+---@field armor_picture_mapping table<ItemID, number> Table of key value pairs, the keys are armor names and the values are numbers. The number is the Animation that is associated with the armor, e.g. using `1` will associate the armor with the first Ani...
+
+---@class CharacterPrototype : EntityWithOwnerPrototype
+--- Entity that you move around on the screen during the campaign and freeplay.
+---@field crafting_speed number? 
+---@field mining_speed number 
+---@field running_speed number 
+---@field distance_per_frame number 
+---@field maximum_corner_sliding_distance number 
+---@field heartbeat Sound? The sound played when the character's health is low.
+---@field inventory_size ItemStackIndex Number of slots in the main inventory. May be 0.
+---@field guns_inventory_size ItemStackIndex? Must be between 1 and 15.
+---@field build_distance number 
+---@field drop_item_distance number 
+---@field reach_distance number 
+---@field reach_resource_distance number 
+---@field item_pickup_distance number 
+---@field loot_pickup_distance number 
+---@field ticks_to_keep_gun number 
+---@field ticks_to_keep_aiming_direction number 
+---@field ticks_to_stay_in_combat number 
+---@field damage_hit_tint Color 
+---@field mining_with_tool_particles_animation_positions table<number, number> List of positions in the mining with tool animation when the mining sound and mining particles are created.
+---@field running_sound_animation_positions table<number, number> List of positions in the running animation when the walking sound is played.
+---@field moving_sound_animation_positions table<number, number> 
+---@field animations table<number, CharacterArmorAnimation> 
+---@field crafting_categories table<number, RecipeCategoryID> Names of the crafting categories the character can craft recipes from. The built-in categories can be found [here](https://wiki.factorio.com/Data.raw#recipe-category). See also [RecipeCategory](protot...
+---@field mining_categories table<number, ResourceCategoryID> Names of the resource categories the character can mine resources from.
+---@field light LightDefinition? 
+---@field flying_bob_speed number? 
+---@field grounded_landing_search_radius number? The search radius for a non-colliding position to move the player to if they are grounded mid-flight. Must be >= 0.
+---@field enter_vehicle_distance number? Must be >= 0.
+---@field tool_attack_distance number? 
+---@field respawn_time number? Time in seconds. Must be positive
+---@field has_belt_immunity boolean? Whether this character is moved by belts when standing on them.
+---@field character_corpse EntityID? Name of the character corpse that is spawned when this character dies.
+---@field flying_collision_mask CollisionMaskConnector? This collision mask is used when the character is flying. Defaults to the mask from [UtilityConstants::default_collision_masks](prototype:UtilityConstants::default_collision_masks) when indexed by `"c...
+---@field tool_attack_result Trigger? 
+---@field footstep_particle_triggers FootstepTriggerEffectList? Triggered every tick of the running animation.
+---@field synced_footstep_particle_triggers FootstepTriggerEffectList? Triggered when the running animation (`animations`) rolls over the frames defined in `right_footprint_frames` and `left_footprint_frames`.
+---@field footprint_particles table<number, FootprintParticle> Triggered when the running animation (`animations`) rolls over the frames defined in `right_footprint_frames` and `left_footprint_frames`.
+---@field left_footprint_offset Vector? Offset from the center of the entity for the left footprint. Used by `footprint_particles`.
+---@field right_footprint_offset Vector? Offset from the center of the entity for the right footprint. Used by `footprint_particles`.
+---@field right_footprint_frames table<number, number> The frames in the running animation (`animations`) where the right foot touches the ground.
+---@field left_footprint_frames table<number, number> The frames in the running animation (`animations`) where the left foot touches the ground.
+---@field is_military_target boolean? Whether this prototype should be a high priority target for enemy forces. See [Military units and structures](https://wiki.factorio.com/Military_units_and_structures).
+
+---@class CliffPrototype : EntityPrototype
+--- A [cliff](https://wiki.factorio.com/Cliff).
+---@field orientations OrientedCliffPrototypeSet 
+---@field grid_size Vector 
+---@field grid_offset Vector 
+---@field cliff_explosive ItemID? Name of a capsule that has a robot_action to explode cliffs.
+---@field place_as_crater CraterPlacementDefinition? 
+
+---@class CollisionLayerPrototype : Prototype
+--- A collision layer. Used for [collision masks](prototype:CollisionMaskConnector). It's recommend to use underscores instead of dashes in `name` so that the name can easily be used as a table key when d...
+
+---@class CombatRobotCountAchievementPrototype : AchievementPrototype
+--- This prototype is used for receiving an achievement when the player has a certain robot follower count.
+---@field count number? This will trigger the achievement, if player's current robot count is over this amount.
+
+---@class CombatRobotPrototype : FlyingRobotPrototype
+--- A combat robot. Can attack enemies.
+---@field time_to_live number 
+---@field attack_parameters AttackParameters 
+---@field idle RotatedAnimation? 
+---@field shadow_idle RotatedAnimation? 
+---@field in_motion RotatedAnimation? 
+---@field shadow_in_motion RotatedAnimation? 
+---@field range_from_player number? 
+---@field friction number? 
+---@field destroy_action Trigger? Applied when the combat robot expires (runs out of `time_to_live`).
+---@field follows_player boolean? 
+---@field light LightDefinition? 
+
+---@class CombinatorPrototype : EntityWithOwnerPrototype
+--- Abstract base type for decider and arithmetic combinators.
+---@field energy_source ElectricEnergySource|VoidEnergySource Defines how this combinator gets energy. The emissions set on the energy source are ignored so combinators cannot produce pollution.
+---@field active_energy_usage Energy 
+---@field sprites Sprite4Way? 
+---@field frozen_patch Sprite4Way? 
+---@field activity_led_sprites Sprite4Way? 
+---@field input_connection_bounding_box BoundingBox 
+---@field output_connection_bounding_box BoundingBox 
+---@field activity_led_light_offsets (Vector, Vector, Vector, Vector) 
+---@field screen_light_offsets (Vector, Vector, Vector, Vector) 
+---@field input_connection_points (WireConnectionPoint, WireConnectionPoint, WireConnectionPoint, WireConnectionPoint) 
+---@field output_connection_points (WireConnectionPoint, WireConnectionPoint, WireConnectionPoint, WireConnectionPoint) 
+---@field activity_led_light LightDefinition? 
+---@field screen_light LightDefinition? 
+---@field activity_led_hold_time number? 
+---@field circuit_wire_max_distance number? The maximum circuit wire distance for this entity.
+---@field draw_copper_wires boolean? 
+---@field draw_circuit_wires boolean? 
+---@field emissions_per_second table<AirbornePollutantID, number> Emissions cannot be larger than zero, combinators cannot produce pollution.
+
+---@class CompleteObjectiveAchievementPrototype : AchievementPrototypeWithCondition
+---@field within MapTick? The achievement must be completed within this time limit.
+
+---@class ConstantCombinatorPrototype : EntityWithOwnerPrototype
+--- A [constant combinator](https://wiki.factorio.com/Constant_combinator).
+---@field sprites Sprite4Way? 
+---@field activity_led_sprites Sprite4Way? 
+---@field activity_led_light_offsets (Vector, Vector, Vector, Vector) 
+---@field circuit_wire_connection_points (WireConnectionPoint, WireConnectionPoint, WireConnectionPoint, WireConnectionPoint) 
+---@field activity_led_light LightDefinition? 
+---@field circuit_wire_max_distance number? The maximum circuit wire distance for this entity.
+---@field draw_copper_wires boolean? 
+---@field draw_circuit_wires boolean? 
+---@field pulse_duration number? When not zero, toggle entity will enable constant combinator for that amount of ticks and then turn it off.
+
+---@class ConstructWithRobotsAchievementPrototype : AchievementPrototype
+--- This prototype is used for receiving an achievement when the player constructs enough entities with construction robots.
+---@field limited_to_one_game boolean If this is false, the player carries over their statistics from this achievement through all their saves.
+---@field amount number? This will trigger the achievement, if enough entities were placed using construction robots.
+---@field more_than_manually boolean? 
+
+---@class ConstructionRobotPrototype : RobotWithLogisticInterfacePrototype
+--- A [construction robot](https://wiki.factorio.com/Construction_robot).
+---@field construction_vector Vector 
+---@field working RotatedAnimation? 
+---@field shadow_working RotatedAnimation? 
+---@field smoke Animation? 
+---@field sparks AnimationVariations? 
+---@field repairing_sound Sound? 
+---@field mined_sound_volume_modifier number? 
+---@field working_light LightDefinition? 
+---@field collision_box BoundingBox? Must have a collision box size of zero.
+
+---@class ContainerPrototype : EntityWithOwnerPrototype
+--- A generic container, such as a chest. Cannot be rotated.
+---@field inventory_size ItemStackIndex The number of slots in this container.
+---@field quality_affects_inventory_size boolean? 
+---@field picture Sprite? The picture displayed for this entity.
+---@field inventory_type ("normal"|"with_bar"|"with_filters_and_bar"|"with_custom_stack_size"|"with_weight_limit")? Determines the type of inventory that this container has. Whether the inventory has a limiter bar, can be filtered (like cargo wagons), uses a custom stack size for contained item stacks (like artille...
+---@field inventory_properties InventoryWithCustomStackSizeSpecification? Only used when `inventory_type` is `"with_custom_stack_size"`.
+---@field inventory_weight_limit Weight? Only used when `inventory_type` is `"with_weight_limit"`.
+---@field circuit_wire_max_distance number? The maximum circuit wire distance for this container.
+---@field draw_copper_wires boolean? 
+---@field draw_circuit_wires boolean? 
+---@field circuit_connector CircuitConnectorDefinition? 
+---@field default_status EntityStatus? 
+
+---@class CopyPasteToolPrototype : SelectionToolPrototype
+--- A copy-paste or cut-paste tool.
+---@field cuts boolean? 
+---@field stack_size 1 Count of items of the same name that can be stored in one inventory slot. Must be 1 when the `"not-stackable"` flag is set.
+---@field always_include_tiles boolean? This property is hardcoded to `false`.
+---@field select SelectionModeData The filters are parsed, but then ignored and forced to be empty.
+---@field alt_select SelectionModeData The filters are parsed, but then ignored and forced to be empty.
+
+---@class CorpsePrototype : EntityPrototype
+--- Used for corpses, for example the remnants when destroying buildings.
+---@field dying_speed number? Multiplier for `time_before_shading_off` and `time_before_removed`. Must be positive. Controls the speed of the animation: `1 ÷ dying_speed = duration of the animation`
+---@field splash_speed number? Controls the speed of the splash animation: `1 ÷ splash_speed = duration of the splash animation`
+---@field time_before_shading_off number? Controls how long the corpse takes to fade, as in how long it takes to get from no transparency to full transparency/removed. This time is *not* added to `time_before_removed`, it is instead subtracte...
+---@field time_before_removed number? Time in ticks this corpse lasts. May not be 0.
+---@field expires boolean? 
+---@field protected_from_tile_building boolean? 
+---@field remove_on_entity_placement boolean? 
+---@field remove_on_tile_placement boolean? 
+---@field auto_setup_collision_box boolean? If true, and the collision box is unset, this will take the collision box of the first entity that uses this corpse.
+---@field final_render_layer RenderLayer? 
+---@field ground_patch_render_layer RenderLayer? 
+---@field animation_render_layer RenderLayer? 
+---@field splash_render_layer RenderLayer? 
+---@field animation_overlay_render_layer RenderLayer? 
+---@field animation_overlay_final_render_layer RenderLayer? 
+---@field shuffle_directions_at_frame number? Defines after which frame in the `animation` the `direction_shuffle` should be applied. Can be set to `0`, frames are 1-indexed.
+---@field use_tile_color_for_ground_patch_tint boolean? 
+---@field use_decay_layer boolean? 
+---@field underwater_layer_offset number? 
+---@field ground_patch_fade_in_delay number? 
+---@field ground_patch_fade_in_speed number? 
+---@field ground_patch_fade_out_start number? 
+---@field decay_frame_transition_duration number? 
+---@field animation RotatedAnimationVariations? The dying animation.
+---@field animation_overlay RotatedAnimationVariations? Variation count must be the same as `animation` variation count. Direction count must be the same as `animation` direction count. Frame count must be the same as `animation` frame count.
+---@field decay_animation RotatedAnimationVariations? 
+---@field splash AnimationVariations? 
+---@field ground_patch AnimationVariations? 
+---@field ground_patch_higher AnimationVariations? 
+---@field ground_patch_decay AnimationVariations? 
+---@field underwater_patch RotatedSprite? 
+---@field ground_patch_fade_out_duration number? 
+---@field direction_shuffle table<number, table<number, number>> May not be an empty array. May not be used if there is no `animation` defined. The inner arrays are called "groups" and must all have the same size. The indices map to the directions of `animation` an...
+
+---@class CraftingMachinePrototype : EntityWithOwnerPrototype
+--- The abstract basis of the assembling machines and furnaces. Contains the properties that both of them have. Note that a crafting machine cannot be rotated unless it has at least one of the following: ...
+---@field quality_affects_energy_usage boolean? When set, [QualityPrototype::crafting_machine_energy_usage_multiplier](prototype:QualityPrototype::crafting_machine_energy_usage_multiplier) will be applied to energy_usage.
+---@field energy_usage Energy Sets how much energy this machine uses while crafting. Energy usage has to be positive.
+---@field crafting_speed number How fast this crafting machine can craft. 1 means that for example a 1 second long recipe take 1 second to craft. 0.5 means it takes 2 seconds, and 2 means it takes 0.5 seconds. Crafting speed has to ...
+---@field crafting_categories table<number, RecipeCategoryID> A list of [recipe categories](prototype:RecipeCategory) this crafting machine can use.
+---@field energy_source EnergySource Defines how the crafting machine is powered. When using an electric energy source and `drain` is not specified, it will be set to `energy_usage ÷ 30` automatically.
+---@field fluid_boxes table<number, FluidBox> The crafting machine's fluid boxes. If an assembling machine has fluid boxes *and* [AssemblingMachinePrototype::fluid_boxes_off_when_no_fluid_recipe](prototype:AssemblingMachinePrototype::fluid_boxes_...
+---@field effect_receiver EffectReceiver? 
+---@field module_slots ItemStackIndex? The number of module slots in this machine.
+---@field quality_affects_module_slots boolean? If set, [QualityPrototype::crafting_machine_module_slots_bonus](prototype:QualityPrototype::crafting_machine_module_slots_bonus) will be added to module slots count.
+---@field allowed_effects EffectTypeLimitation? Sets the [modules](prototype:ModulePrototype) and [beacon](prototype:BeaconPrototype) effects that are allowed to be used on this machine.
+---@field allowed_module_categories table<number, ModuleCategoryID> Sets the [module categories](prototype:ModuleCategory) that are allowed to be inserted into this machine.
+---@field show_recipe_icon boolean? Whether the "alt-mode icon" should be drawn at all.
+---@field return_ingredients_on_change boolean? Controls whether the ingredients of an in-progress recipe are destroyed when mining the machine/changing the recipe. If set to true, the ingredients do not get destroyed. This affects only the ingredi...
+---@field draw_entity_info_icon_background boolean? Whether the "alt-mode icon" should have a black background.
+---@field match_animation_speed_to_activity boolean? Whether the speed of the animation and working visualization should be based on the machine's speed (boosted or slowed by modules).
+---@field show_recipe_icon_on_map boolean? Whether the recipe icon should be shown on the map.
+---@field fast_transfer_modules_into_module_slots_only boolean? 
+---@field ignore_output_full boolean? 
+---@field graphics_set CraftingMachineGraphicsSet? 
+---@field graphics_set_flipped CraftingMachineGraphicsSet? 
+---@field perceived_performance PerceivedPerformance? Affects animation speed.
+---@field production_health_effect ProductionHealthEffect? 
+---@field trash_inventory_size ItemStackIndex? 
+---@field vector_to_place_result Vector? 
+---@field forced_symmetry Mirroring? 
+---@field crafting_speed_quality_multiplier table<QualityID, number> Each value must be >= 0.01. If value is not provided for a quality, then [QualityPrototype::crafting_machine_speed_multiplier](prototype:QualityPrototype::crafting_machine_speed_multiplier) will be us...
+---@field module_slots_quality_bonus table<QualityID, ItemStackIndex> If value is not provided for a quality, then [QualityPrototype::crafting_machine_module_slots_bonus](prototype:QualityPrototype::crafting_machine_module_slots_bonus) will be used as a module slots bon...
+---@field energy_usage_quality_multiplier table<QualityID, number> Each value must be >= 0.01. If value is not provided for a quality, then [QualityPrototype::crafting_machine_energy_usage_multiplier](prototype:QualityPrototype::crafting_machine_energy_usage_multipli...
+
+---@class CreatePlatformAchievementPrototype : AchievementPrototype
+--- This prototype is used for receiving an achievement when the player creates a space platform.
+---@field amount number? How many space platforms need to be created.
+
+---@class CurvedRailAPrototype : RailPrototype
+--- A curved-A rail.
+---@field collision_box BoundingBox? The [collision_box](prototype:EntityPrototype::collision_box) of straight rail is hardcoded to `{{-0.7, -2.516}, {0.7, 2.516}}`.
+
+---@class CurvedRailBPrototype : RailPrototype
+--- A curved-B rail.
+---@field collision_box BoundingBox? The [collision_box](prototype:EntityPrototype::collision_box) of straight rail is hardcoded to `{{-0.7, -2.441}, {0.7, 2.441}}`.
+
+---@class CustomEventPrototype : Prototype
+--- Custom events share the same namespace as custom inputs and built-in events for subscribing to and raising them.
+
+---@class CustomInputPrototype : Prototype
+--- Used for custom keyboard shortcuts/key bindings in mods. The key associated with the custom input can be changed in the options. This means that `key_sequence` is simply the default key binding.
+---@field name string Unique textual identification of the prototype. May only contain alphanumeric characters, dashes and underscores. May not exceed a length of 200 characters. For a list of all names used in vanilla, se...
+---@field key_sequence string The default key sequence for this custom input. Use `""` (empty string) for unassigned. As modifier keys, these names are used: `"CONTROL"`, `"SHIFT"`, `"COMMAND"`, `"ALT"`. Note that `"COMMAND"` is l...
+---@field alternative_key_sequence string? The alternative key binding for this control. See `key_sequence` for the format.
+---@field controller_key_sequence string? The controller (game pad) keybinding for this control. Use `""` (empty string) for unassigned. As modifier buttons, these names are used: `"controller-righttrigger"`, `"controller-lefttrigger"`. `" + ...
+---@field controller_alternative_key_sequence string? The alternative controller (game pad) keybinding for this control. See `controller_key_sequence` for the format.
+---@field linked_game_control LinkedGameControl? When a custom-input is linked to a game control it won't show up in the control-settings GUI and will fire when the linked control is pressed.
+---@field consuming ConsumingType? Sets whether internal game events associated with the same key sequence should be fired or blocked. If they are fired ("none"), then the custom input event will happen before the internal game event.
+---@field enabled boolean? If this custom input is enabled. Disabled custom inputs exist but are not used by the game. If disabled, no event is raised when the input is used.
+---@field enabled_while_spectating boolean? 
+---@field enabled_while_in_cutscene boolean? 
+---@field include_selected_prototype boolean? If true, the type and name of the currently selected prototype will be provided as "selected_prototype" in the raised [Lua event](runtime:CustomInputEvent). [This also works in GUIs](https://forums.fa...
+---@field item_to_spawn ItemID? The item will be created when this input is pressed and action is set to "spawn-item". The item must have the [spawnable](prototype:ItemPrototypeFlags::spawnable) flag set.
+---@field action ("lua"|"spawn-item"|"toggle-personal-roboport"|"toggle-personal-logistic-requests"|"toggle-equipment-movement-bonus")? A [Lua event](runtime:CustomInputEvent) is only raised if the action is "lua".
+---@field block_modifiers boolean? If `true`, when the shortcut is activated, the modifiers used for this shortcut can't be re-used to press something else until unpressed. The example where this is useful is ALT+A to activate spidertr...
+
+---@class DamageType : Prototype
+--- A damage type. This is used in the [damage system](https://wiki.factorio.com/Damage). [A list of built-in damage types can be found here](https://wiki.factorio.com/Damage#Damage_types).
+
+---@class DeciderCombinatorPrototype : CombinatorPrototype
+--- A [decider combinator](https://wiki.factorio.com/Decider_combinator).
+---@field equal_symbol_sprites Sprite4Way? 
+---@field greater_symbol_sprites Sprite4Way? 
+---@field less_symbol_sprites Sprite4Way? 
+---@field not_equal_symbol_sprites Sprite4Way? 
+---@field greater_or_equal_symbol_sprites Sprite4Way? 
+---@field less_or_equal_symbol_sprites Sprite4Way? 
+
+---@class DeconstructWithRobotsAchievementPrototype : AchievementPrototype
+--- This prototype is used for receiving an achievement when the player deconstructs enough entities with construction robots.
+---@field amount number This will trigger the achievement, if enough entities were deconstructed using construction robots.
+
+---@class DeconstructibleTileProxyPrototype : EntityPrototype
+--- Entity used to signify that the tile below it should be deconstructed.
+
+---@class DeconstructionItemPrototype : SelectionToolPrototype
+--- A [deconstruction planner](https://wiki.factorio.com/Deconstruction_planner).
+---@field entity_filter_count ItemStackIndex? Can't be > 255.
+---@field tile_filter_count ItemStackIndex? Can't be > 255.
+---@field stack_size 1 Count of items of the same name that can be stored in one inventory slot. Must be 1 when the `"not-stackable"` flag is set.
+---@field select SelectionModeData The [SelectionModeData::mode](prototype:SelectionModeData::mode) is hardcoded to `"deconstruct"`. The filters are parsed, but then ignored and forced to be empty.
+---@field alt_select SelectionModeData The [SelectionModeData::mode](prototype:SelectionModeData::mode) is hardcoded to `"cancel-deconstruct"`. The filters are parsed, but then ignored and forced to be empty.
+---@field always_include_tiles boolean? This property is hardcoded to `false`.
+
+---@class DecorativePrototype : Prototype
+--- Simple decorative purpose objects on the map, they have no health and some of them are removed when the player builds over. Usually used for grass patches, roots, small plants etc.
+---@field pictures SpriteVariations Must contain at least 1 picture.
+---@field stateless_visualisation (StatelessVisualisation|table<number, StatelessVisualisation>)? Can be defined only when decorative is not "decal" (see `render_layer`).
+---@field stateless_visualisation_variations table<number, StatelessVisualisation|table<number, StatelessVisualisation>> Only loaded if `stateless_visualisation` is not defined. Can be defined only when decorative is not "decal" (see `render_layer`).
+---@field collision_box BoundingBox? Must contain the [0,0] point. Max radius of the collision box is 8.
+---@field render_layer RenderLayer? When "decals" render layer is used, the decorative is treated as decal. That means it will be rendered within tile layers instead of normal sprite layers.
+---@field grows_through_rail_path boolean? 
+---@field opacity_over_water number? Loaded only if `render_layer` = "decals". Value lower than 1 enables masking by water for decals with `tile_layer` greater or equal to [UtilityConstants::capture_water_mask_at_layer](prototype:Utility...
+---@field tile_layer number? Mandatory if `render_layer` = "decals". This int16 is converted to a [TileRenderLayer](prototype:TileRenderLayer) internally. It is offset from `ground-natural`.
+---@field decal_overdraw_priority number? Loaded only if `render_layer` = "decals". When decoratives are being spawned by [EnemySpawnerPrototype::spawn_decoration](prototype:EnemySpawnerPrototype::spawn_decoration) or [TurretPrototype::spawn_...
+---@field collision_mask CollisionMaskConnector? Defaults to the mask from [UtilityConstants::default_collision_masks](prototype:UtilityConstants::default_collision_masks) when indexed by `"decorative"`.
+---@field walking_sound Sound? 
+---@field trigger_effect TriggerEffect? Called by [DestroyDecorativesTriggerEffectItem](prototype:DestroyDecorativesTriggerEffectItem).
+---@field minimal_separation number? 
+---@field target_count number? 
+---@field placed_effect TriggerEffect? 
+---@field autoplace AutoplaceSpecification? 
+
+---@class DelayedActiveTriggerPrototype : ActiveTriggerPrototype
+--- Delays the delivery of triggered effect by some number of ticks.
+---@field action Trigger The trigger to apply after `delay` has elapsed.
+---@field delay number The number of ticks to delay the delivery of the triggered effect. Must be greater than 0.
+---@field repeat_count number? The number of times to repeat the delayed trigger.
+---@field repeat_delay number? The number of ticks between repeat deliveries of the triggered effect. Must be greater than 0.
+---@field cancel_when_source_is_destroyed boolean? If true, the delayed trigger is cancelled if the source entity is destroyed.
+
+---@class DeliverByRobotsAchievementPrototype : AchievementPrototype
+--- This prototype is used for receiving an achievement, when the player requests and receives enough items using logistic robots.
+---@field amount number This will trigger the achievement, when the player receives enough items through logistic robots.
+
+---@class DeliverCategory
+---@field type "deliver-category" 
+---@field name string Name of the deliver category.
+
+---@class DeliverImpactCombination
+---@field type "deliver-impact-combination" 
+---@field name string Name of the deliver impact combination.
+---@field impact_category string 
+---@field deliver_category string 
+---@field trigger_effect_item TriggerEffect 
+
+---@class DepleteResourceAchievementPrototype : AchievementPrototype
+--- This prototype is used for receiving an achievement when a resource entity is depleted.
+---@field amount number? How many resource entities need to be depleted.
+---@field limited_to_one_game boolean? If this is false, the player carries over their statistics from this achievement through all their saves.
+
+---@class DestroyCliffAchievementPrototype : AchievementPrototype
+---@field amount number? 
+---@field limited_to_one_game boolean? If this is false, the player carries over their statistics from this achievement through all their saves.
+
+---@class DisplayPanelPrototype : EntityWithOwnerPrototype
+--- Entity that display a signal icon and some text, either configured directly in the entity or through the circuit network.
+---@field sprites Sprite4Way? The display panel's graphics.
+---@field max_text_width number? The maximum display width of the text on the display panel. If the text exceeds this width it will be wrapped so that it continues on the next line.
+---@field text_shift Vector? The shift of the text on the display panel.
+---@field text_color Color? The color of the text on the display panel.
+---@field background_color Color? The background color of the display panel text.
+---@field circuit_wire_max_distance number? The maximum circuit wire distance for this entity.
+---@field draw_copper_wires boolean? 
+---@field draw_circuit_wires boolean? 
+---@field circuit_connector (CircuitConnectorDefinition, CircuitConnectorDefinition, CircuitConnectorDefinition, CircuitConnectorDefinition) 
+
+---@class DontBuildEntityAchievementPrototype : AchievementPrototypeWithCondition
+--- This prototype is used for receiving an achievement when the player finishes the game without building a specific entity.
+---@field dont_build EntityID|table<number, EntityID> This will disable the achievement, if this entity is placed. If you finish the game without building this entity, you receive the achievement.
+---@field amount number? 
+---@field research_with (ItemID|table<number, ItemID>)? If you research technology using one of specified items before building entity, you receive the achievement.
+
+---@class DontCraftManuallyAchievementPrototype : AchievementPrototypeWithCondition
+--- This prototype is used for receiving an achievement when the player finishes the game without crafting more than a set amount.
+---@field amount number This will disable the achievement, if the player crafts more than this.
+
+---@class DontKillManuallyAchievementPrototype : AchievementPrototypeWithCondition
+--- This prototype is used for receiving an achievement when the player kill first entity using artillery.
+---@field to_kill EntityID? This will disable the achievement, if this entity is killed manually. If you kill this entity with artillery first, you receive the achievement.
+---@field type_not_to_kill string? This will disable the achievement, if this entity type is killed manually. If you kill this entity type with artillery first, you receive the achievement.
+
+---@class DontResearchBeforeResearchingAchievementPrototype : AchievementPrototypeWithCondition
+--- This prototype is used for receiving an achievement when the player researches with a specific science pack before unlocking another.
+---@field dont_research ItemID|table<number, ItemID> This will disable the achievement, if technology unlocking this item is researched before meeting requirements.
+---@field research_with ItemID|table<number, ItemID> If you research technology using one of specified items, you receive the achievement.
+
+---@class DontUseEntityInEnergyProductionAchievementPrototype : AchievementPrototypeWithCondition
+--- This prototype is used for receiving an achievement when the player finishes the game without receiving energy from a specific energy source.
+---@field excluded EntityID|table<number, EntityID> This will **not** disable the achievement, if this entity is placed, and you have received any amount of power from it.
+---@field included (EntityID|table<number, EntityID>)? This will disable the achievement, if this entity is placed, and you have received any amount of power from it. If you finish the game without receiving power from this entity, you receive the achieve...
+---@field last_hour_only boolean? If `true`, the achievements will only be checked for the last hour of the game, independently of finishing the game.
+---@field minimum_energy_produced Energy? The minimum amount of energy that needs to be produced by the allowed entities to trigger the achievement.
+
+---@class EditorControllerPrototype
+--- Properties of the editor controller.
+---@field type "editor-controller" 
+---@field name string Name of the editor controller. Base game uses "default".
+---@field inventory_size ItemStackIndex 
+---@field gun_inventory_size ItemStackIndex 
+---@field movement_speed number Must be >= 0.34375.
+---@field item_pickup_distance number 
+---@field loot_pickup_distance number 
+---@field mining_speed number 
+---@field enable_flash_light boolean 
+---@field adjust_speed_based_off_zoom boolean 
+---@field render_as_day boolean 
+---@field instant_blueprint_building boolean 
+---@field instant_deconstruction boolean 
+---@field instant_upgrading boolean 
+---@field instant_rail_planner boolean 
+---@field show_status_icons boolean 
+---@field show_hidden_entities boolean 
+---@field show_entity_tags boolean 
+---@field show_entity_health_bars boolean 
+---@field show_additional_entity_info_gui boolean 
+---@field generate_neighbor_chunks boolean 
+---@field fill_built_entity_energy_buffers boolean 
+---@field show_character_tab_in_controller_gui boolean 
+---@field show_infinity_filters_in_controller_gui boolean 
+---@field placed_corpses_never_expire boolean 
+---@field ignore_tile_conditions boolean 
+
+---@class ElectricEnergyInterfacePrototype : EntityWithOwnerPrototype
+--- Entity with electric energy source with that can have some of its values changed runtime. Useful for modding in energy consumers/producers.
+---@field energy_source ElectricEnergySource 
+---@field energy_production Energy? 
+---@field energy_usage Energy? 
+---@field gui_mode ("all"|"none"|"admins")? 
+---@field continuous_animation boolean? Whether the electric energy interface animation always runs instead of being scaled to activity.
+---@field render_layer RenderLayer? 
+---@field light LightDefinition? The light that this electric energy interface emits.
+---@field picture Sprite? 
+---@field pictures Sprite4Way? Only loaded if `picture` is not defined.
+---@field animation Animation? Only loaded if both `picture` and `pictures` are not defined.
+---@field animations Animation4Way? Only loaded if `picture`, `pictures`, and `animation` are not defined.
+---@field allow_copy_paste boolean? 
+
+---@class ElectricPolePrototype : EntityWithOwnerPrototype
+--- An electric pole - part of the [electric system](https://wiki.factorio.com/Electric_system).
+---@field pictures RotatedSprite? 
+---@field supply_area_distance number The "radius" of this pole's supply area. Corresponds to *half* of the "supply area" in the item tooltip. If this is 3.5, the pole will have a 7x7 supply area. Max value is 64.
+---@field connection_points table<number, WireConnectionPoint> 
+---@field radius_visualisation_picture Sprite? 
+---@field active_picture Sprite? Drawn above the `pictures` when the electric pole is connected to an electric network.
+---@field maximum_wire_distance number? The maximum distance between this pole and any other connected pole - if two poles are farther apart than this, they cannot be connected together directly. Corresponds to "wire reach" in the item tool...
+---@field draw_copper_wires boolean? 
+---@field draw_circuit_wires boolean? 
+---@field light LightDefinition? Drawn when the electric pole is connected to an electric network.
+---@field track_coverage_during_build_by_moving boolean? 
+---@field auto_connect_up_to_n_wires number? `0` means disable auto-connect.
+---@field rewire_neighbours_when_destroying boolean? 
+
+---@class ElectricTurretPrototype : TurretPrototype
+--- A turret that uses electricity as ammunition.
+---@field energy_source ElectricEnergySource|VoidEnergySource 
+
+---@class ElevatedCurvedRailAPrototype : CurvedRailAPrototype
+--- An elevated curved-A rail.
+---@field name string Unique textual identification of the prototype. May only contain alphanumeric characters, dashes and underscores. May not exceed a length of 200 characters. Requires Space Age to create prototypes wit...
+
+---@class ElevatedCurvedRailBPrototype : CurvedRailBPrototype
+--- An elevated curved-B rail.
+---@field name string Unique textual identification of the prototype. May only contain alphanumeric characters, dashes and underscores. May not exceed a length of 200 characters. Requires Space Age to create prototypes wit...
+
+---@class ElevatedHalfDiagonalRailPrototype : HalfDiagonalRailPrototype
+--- An elevated half diagonal rail.
+---@field name string Unique textual identification of the prototype. May only contain alphanumeric characters, dashes and underscores. May not exceed a length of 200 characters. Requires Space Age to create prototypes wit...
+
+---@class ElevatedStraightRailPrototype : StraightRailPrototype
+--- An elevated straight rail.
+---@field name string Unique textual identification of the prototype. May only contain alphanumeric characters, dashes and underscores. May not exceed a length of 200 characters. Requires Space Age to create prototypes wit...
+
+---@class EnemySpawnerPrototype : EntityWithOwnerPrototype
+--- Can spawn entities. Used for biter/spitter nests.
+---@field graphics_set EnemySpawnerGraphicsSet 
+---@field max_count_of_owned_units number Count of enemies this spawner can sustain.
+---@field max_count_of_owned_defensive_units number? Count of defensive enemies this spawner can sustain. Defensive units are units with [UnitAISettings::join_attacks](prototype:UnitAISettings::join_attacks) set to false. If set below [EnemySpawnerProto...
+---@field max_friends_around_to_spawn number How many friendly units are required within the [EnemySpawnerPrototype::spawning_radius](prototype:EnemySpawnerPrototype::spawning_radius) of this spawner for it to stop producing more units.
+---@field max_defensive_friends_around_to_spawn number? How many friendly defensive units are required within the [EnemySpawnerPrototype::spawning_radius](prototype:EnemySpawnerPrototype::spawning_radius) of this spawner for it to stop producing more units...
+---@field spawning_cooldown (number, number) Ticks for cooldown after unit is spawned. The first member of the tuple is min, the second member of the tuple is max.
+---@field spawning_radius number How far from the spawner can the units be spawned.
+---@field spawning_spacing number What spaces should be between the spawned units.
+---@field max_richness_for_spawn_shift number Max richness to determine spawn shift. Spawn shift is linear interpolation between 0 and max_spawn_shift.
+---@field max_spawn_shift number Caps how much richness can be added on top of evolution when spawning units. [See also](https://www.reddit.com/r/factorio/comments/8pjscm/friday_facts_246_the_gui_update_part_3/e0bttnp/)
+---@field call_for_help_radius number 
+---@field time_to_capture number? 
+---@field result_units table<number, UnitSpawnDefinition> Array of the [entities](prototype:EntityPrototype) that this spawner can spawn and their spawn probabilities. The sum of probabilities is expected to be 1.0. The array must not be empty.
+---@field dying_sound Sound? 
+---@field absorptions_per_second table<AirbornePollutantID, EnemySpawnerAbsorption> 
+---@field min_darkness_to_spawn number? 
+---@field max_darkness_to_spawn number? 
+---@field spawn_decorations_on_expansion boolean? Whether `spawn_decoration` should be spawned when enemies [expand](https://wiki.factorio.com/Enemies#Expansions).
+---@field spawn_decoration table<number, CreateDecorativesTriggerEffectItem> Decoratives to be created when the spawner is created by the [map generator](https://wiki.factorio.com/Map_generator). Placed when enemies expand if `spawn_decorations_on_expansion` is set to true.
+---@field captured_spawner_entity EntityID? 
+---@field is_military_target true Whether this prototype should be a high priority target for enemy forces. See [Military units and structures](https://wiki.factorio.com/Military_units_and_structures).
+---@field allow_run_time_change_of_is_military_target false If this is true, this entities `is_military_target property` can be changed runtime (on the entity, not on the prototype itself).
+
+---@class EnergyShieldEquipmentPrototype : EquipmentPrototype
+--- Used by [energy shield](https://wiki.factorio.com/Energy_shield).
+---@field max_shield_value number 
+---@field energy_per_shield Energy 
+
+---@class EntityGhostPrototype : EntityPrototype
+--- The entity used for ghosts of entities. In-game, the inner entity (the entity this is a ghost of) is rendered with a [UtilityConstants::ghost_tint](prototype:UtilityConstants::ghost_tint).
+---@field medium_build_sound Sound? 
+---@field large_build_sound Sound? 
+---@field huge_build_sound Sound? 
+---@field small_build_animated_sound Sound? 
+---@field medium_build_animated_sound Sound? 
+---@field large_build_animated_sound Sound? 
+---@field huge_build_animated_sound Sound? 
+
+---@class EntityPrototype : Prototype
+--- Abstract base of all entities in the game. Entity is nearly everything that can be on the map (except tiles). For in game script access to entity, take a look at [LuaEntity](runtime:LuaEntity).
+---@field icons table<number, IconData> This will be used in the electric network statistics, editor building selection, and the bonus gui. Can't be an empty array. Either this or `icon` is mandatory for entities that have at least one of t...
+---@field icon FileName? Path to the icon file. Either this or `icons` is mandatory for entities that have at least one of these flags active: `"placeable-neutral"`, `"placeable-player`", `"placeable-enemy"`. Only loaded if `...
+---@field icon_size SpriteSizeType? The size of the square icon, in pixels. E.g. `32` for a 32px by 32px icon. Must be larger than `0`. Only loaded if `icons` is not defined.
+---@field collision_box BoundingBox? Specification of the entity collision boundaries. Empty collision box means no collision and is used for smoke, projectiles, particles, explosions etc. The `{0,0}` coordinate in the collision box will...
+---@field collision_mask CollisionMaskConnector? Defaults to the mask from [UtilityConstants::default_collision_masks](prototype:UtilityConstants::default_collision_masks) when indexed by the entity type.
+---@field map_generator_bounding_box BoundingBox? Used instead of the collision box during map generation. Allows space entities differently during map generation, for example if the box is bigger, the entities will be placed farther apart.
+---@field selection_box BoundingBox? Specification of the entity selection area. When empty the entity will have no selection area (and thus is not selectable). The selection box is usually a little bit bigger than the collision box. For...
+---@field drawing_box_vertical_extension number? Specification of extra vertical space needed to see the whole entity in GUIs. This is used to calculate the correct zoom and positioning in the entity info gui, for example in the entity tooltip.
+---@field sticker_box BoundingBox? Used to set the area of the entity that can have stickers on it, currently only used for units to specify the area where the green slow down stickers can appear.
+---@field hit_visualization_box BoundingBox? Where beams should hit the entity. Useful if the bounding box only covers part of the entity (e.g. feet of the character) and beams only hitting there would look weird.
+---@field trigger_target_mask TriggerTargetMask? Defaults to the mask from [UtilityConstants::default_trigger_target_mask_by_type](prototype:UtilityConstants::default_trigger_target_mask_by_type).
+---@field flags EntityPrototypeFlags? 
+---@field tile_buildability_rules table<number, TileBuildabilityRule> 
+---@field minable MinableProperties? The item given to the player when they mine the entity and other properties relevant to mining this entity.
+---@field surface_conditions table<number, SurfaceCondition> 
+---@field deconstruction_alternative EntityID? Used to merge multiple entities into one entry in the deconstruction planner.
+---@field selection_priority number? The entity with the higher number is selectable before the entity with the lower number. The value `0` will be treated the same as `nil`.
+---@field build_grid_size number? Supported values are 1 (for 1x1 grid) and 2 (for 2x2 grid, like rails). Internally forced to be `2` for [RailPrototype](prototype:RailPrototype), [RailRemnantsPrototype](prototype:RailRemnantsPrototyp...
+---@field remove_decoratives ("automatic"|"true"|"false")? Whether this entity should remove decoratives that collide with it when this entity is built. When set to "automatic", if the entity type is considered [a building](runtime:LuaEntityPrototype::is_buil...
+---@field emissions_per_second table<AirbornePollutantID, number> Amount of emissions created (positive number) or cleaned (negative number) every second by the entity. This is passive and currently used just for trees and fires. This is independent of the [emission...
+---@field shooting_cursor_size number? The cursor size used when shooting at this entity.
+---@field created_smoke CreateTrivialSmokeEffectItem? The smoke that is shown when the entity is placed.
+---@field working_sound WorkingSound? Will also work on entities that don't actually do work.
+---@field created_effect Trigger? The effect/trigger that happens when the entity is placed.
+---@field build_sound Sound? 
+---@field mined_sound Sound? 
+---@field mining_sound Sound? 
+---@field rotated_sound Sound? 
+---@field impact_category string? Name of a [ImpactCategory](prototype:ImpactCategory).
+---@field open_sound Sound? 
+---@field close_sound Sound? 
+---@field placeable_position_visualization Sprite? 
+---@field radius_visualisation_specification RadiusVisualisationSpecification? 
+---@field stateless_visualisation (StatelessVisualisation|table<number, StatelessVisualisation>)? 
+---@field draw_stateless_visualisations_in_ghost boolean? 
+---@field build_base_evolution_requirement number? 
+---@field alert_icon_shift Vector? 
+---@field alert_icon_scale number? 
+---@field fast_replaceable_group string? This allows you to replace an entity that's already placed, with a different one in your inventory. For example, replacing a burner inserter with a fast inserter. The replacement entity can be a diffe...
+---@field next_upgrade EntityID? Name of the entity that will be automatically selected as the upgrade of this entity when using the [upgrade planner](prototype:UpgradeItemPrototype) without configuration. This entity may not have "n...
+---@field protected_from_tile_building boolean? When this is true, this entity prototype should be included during tile collision checks with tiles that have [TilePrototype::check_collision_with_entities](prototype:TilePrototype::check_collision_wi...
+---@field heating_energy Energy? This entity can freeze if heating_energy is larger than zero.
+---@field allow_copy_paste boolean? 
+---@field selectable_in_game boolean? 
+---@field placeable_by (ItemToPlace|table<number, ItemToPlace>)? Item that when placed creates this entity. Determines which item is picked when "Q" (smart pipette) is used on this entity. Determines which item and item amount is needed in a blueprint of this entit...
+---@field remains_when_mined (EntityID|table<number, EntityID>)? The entity that remains when this one is mined, deconstructed or fast-replaced. The entity wont actually be spawned if it would collide with the entity that is in the process of being mined.
+---@field additional_pastable_entities table<number, EntityID> Names of the entity prototypes this entity prototype can be pasted on to in addition to the standard supported types. This is used to allow copying between types that aren't compatible on the C++ code...
+---@field tile_width number? Used to determine how the center of the entity should be positioned when building (unless the off-grid [flag](prototype:EntityPrototypeFlags) is specified). When the tile width is odd, the center will...
+---@field tile_height number? 
+---@field diagonal_tile_grid_size TilePosition? 
+---@field autoplace AutoplaceSpecification? Used to specify the rules for placing this entity during map generation.
+---@field map_color Color? 
+---@field friendly_map_color Color? 
+---@field enemy_map_color Color? 
+---@field water_reflection WaterReflectionDefinition? May also be defined inside `graphics_set` instead of directly in the entity prototype. This is useful for entities that use a `graphics_set` property to define their graphics, because then all graphic...
+---@field ambient_sounds_group EntityID? 
+---@field ambient_sounds (WorldAmbientSoundDefinition|table<number, WorldAmbientSoundDefinition>)? 
+---@field icon_draw_specification IconDrawSpecification? Used to specify where and how the alt-mode icons should be drawn.
+---@field icons_positioning table<number, IconSequencePositioning> 
+---@field order Order? Used to order prototypes in inventory, recipes and GUIs. May not exceed a length of 200 characters. The order string is taken from the items in `placeable_by` if they exist, or from an item that has i...
+
+---@class EntityWithHealthPrototype : EntityPrototype
+--- Abstract base of all entities with health in the game.
+---@field max_health number? The unit health can never go over the maximum. Default health of units on creation is set to max. Must be greater than 0.
+---@field healing_per_tick number? The amount of health automatically regenerated per tick. The entity must be active for this to work.
+---@field repair_speed_modifier number? Multiplier of [RepairToolPrototype::speed](prototype:RepairToolPrototype::speed) for this entity prototype.
+---@field dying_explosion (ExplosionDefinition|table<number, ExplosionDefinition>)? The entities that are spawned in place of this one when it dies.
+---@field dying_trigger_effect TriggerEffect? 
+---@field damaged_trigger_effect TriggerEffect? 
+---@field loot table<number, LootItem> The loot is dropped on the ground when the entity is killed.
+---@field resistances table<number, Resistance> See [damage](https://wiki.factorio.com/Damage).
+---@field attack_reaction (AttackReactionItem|table<number, AttackReactionItem>)? 
+---@field repair_sound Sound? Played when this entity is repaired with a [RepairToolPrototype](prototype:RepairToolPrototype).
+---@field alert_when_damaged boolean? 
+---@field hide_resistances boolean? Whether the resistances of this entity should be hidden in the entity tooltip.
+---@field create_ghost_on_death boolean? 
+---@field random_corpse_variation boolean? 
+---@field integration_patch_render_layer RenderLayer? May also be defined inside `graphics_set` instead of directly in the entity prototype. This is useful for entities that use a `graphics_set` property to define their graphics, because then all graphic...
+---@field corpse (EntityID|table<number, EntityID>)? Specifies the names of the [CorpsePrototype](prototype:CorpsePrototype) to be used when this entity dies.
+---@field integration_patch Sprite4Way? May also be defined inside `graphics_set` instead of directly in the entity prototype. This is useful for entities that use a `graphics_set` property to define their graphics, because then all graphic...
+---@field overkill_fraction number? Fraction of health by which predicted damage must be exceeded before entity is considered as "predicted to die" causing turrets (and others) to stop shooting more projectiles. If entity is healing it ...
+
+---@class EntityWithOwnerPrototype : EntityWithHealthPrototype
+--- Abstract base of all entities with a force in the game. These entities have a [LuaEntity::unit_number](runtime:LuaEntity::unit_number) during runtime. Can be high priority [military targets](https://w...
+---@field is_military_target boolean? Whether this prototype should be a high priority target for enemy forces. See [Military units and structures](https://wiki.factorio.com/Military_units_and_structures).
+---@field allow_run_time_change_of_is_military_target boolean? If this is true, this entity's `is_military_target` property can be changed during runtime (on the entity, not on the prototype itself).
+---@field quality_indicator_shift Vector? The shift from the bottom left corner of the selection box.
+---@field quality_indicator_scale number? The default scale is based on the tile distance of the shorter dimension. Where size 3 results into scale 1. The default minimum is 0.5 and maximum 1.0.
+
+---@class EquipArmorAchievementPrototype : AchievementPrototype
+--- This prototype is used for receiving an achievement when the player equips armor.
+---@field armor ItemID The achievement will trigger if this armor or the alternative armor is equipped.
+---@field alternative_armor ItemID The achievement will trigger if this armor or the other armor is equipped.
+---@field limit_quality QualityID 
+---@field amount number? How many armors need to be equipped.
+---@field limited_to_one_game boolean? If this is false, the player carries over their statistics from this achievement through all their saves.
+
+---@class EquipmentCategory : Prototype
+--- Defines a category to be available to [equipment](prototype:EquipmentPrototype) and [equipment grids](prototype:EquipmentGridPrototype).
+
+---@class EquipmentGhostPrototype : EquipmentPrototype
+--- The equipment used for ghosts of equipment.
+---@field energy_source ElectricEnergySource? Not loaded for equipment ghosts.
+---@field shape EquipmentShape? Not loaded for equipment ghosts.
+---@field categories table<number, EquipmentCategoryID> Not loaded for equipment ghosts.
+---@field take_result ItemID? Not loaded for equipment ghosts.
+
+---@class EquipmentGridPrototype : Prototype
+--- The prototype of an equipment grid, for example the one used in a [power armor](https://wiki.factorio.com/Power_armor).
+---@field equipment_categories table<number, EquipmentCategoryID> Only [equipment](prototype:EquipmentPrototype) with at least one of these [categories](prototype:EquipmentCategory) can be inserted into the grid.
+---@field width number 
+---@field height number 
+---@field locked boolean? Whether this locked from user interaction which means that the user cannot put equipment into or take equipment from this equipment grid.
+
+---@class EquipmentPrototype : Prototype
+--- Abstract base of all equipment modules. Equipment modules can be inserted into [equipment grids](prototype:EquipmentGridPrototype).
+---@field sprite Sprite The graphics to use when this equipment is shown inside an equipment grid.
+---@field shape EquipmentShape How big this equipment should be in the grid and whether it should be one solid rectangle or of a custom shape.
+---@field categories table<number, EquipmentCategoryID> Sets the categories of the equipment. It can only be inserted into [grids](prototype:EquipmentGridPrototype::equipment_categories) with at least one matching category.
+---@field energy_source ElectricEnergySource 
+---@field take_result ItemID? Name of the item prototype that should be returned to the player when they remove this equipment from an equipment grid.
+---@field background_color Color? The color that the background of this equipment should have when shown inside an equipment grid.
+---@field background_border_color Color? The color that the border of the background of this equipment should have when shown inside an equipment grid.
+---@field grabbed_background_color Color? The color that the background of this equipment should have when held in the players hand and hovering over an equipment grid.
+
+---@class ExplosionPrototype : EntityPrototype
+--- Used to play an animation and a sound.
+---@field animations AnimationVariations 
+---@field sound Sound? 
+---@field smoke TrivialSmokeID? Mandatory if `smoke_count` > 0.
+---@field height number? 
+---@field smoke_slow_down_factor number? 
+---@field smoke_count number? 
+---@field rotate boolean? 
+---@field beam boolean? 
+---@field correct_rotation boolean? 
+---@field scale_animation_speed boolean? 
+---@field fade_in_duration number? 
+---@field fade_out_duration number? 
+---@field render_layer RenderLayer? 
+---@field scale_in_duration number? 
+---@field scale_out_duration number? 
+---@field scale_end number? 
+---@field scale_increment_per_tick number? 
+---@field light_intensity_factor_initial number? Silently clamped to be between 0 and 1.
+---@field light_intensity_factor_final number? Silently clamped to be between 0 and 1.
+---@field light_size_factor_initial number? Silently clamped to be between 0 and 1.
+---@field light_size_factor_final number? Silently clamped to be between 0 and 1.
+---@field light LightDefinition? 
+---@field light_intensity_peak_start_progress number? 
+---@field light_intensity_peak_end_progress number? 
+---@field light_size_peak_start_progress number? 
+---@field light_size_peak_end_progress number? 
+---@field scale_initial number? 
+---@field scale_initial_deviation number? 
+---@field scale number? 
+---@field scale_deviation number? 
+---@field delay MapTick? Number of ticks to delay the explosion effects by.
+---@field delay_deviation MapTick? The maximum number of ticks to randomly delay the explosion effects by. In addition to the number of ticks defined by `delay`, the explosion will be delayed by a random number of ticks between 0 and `...
+---@field explosion_effect Trigger? The effect/trigger that happens when the explosion effect triggers after the initial delay as defined by `delay` and `delay_deviation`.
+
+---@class FireFlamePrototype : EntityPrototype
+--- A fire.
+---@field damage_per_tick DamageParameters 
+---@field spread_delay number 
+---@field spread_delay_deviation number 
+---@field render_layer RenderLayer? 
+---@field initial_render_layer RenderLayer? 
+---@field secondary_render_layer RenderLayer? 
+---@field small_tree_fire_pictures AnimationVariations? 
+---@field pictures AnimationVariations? 
+---@field smoke_source_pictures AnimationVariations? 
+---@field secondary_pictures AnimationVariations? 
+---@field burnt_patch_pictures SpriteVariations? 
+---@field secondary_picture_fade_out_start number? 
+---@field secondary_picture_fade_out_duration number? 
+---@field spawn_entity EntityID? 
+---@field smoke table<number, SmokeSource> 
+---@field maximum_spread_count number? 
+---@field initial_flame_count number? Spawns this many `secondary_pictures` around the entity when it first spawns. It waits `delay_between_initial_flames` between each spawned `secondary_pictures`. This can be used to make fires look les...
+---@field uses_alternative_behavior boolean? If `false`, then all animations loop. If `true`, they run once and stay on the final frame. Also changes the behavior of several other fire properties as mentioned in their descriptions. For example, ...
+---@field limit_overlapping_particles boolean? 
+---@field tree_dying_factor number? 
+---@field fade_in_duration number? 
+---@field fade_out_duration number? 
+---@field initial_lifetime number? 
+---@field damage_multiplier_decrease_per_tick number? 
+---@field damage_multiplier_increase_per_added_fuel number? 
+---@field maximum_damage_multiplier number? 
+---@field lifetime_increase_by number? 
+---@field lifetime_increase_cooldown number? 
+---@field maximum_lifetime number? 
+---@field add_fuel_cooldown number? 
+---@field delay_between_initial_flames number? 
+---@field smoke_fade_in_duration number? 
+---@field smoke_fade_out_duration number? 
+---@field on_fuel_added_action Trigger? 
+---@field on_damage_tick_effect Trigger? 
+---@field light LightDefinition? 
+---@field light_size_modifier_per_flame number? 
+---@field light_size_modifier_maximum number? 
+---@field particle_alpha_blend_duration number? 
+---@field burnt_patch_lifetime number? 
+---@field burnt_patch_alpha_default number? 
+---@field particle_alpha number? Only loaded if `uses_alternative_behavior` is true.
+---@field particle_alpha_deviation number? Only loaded if `uses_alternative_behavior` is true.
+---@field flame_alpha number? Only loaded if `uses_alternative_behavior` is false.
+---@field flame_alpha_deviation number? Only loaded if `uses_alternative_behavior` is false.
+---@field burnt_patch_alpha_variations table<number, TileAndAlpha> 
+
+---@class FishPrototype : EntityWithHealthPrototype
+--- Entity that spawns in water tiles, which can be mined. Moves around unless deactivated with [LuaEntity::active](runtime:LuaEntity::active) = false.
+---@field pictures SpriteVariations? 
+
+---@class FluidPrototype : Prototype
+--- A fluid.
+---@field icons table<number, IconData> Can't be an empty array.
+---@field icon FileName? Path to the icon file. Only loaded, and mandatory if `icons` is not defined.
+---@field icon_size SpriteSizeType? The size of the square icon, in pixels. E.g. `32` for a 32px by 32px icon. Must be larger than `0`. Only loaded if `icons` is not defined.
+---@field default_temperature number Also the minimum temperature of the fluid. Has to be lower than `max_temperature`.
+---@field base_color Color Used by bars that show the fluid color, like the flamethrower turret fill bar in the tooltip, or the fill bar for the fluid wagon tooltip; and for the pipe windows and storage tank fill gauges.
+---@field flow_color Color Used only for pipe windows or storage tank fill gauges.
+---@field visualization_color Color? Color to use for visualization. This color should be vibrant and easily distinguished. If not specified, this will be auto-generated from `base_color` by converting to HSV, decreasing saturation by 10...
+---@field max_temperature number? 
+---@field heat_capacity Energy? Joule needed to heat 1 Unit by 1 °C.
+---@field fuel_value Energy? 
+---@field emissions_multiplier number? Scales pollution generated when the fluid is consumed.
+---@field gas_temperature number? Above this temperature the `gas_flow` animation is used to display the fluid inside storage tanks and pipes.
+---@field auto_barrel boolean? Whether the fluid should be included in the barrel recipes automatically generated by the base mod. This property is not read by the game engine itself, but the base mod's data-updates.lua file. This ...
+---@field hidden boolean? Hides the fluid from the signal selection screen.
+
+---@class FluidStreamPrototype : EntityPrototype
+--- Used for example for the handheld flamethrower.
+---@field particle_spawn_interval number The stream will spawn one particle every `particle_spawn_interval` ticks until the `particle_spawn_timeout` is reached. The first particle will trigger an `initial_action` upon landing. Each particle ...
+---@field particle_horizontal_speed number Must be larger than 0. `particle_horizontal_speed` has to be greater than `particle_horizontal_speed_deviation`.
+---@field particle_horizontal_speed_deviation number 
+---@field particle_vertical_acceleration number 
+---@field initial_action Trigger? Action that is triggered when the first particle lands.
+---@field action Trigger? Action that is triggered every time a particle lands. Not triggered for the first particle if `initial_action` is non-empty.
+---@field special_neutral_target_damage DamageParameters? 
+---@field width number? 
+---@field particle_buffer_size number? Number of spawned child particles of the stream. Must be greater than 0 and less than 256.
+---@field particle_spawn_timeout number? 
+---@field particle_start_alpha number? 
+---@field particle_end_alpha number? 
+---@field particle_start_scale number? 
+---@field particle_alpha_per_part number? 
+---@field particle_scale_per_part number? 
+---@field particle_fade_out_threshold number? Value between 0 and 1.
+---@field particle_loop_exit_threshold number? Value between 0 and 1.
+---@field particle_loop_frame_count number? Will be set to 1 by the game if less than 1.
+---@field particle_fade_out_duration number? Will be set to 1 by the game if less than 1.
+---@field spine_animation Animation? 
+---@field particle Animation? 
+---@field shadow Animation? 
+---@field smoke_sources table<number, SmokeSource> Smoke spawning is controlled by `progress_to_create_smoke`.
+---@field progress_to_create_smoke number? The point in the particles projectile arc to start spawning smoke. 0.5 (the default) starts spawning smoke at the halfway point between the source and target.
+---@field stream_light LightDefinition? 
+---@field ground_light LightDefinition? 
+---@field target_position_deviation number? 
+---@field oriented_particle boolean? 
+---@field shadow_scale_enabled boolean? 
+---@field target_initial_position_only boolean? 
+
+---@class FluidTurretPrototype : TurretPrototype
+--- A turret that uses [fluid](prototype:FluidPrototype) as ammunition.
+---@field fluid_buffer_size FluidAmount 
+---@field fluid_buffer_input_flow FluidAmount 
+---@field activation_buffer_ratio FluidAmount Before an turret that was out of fluid ammunition is able to fire again, the `fluid_buffer_size` must fill to this proportion.
+---@field fluid_box FluidBox 
+---@field muzzle_light LightDefinition? 
+---@field enough_fuel_indicator_light LightDefinition? 
+---@field not_enough_fuel_indicator_light LightDefinition? 
+---@field muzzle_animation Animation? 
+---@field folded_muzzle_animation_shift AnimatedVector? 
+---@field preparing_muzzle_animation_shift AnimatedVector? 
+---@field prepared_muzzle_animation_shift AnimatedVector? 
+---@field starting_attack_muzzle_animation_shift AnimatedVector? 
+---@field attacking_muzzle_animation_shift AnimatedVector? 
+---@field ending_attack_muzzle_animation_shift AnimatedVector? 
+---@field folding_muzzle_animation_shift AnimatedVector? 
+---@field enough_fuel_indicator_picture Sprite4Way? 
+---@field not_enough_fuel_indicator_picture Sprite4Way? 
+---@field out_of_ammo_alert_icon Sprite? The sprite will be drawn on top of fluid turrets that are out of fluid ammunition. If the `out_of_ammo_alert_icon` is not set, [UtilitySprites::fluid_icon](prototype:UtilitySprites::fluid_icon) will b...
+---@field turret_base_has_direction true Always `true`, forcing the turret's collision box to be affected by its rotation.
+---@field attack_parameters StreamAttackParameters Requires ammo_type in attack_parameters.
+
+---@class FluidWagonPrototype : RollingStockPrototype
+--- A [fluid wagon](https://wiki.factorio.com/Fluid_wagon).
+---@field capacity FluidAmount 
+---@field quality_affects_capacity boolean? 
+---@field tank_count number? Must be 1, 2 or 3.
+---@field connection_category (string|table<number, string>)? Pumps are only allowed to connect to this fluid wagon if the pump's [fluid box connection](prototype:PipeConnectionDefinition) and this fluid wagon share a connection category. Pump may have different...
+
+---@class FlyingRobotPrototype : EntityWithOwnerPrototype
+--- Abstract base for construction/logistics and combat robots.
+---@field speed number The flying speed of the robot, in tiles/tick.
+---@field max_speed number? The maximum flying speed of the robot, including bonuses, in tiles/tick. Useful to limit the impact of [worker robot speed research](prototype:WorkerRobotSpeedModifier). Must be >= speed.
+---@field max_energy Energy? How much energy can be stored in the batteries. Used only by [robots with logistic interface](prototype:RobotWithLogisticInterfacePrototype).
+---@field energy_per_move Energy? How much energy does it cost to move 1 tile. Used only by [robots with logistic interface](prototype:RobotWithLogisticInterfacePrototype).
+---@field energy_per_tick Energy? How much energy does it cost to fly for 1 tick. Used only by [robots with logistic interface](prototype:RobotWithLogisticInterfacePrototype).
+---@field min_to_charge number? The robot will go to charge when its battery fill ratio is less than this. Used only by [robots with logistic interface](prototype:RobotWithLogisticInterfacePrototype).
+---@field max_to_charge number? If the robot's battery fill ratio is more than this, it does not need to charge before stationing. Used only by [robots with logistic interface](prototype:RobotWithLogisticInterfacePrototype).
+---@field speed_multiplier_when_out_of_energy number? Some robots simply crash, some slowdown but keep going. 0 means crash. Used only by [robots with logistic interface](prototype:RobotWithLogisticInterfacePrototype).
+---@field is_military_target boolean? Whether this prototype should be a high priority target for enemy forces. See [Military units and structures](https://wiki.factorio.com/Military_units_and_structures).
+
+---@class FontPrototype
+--- Fonts are used in all GUIs in the game.
+---@field type "font" 
+---@field name string Name of the font.
+---@field size number Size of the font.
+---@field from string The name of the fonts .ttf descriptor. This descriptor must be defined in the locale info.json. Refer to `data/core/locale/_language_/info.json` for examples.
+---@field spacing number? 
+---@field border boolean? Whether the font has a border.
+---@field filtered boolean? 
+---@field border_color Color? The color of the border, if enabled.
+
+---@class FuelCategory : Prototype
+--- Each item which has a fuel_value must have a fuel category. The fuel categories are used to allow only certain fuels to be used in [EnergySource](prototype:EnergySource).
+---@field fuel_value_type LocalisedString? 
+
+---@class FurnacePrototype : CraftingMachinePrototype
+--- A furnace. Normal furnaces only process "smelting" category recipes, but you can make furnaces that process other [recipe categories](prototype:RecipeCategory). The difference to assembling machines i...
+---@field result_inventory_size ItemStackIndex The number of output slots.
+---@field source_inventory_size ItemStackIndex The number of input slots, but not more than 1.
+---@field cant_insert_at_source_message_key string? The locale key of the message shown when the player attempts to insert an item into the furnace that cannot be processed by that furnace. In-game, the locale is provided the `__1__` parameter, which i...
+---@field custom_input_slot_tooltip_key string? The locale key of the tooltip to be shown in the input slot instead of the automatically generated list of items that fit there
+---@field circuit_connector (CircuitConnectorDefinition, CircuitConnectorDefinition, CircuitConnectorDefinition, CircuitConnectorDefinition) 
+---@field circuit_connector_flipped (CircuitConnectorDefinition, CircuitConnectorDefinition, CircuitConnectorDefinition, CircuitConnectorDefinition) 
+---@field circuit_wire_max_distance number? The maximum circuit wire distance for this entity.
+---@field draw_copper_wires boolean? 
+---@field draw_circuit_wires boolean? 
+---@field default_recipe_finished_signal SignalIDConnector? 
+---@field default_working_signal SignalIDConnector? 
+
+---@class FusionGeneratorPrototype : EntityWithOwnerPrototype
+--- Consumes a fluid to generate electricity and create another fluid.
+---@field energy_source ElectricEnergySource `output_flow_limit` is mandatory and must be positive. `output_flow_limit` is the maximum power output of the generator.
+---@field graphics_set FusionGeneratorGraphicsSet? 
+---@field input_fluid_box FluidBox [filter](prototype:FluidBox::filter) is mandatory. The temperature (or fuel value if `burns_fluid` is true) of this fluid is used to calculate the available power output.
+---@field output_fluid_box FluidBox [filter](prototype:FluidBox::filter) is mandatory.
+---@field max_fluid_usage FluidAmount Must be positive.
+---@field perceived_performance PerceivedPerformance? Affects animation speed and working sound.
+---@field burns_fluid boolean? If set to `true`, the available power output is based on the [FluidPrototype::fuel_value](prototype:FluidPrototype::fuel_value). Otherwise, the available power output will be based on the fluid temper...
+---@field effectivity number? `1` means 100% effectivity. Must be greater than `0`. Multiplier of the energy output.
+
+---@class FusionReactorPrototype : EntityWithOwnerPrototype
+--- Fusion reactor. Consumes fluid, fuel and additional energy to produce other fluid. Kind of advanced boiler. Can also have neighbour bonus.
+---@field energy_source ElectricEnergySource First energy source for the process: provides energy
+---@field burner BurnerEnergySource Second energy source for the process: provides fuel
+---@field graphics_set FusionReactorGraphicsSet 
+---@field input_fluid_box FluidBox The input fluid box. [filter](prototype:FluidBox::filter) is mandatory.
+---@field output_fluid_box FluidBox The output fluid box. [filter](prototype:FluidBox::filter) is mandatory.
+---@field neighbour_connectable NeighbourConnectable? Defines connection points to neighbours used to compute neighbour bonus.
+---@field two_direction_only boolean? If set to true, only North and East direction will be buildable.
+---@field neighbour_bonus number? 
+---@field power_input Energy Power input consumed from first energy source at full performance. Cannot be negative.
+---@field max_fluid_usage FluidAmount Maximum amount of fluid converted from `input_fluid_box` to `output_fluid_box` within a single tick. Must be positive.
+---@field target_temperature number? The temperature of the fluid to output. If not defined, the default temperature of the output fluid will be used.
+---@field perceived_performance PerceivedPerformance? Affects working sound.
+
+---@class GatePrototype : EntityWithOwnerPrototype
+--- A [gate](https://wiki.factorio.com/Gate).
+---@field vertical_animation Animation? 
+---@field horizontal_animation Animation? 
+---@field vertical_rail_animation_left Animation? 
+---@field vertical_rail_animation_right Animation? 
+---@field horizontal_rail_animation_left Animation? 
+---@field horizontal_rail_animation_right Animation? 
+---@field vertical_rail_base Animation? 
+---@field horizontal_rail_base Animation? 
+---@field wall_patch Animation? 
+---@field opening_speed number 
+---@field activation_distance number 
+---@field timeout_to_close number 
+---@field opening_sound Sound? Played when the gate opens.
+---@field closing_sound Sound? Played when the gate closes.
+---@field fadeout_interval number? 
+---@field opened_collision_mask CollisionMaskConnector? This collision mask is used when the gate is open. Defaults to the mask from [UtilityConstants::default_collision_masks](prototype:UtilityConstants::default_collision_masks) when indexed by `"gate/ope...
+
+---@class GeneratorEquipmentPrototype : EquipmentPrototype
+--- Used by [portable fusion reactor](https://wiki.factorio.com/Portable_fusion_reactor). Provides power in equipment grids. Can produce power for free or use a burner energy source.
+---@field power Energy The power output of this equipment.
+---@field burner BurnerEnergySource? If not defined, this equipment produces power for free.
+
+---@class GeneratorPrototype : EntityWithOwnerPrototype
+--- An entity that produces power from fluids, for example a [steam engine](https://wiki.factorio.com/Steam_engine).
+---@field energy_source ElectricEnergySource 
+---@field fluid_box FluidBox This must have a filter if `max_power_output` is not defined.
+---@field horizontal_animation Animation? 
+---@field vertical_animation Animation? 
+---@field horizontal_frozen_patch Sprite? 
+---@field vertical_frozen_patch Sprite? 
+---@field effectivity number? How much energy the generator produces compared to how much energy it consumes. For example, an effectivity of 0.5 means that half of the consumed energy is output as power.
+---@field fluid_usage_per_tick FluidAmount The number of fluid units the generator uses per tick.
+---@field maximum_temperature number The maximum temperature to which the efficiency can increase. At this temperature the generator will run at 100% efficiency. Note: Higher temperature fluid can still be consumed. Used to calculate the...
+---@field smoke table<number, SmokeSource> 
+---@field burns_fluid boolean? If set to `true`, the available power output is based on the [FluidPrototype::fuel_value](prototype:FluidPrototype::fuel_value). Otherwise, the available power output will be based on the fluid temper...
+---@field scale_fluid_usage boolean? Scales the generator's fluid usage to its maximum power output. Setting this to true prevents the generator from overconsuming fluid, for example when higher than`maximum_temperature` fluid is fed to ...
+---@field destroy_non_fuel_fluid boolean? This property is used when `burns_fluid` is true and the fluid has a [fuel_value](prototype:FluidPrototype::fuel_value) of 0. This property is also used when `burns_fluid` is false and the fluid is at...
+---@field perceived_performance PerceivedPerformance? Affects animation speed and working sound.
+---@field max_power_output Energy? The power production of the generator is capped to this value. This is also the value that is shown as the maximum power output in the tooltip of the generator. `fluid_box` must have a filter if this ...
+
+---@class GodControllerPrototype
+--- Properties of the god controller.
+---@field type "god-controller" 
+---@field name string Name of the god-controller. Base game uses "default".
+---@field inventory_size ItemStackIndex 
+---@field movement_speed number Must be >= 0.34375.
+---@field item_pickup_distance number 
+---@field loot_pickup_distance number 
+---@field mining_speed number 
+---@field crafting_categories table<number, RecipeCategoryID> Names of the crafting categories the player can craft recipes from.
+---@field mining_categories table<number, ResourceCategoryID> Names of the resource categories the player can mine resources from.
+
+---@class GroupAttackAchievementPrototype : AchievementPrototype
+--- This prototype is used for receiving an achievement when the player gets attacked due to pollution.
+---@field amount number? This will trigger the achievement, if the player receives this amount of attacks. **Note**: The default achievement "it stinks and they don't like it" uses the amount of 1. (As in getting attacked onc...
+---@field entities table<number, EntityID> The achievement is only triggered if the attacking group of enemies contains at least one of the entities listed here.
+---@field attack_type ("autonomous"|"distraction"|"scripted")? The type of attack that triggers this achievement. "autonomous" attacks are triggered in response to pollution or a territory disturbance. "distraction" attacks are in response to taking damage or see...
+
+---@class GuiStyle : PrototypeBase
+--- The available GUI styles.
+---@field default_tileset FileName? 
+---@field default_sprite_scale number? 
+---@field default_sprite_priority SpritePriority? 
+
+---@class GunPrototype : ItemPrototype
+--- A gun. A weapon to deal damage to entities.
+---@field attack_parameters AttackParameters The information the item needs to know in order to know what ammo it requires, the sounds, and range.
+
+---@class HalfDiagonalRailPrototype : RailPrototype
+--- A half diagonal rail.
+---@field collision_box BoundingBox? The [collision_box](prototype:EntityPrototype::collision_box) of straight rail is hardcoded to `{{-0.75, -1.9}, {0.75, 1.9}}`.
+
+---@class HeatInterfacePrototype : EntityWithOwnerPrototype
+--- This entity produces or consumes heat. Its heat settings can be changed runtime.
+---@field heat_buffer HeatBuffer 
+---@field picture Sprite? 
+---@field gui_mode ("all"|"none"|"admins")? 
+---@field heating_radius number? 
+
+---@class HeatPipePrototype : EntityWithOwnerPrototype
+--- A [heat pipe](https://wiki.factorio.com/Heat_pipe).
+---@field connection_sprites ConnectableEntityGraphics? 
+---@field heat_glow_sprites ConnectableEntityGraphics? 
+---@field heat_buffer HeatBuffer 
+---@field heating_radius number? Must be >= 0.
+
+---@class HighlightBoxEntityPrototype : EntityPrototype
+--- Used to attach graphics for [cursor boxes](prototype:CursorBoxType) to entities during runtime. HighlightBoxEntity can also be independent from entities so it is simply drawn somewhere in the world. S...
+
+---@class ImpactCategory
+---@field type "impact-category" 
+---@field name string Name of the impact category.
+
+---@class InfinityCargoWagonPrototype : CargoWagonPrototype
+--- A cargo wagon that can spawn or void items at will.
+---@field erase_contents_when_mined boolean? 
+---@field preserve_contents_when_created boolean? When true, items created inside the infinity cargo wagon will not start to spoil until they have been removed from the wagon.
+---@field gui_mode ("all"|"none"|"admins")? Controls which players can control what the chest spawns.
+
+---@class InfinityContainerPrototype : LogisticContainerPrototype
+--- A generic container, such as a chest, that can spawn or void items and interact with the logistics network.
+---@field erase_contents_when_mined boolean 
+---@field preserve_contents_when_created boolean? When true, items created inside the infinity chest will not start to spoil until they have been removed from the chest.
+---@field gui_mode ("all"|"none"|"admins")? Controls which players can control what the chest spawns.
+---@field logistic_mode ("active-provider"|"passive-provider"|"requester"|"storage"|"buffer")? The way this chest interacts with the logistic network.
+---@field render_not_in_network_icon boolean? Whether the "no network" icon should be rendered on this entity if the entity is not within a logistics network.
+---@field inventory_size ItemStackIndex The number of slots in this container. May not be zero.
+
+---@class InfinityPipePrototype : PipePrototype
+--- This entity produces or consumes fluids. Its fluid settings can be changed runtime.
+---@field gui_mode ("all"|"none"|"admins")? 
+
+---@class InserterPrototype : EntityWithOwnerPrototype
+--- An [inserter](https://wiki.factorio.com/Inserter).
+---@field extension_speed number 
+---@field rotation_speed number 
+---@field starting_distance number? 
+---@field insert_position Vector 
+---@field pickup_position Vector 
+---@field platform_picture Sprite4Way? 
+---@field platform_frozen Sprite4Way? 
+---@field hand_base_picture Sprite? 
+---@field hand_open_picture Sprite? 
+---@field hand_closed_picture Sprite? 
+---@field hand_base_frozen Sprite? 
+---@field hand_open_frozen Sprite? 
+---@field hand_closed_frozen Sprite? 
+---@field hand_base_shadow Sprite? 
+---@field hand_open_shadow Sprite? 
+---@field hand_closed_shadow Sprite? 
+---@field energy_source EnergySource Defines how this inserter gets energy. The emissions set on the energy source are ignored so inserters cannot produce pollution.
+---@field energy_per_movement Energy? 
+---@field energy_per_rotation Energy? 
+---@field bulk boolean? Whether this inserter is considered a bulk inserter. Relevant for determining how [inserter capacity bonus (research)](https://wiki.factorio.com/Inserter_capacity_bonus_(research)) applies to the inse...
+---@field uses_inserter_stack_size_bonus boolean? When set to false, then relevant value of inserter stack size bonus ([LuaForce::inserter_stack_size_bonus](runtime:LuaForce::inserter_stack_size_bonus) or [LuaForce::bulk_inserter_capacity_bonus](runt...
+---@field allow_custom_vectors boolean? Whether pickup and insert position can be set run-time.
+---@field allow_burner_leech boolean? Whether this burner inserter can fuel itself from the fuel inventory of the entity it is picking up items from.
+---@field draw_held_item boolean? Whether the item that the inserter is holding should be drawn.
+---@field use_easter_egg boolean? Whether the inserter should be able to fish [fish](https://wiki.factorio.com/Raw_fish).
+---@field grab_less_to_match_belt_stack boolean? If drop target is belt, inserter may grab less so that it does not drop partial stacks unless it is forced to drop partial.
+---@field wait_for_full_hand boolean? Inserter will wait until its hand is full.
+---@field enter_drop_mode_if_held_stack_spoiled boolean? If inserter waits for full hand it could become stuck when item in hand changed because of spoiling. If this flag is set then inserter will start dropping held stack even if it was waiting for full ha...
+---@field max_belt_stack_size number? This inserter will not create stacks on belt with more than this amount of items. Must be >= 1.
+---@field filter_count number? How many filters this inserter has. Maximum count of filtered items in inserter is 5.
+---@field hand_size number? Used to determine how long the arm of the inserter is when drawing it. Does not affect gameplay. The lower the value, the straighter the arm. Increasing the value will give the inserter a bigger bend ...
+---@field circuit_wire_max_distance number? The maximum circuit wire distance for this entity.
+---@field draw_copper_wires boolean? 
+---@field draw_circuit_wires boolean? 
+---@field default_stack_control_input_signal SignalIDConnector? 
+---@field draw_inserter_arrow boolean? Whether the yellow arrow that indicates the drop point of the inserter and the line that indicates the pickup position should be drawn.
+---@field chases_belt_items boolean? Whether the inserter hand should move to the items it picks up from belts, leading to item chasing behaviour. If this is off, the inserter hand will stay in the center of the belt and any items picked...
+---@field stack_size_bonus number? Stack size bonus that is inherent to the prototype without having to be researched.
+---@field circuit_connector (CircuitConnectorDefinition, CircuitConnectorDefinition, CircuitConnectorDefinition, CircuitConnectorDefinition) 
+
+---@class InventoryBonusEquipmentPrototype : EquipmentPrototype
+---@field inventory_size_bonus ItemStackIndex 
+---@field energy_source ElectricEnergySource? 
+
+---@class ItemEntityPrototype : EntityPrototype
+--- The entity used for items on the ground.
+---@field collision_box BoundingBox? Item entity collision box has to have same width as height. Specification of the entity collision boundaries. Empty collision box means no collision and is used for smoke, projectiles, particles, expl...
+
+---@class ItemGroup : Prototype
+--- An item group. Item groups are the tabs shown above the list of craftable items in the player's inventory GUI. The built-in groups are "logistics", "production", "intermediate-products" and "combat" b...
+---@field icons table<number, IconData> The icon that is shown to represent this item group. Can't be an empty array.
+---@field icon FileName? Path to the icon that is shown to represent this item group. Only loaded, and mandatory if `icons` is not defined.
+---@field icon_size SpriteSizeType? The size of the square icon, in pixels. E.g. `32` for a 32px by 32px icon. Must be larger than `0`. The base game uses 128px icons for item groups. Only loaded if `icons` is not defined.
+---@field order_in_recipe Order? Item ingredients in recipes are ordered by item group. The `order_in_recipe` property can be used to specify the ordering in recipes without affecting the inventory order.
+
+---@class ItemPrototype : Prototype
+--- Possible configuration for all items.
+---@field stack_size ItemCountType Count of items of the same name that can be stored in one inventory slot. Must be 1 when the `"not-stackable"` flag is set.
+---@field icons table<number, IconData> Can't be an empty array.
+---@field icon FileName? Path to the icon file. Only loaded, and mandatory if `icons` is not defined.
+---@field icon_size SpriteSizeType? The size of the square icon, in pixels. E.g. `32` for a 32px by 32px icon. Must be larger than `0`. Only loaded if `icons` is not defined.
+---@field dark_background_icons table<number, IconData> Can't be an empty array.
+---@field dark_background_icon FileName? If this is set, it is used to show items in alt-mode instead of the normal item icon. This can be useful to increase the contrast of the icon with the dark alt-mode [icon outline](prototype:UtilityCon...
+---@field dark_background_icon_size SpriteSizeType? The size of the square icon, in pixels. E.g. `32` for a 32px by 32px icon. Must be larger than `0`. Only loaded if `dark_background_icons` is not defined.
+---@field place_result EntityID? Name of the [EntityPrototype](prototype:EntityPrototype) that can be built using this item. If this item should be the one that construction bots use to build the specified `place_result`, set the `"p...
+---@field place_as_equipment_result EquipmentID? 
+---@field fuel_category FuelCategoryID? Must exist when a nonzero fuel_value is defined.
+---@field burnt_result ItemID? The item that is the result when this item gets burned as fuel.
+---@field spoil_result ItemID? 
+---@field plant_result EntityID? 
+---@field place_as_tile PlaceAsTile? 
+---@field pictures SpriteVariations? Used to give the item multiple different icons so that they look less uniform on belts. For inventory icons and similar, `icon/icons` will be used. Maximum number of variations is 16. When using sprit...
+---@field flags ItemPrototypeFlags? Specifies some properties of the item.
+---@field spoil_ticks number? 
+---@field fuel_value Energy? Amount of energy the item gives when used as fuel. Mandatory if `fuel_acceleration_multiplier`, `fuel_top_speed_multiplier` or `fuel_emissions_multiplier` or `fuel_glow_color` are used.
+---@field fuel_acceleration_multiplier number? Must be 0 or positive.
+---@field fuel_top_speed_multiplier number? Must be 0 or positive.
+---@field fuel_emissions_multiplier number? 
+---@field fuel_acceleration_multiplier_quality_bonus number? Additional fuel acceleration multiplier per quality level. Defaults to 30% of `fuel_acceleration_multiplier - 1` if `fuel_acceleration_multiplier` is larger than 1. Otherwise defaults to 0. Must be 0 ...
+---@field fuel_top_speed_multiplier_quality_bonus number? Additional fuel top speed multiplier per quality level. Defaults to 30% of `fuel_top_speed_multiplier - 1` if `fuel_top_speed_multiplier` is larger than 1. Otherwise defaults to 0. Must be 0 or positi...
+---@field weight Weight? The default weight is calculated automatically from recipes and falls back to [UtilityConstants::default_item_weight](prototype:UtilityConstants::default_item_weight). More information on how item wei...
+---@field ingredient_to_weight_coefficient number? 
+---@field fuel_glow_color Color? Colors the glow of the burner energy source when this fuel is burned. Can also be used to color the glow of reactors burning the fuel, see [ReactorPrototype::use_fuel_glow_color](prototype:ReactorProt...
+---@field open_sound Sound? 
+---@field close_sound Sound? 
+---@field pick_sound Sound? 
+---@field drop_sound Sound? 
+---@field inventory_move_sound Sound? 
+---@field default_import_location SpaceLocationID? 
+---@field color_hint ColorHintSpecification? Only used by hidden setting, support may be limited.
+---@field has_random_tint boolean? 
+---@field spoil_to_trigger_result SpoilToTriggerResult? 
+---@field destroyed_by_dropping_trigger Trigger? The effect/trigger that happens when an item is destroyed by being dropped on a [TilePrototype](prototype:TilePrototype) marked as destroying dropped items. This overrides the [TilePrototype::default_...
+---@field rocket_launch_products table<number, ItemProductPrototype> 
+---@field send_to_orbit_mode SendToOrbitMode? The way this item works when we try to send it to the orbit on its own. When "manual" is set, it can only be launched by pressing the launch button in the rocket silo. When "automated" is set, it will...
+---@field moved_to_hub_when_building boolean? Whether this item should be moved to the hub when space platform performs building, upgrade or deconstruction and is left with this item. The following items are considered valuable and moved to hub b...
+---@field random_tint_color Color? Randomly tints item instances on belts and in the world. 0 no tinting. 1 full tint.
+---@field spoil_level number? Used by Inserters with spoil priority. Item with higher spoil level is considered more spoiled than item with lower spoil level regardless of progress of spoiling.
+---@field auto_recycle boolean? Whether the item should be included in the self-recycling recipes automatically generated by the quality mod. This property is not read by the game engine itself, but the quality mod's data-updates.lu...
+---@field hidden boolean? Item will not appear in lists of all items such as those for logistics requests, filters, etc.
+
+---@class ItemRequestProxyPrototype : EntityPrototype
+--- Entity used to signify that an entity is requesting items, for example modules for an assembling machine after it was blueprinted with modules inside.
+---@field use_target_entity_alert_icon_shift boolean? 
+
+---@class ItemSubGroup : Prototype
+--- An item subgroup. Item subgroups are the rows in the recipe list in the player's inventory GUI. The subgroup of a prototype also determines its item [group](prototype:ItemGroup::group) (tab in the rec...
+---@field group ItemGroupID The item group this subgroup is located in.
+
+---@class ItemWithEntityDataPrototype : ItemPrototype
+--- ItemWithEntityData saves data associated with the entity that it represents, for example the content of the equipment grid of a car.
+---@field icon_tintable_masks table<number, IconData> Can't be an empty array. Only loaded if `icon_tintable` is defined.
+---@field icon_tintable_mask FileName? Path to the icon file. Only loaded if `icon_tintable_masks` is not defined and `icon_tintable` is defined.
+---@field icon_tintable_mask_size SpriteSizeType? The size of the square icon, in pixels. E.g. `32` for a 32px by 32px icon. Must be larger than `0`. Only loaded if `icon_tintable_masks` is not defined and `icon_tintable` is defined.
+---@field icon_tintables table<number, IconData> Can't be an empty array. Only loaded if `icon_tintable` is defined (`icon_tintables` takes precedence over `icon_tintable`).
+---@field icon_tintable FileName? Path to the icon file. Only loaded if `icon_tintables` is not defined.
+---@field icon_tintable_size SpriteSizeType? The size of the square icon, in pixels. E.g. `32` for a 32px by 32px icon. Must be larger than `0`. Only loaded if `icon_tintables` is not defined and `icon_tintable` is defined.
+
+---@class ItemWithInventoryPrototype : ItemWithLabelPrototype
+--- The inventory allows setting player defined filters similar to cargo wagon inventories.
+---@field inventory_size ItemStackIndex The inventory size of the item.
+---@field item_filters table<number, ItemID> A list of explicit item names to be used as filters.
+---@field item_group_filters table<number, ItemGroupID> A list of explicit item group names to be used as filters.
+---@field item_subgroup_filters table<number, ItemSubGroupID> A list of explicit [item subgroup](prototype:ItemSubGroup) names to be used as filters.
+---@field filter_mode ("blacklist"|"whitelist")? This determines how filters are applied. If no filters are defined this is automatically set to "none".
+---@field filter_message_key string? The locale key used when the player attempts to put an item that doesn't match the filter rules into the item-with-inventory.
+---@field stack_size 1 Count of items of the same name that can be stored in one inventory slot. Must be 1 when the `"not-stackable"` flag is set.
+
+---@class ItemWithLabelPrototype : ItemPrototype
+--- Like a normal item but with the ability to have a colored label.
+---@field default_label_color Color? The default label color the item will use.
+---@field draw_label_for_cursor_render boolean? If the item will draw its label when held in the cursor in place of the item count.
+
+---@class ItemWithTagsPrototype : ItemWithLabelPrototype
+--- Item type that can store any basic arbitrary Lua data, see [LuaItemStack::tags](runtime:LuaItemStack::tags).
+
+---@class KillAchievementPrototype : AchievementPrototype
+--- This prototype is used for receiving an achievement when the player destroys a certain amount of an entity, with a specific damage type.
+---@field to_kill (EntityID|table<number, EntityID>)? This defines which entity needs to be destroyed in order to receive the achievement.
+---@field type_to_kill string? This defines what entity type needs to be destroyed in order to receive the achievement.
+---@field damage_type DamageTypeID? This defines how the player needs to destroy the specific entity.
+---@field damage_dealer (EntityID|table<number, EntityID>)? The killer of the entity must be one of these entities.
+---@field amount number? This is the amount of entity of the specified type the player needs to destroy to receive the achievement.
+---@field in_vehicle boolean? This defines if the player needs to be in a vehicle.
+---@field personally boolean? This defines to make sure you are the one driving, for instance, in a tank rather than an automated train.
+
+---@class LabPrototype : EntityWithOwnerPrototype
+--- A [lab](https://wiki.factorio.com/Lab). It consumes [science packs](prototype:ToolPrototype) to research [technologies](prototype:TechnologyPrototype).
+---@field energy_usage Energy The amount of energy this lab uses.
+---@field energy_source EnergySource Defines how this lab gets energy.
+---@field on_animation Animation? The animation that plays when the lab is active.
+---@field off_animation Animation? The animation that plays when the lab is idle.
+---@field frozen_patch Sprite? 
+---@field inputs table<number, ItemID> A list of the names of science packs that can be used in this lab. If a technology requires other types of science packs, it cannot be researched in this lab.
+---@field researching_speed number? 
+---@field effect_receiver EffectReceiver? 
+---@field module_slots ItemStackIndex? The number of module slots in this lab.
+---@field quality_affects_module_slots boolean? If set, [QualityPrototype::lab_module_slots_bonus](prototype:QualityPrototype::lab_module_slots_bonus) will be added to module slots count.
+---@field uses_quality_drain_modifier boolean? Whether the [QualityPrototype::science_pack_drain_multiplier](prototype:QualityPrototype::science_pack_drain_multiplier) of the quality of this lab should affect how much science is consumed to resear...
+---@field science_pack_drain_rate_percent number? May not be `0` or larger than `100`.
+---@field allowed_effects EffectTypeLimitation? Sets the [modules](prototype:ModulePrototype) and [beacon](prototype:BeaconPrototype) effects that are allowed to be used on this lab.
+---@field allowed_module_categories table<number, ModuleCategoryID> Sets the [module categories](prototype:ModuleCategory) that are allowed to be inserted into this machine.
+---@field light LightDefinition? 
+---@field trash_inventory_size ItemStackIndex? 
+
+---@class LampPrototype : EntityWithOwnerPrototype
+--- A [lamp](https://wiki.factorio.com/Lamp) to provide light, using energy.
+---@field picture_on Sprite? The lamps graphics when it's on.
+---@field picture_off Sprite? The lamps graphics when it's off.
+---@field energy_usage_per_tick Energy The amount of energy the lamp uses. Must be greater than > 0.
+---@field energy_source ElectricEnergySource|VoidEnergySource The emissions set on the energy source are ignored so lamps cannot produce pollution.
+---@field light LightDefinition? What color the lamp will be when it is on, and receiving power.
+---@field light_when_colored LightDefinition? This refers to when the light is in a circuit network, and is lit a certain color based on a signal value.
+---@field circuit_wire_max_distance number? The maximum circuit wire distance for this entity.
+---@field draw_copper_wires boolean? 
+---@field draw_circuit_wires boolean? 
+---@field circuit_connector CircuitConnectorDefinition? 
+---@field glow_size number? 
+---@field glow_color_intensity number? 
+---@field darkness_for_all_lamps_on number? darkness_for_all_lamps_on must be > darkness_for_all_lamps_off. Values must be between 0 and 1.
+---@field darkness_for_all_lamps_off number? darkness_for_all_lamps_on must be > darkness_for_all_lamps_off. Values must be between 0 and 1.
+---@field always_on boolean? Whether the lamp should always be on.
+---@field signal_to_color_mapping table<number, SignalColorMapping> 
+---@field glow_render_mode ("additive"|"multiplicative")? 
+---@field default_red_signal SignalIDConnector? 
+---@field default_green_signal SignalIDConnector? 
+---@field default_blue_signal SignalIDConnector? 
+---@field default_rgb_signal SignalIDConnector? 
+
+---@class LandMinePrototype : EntityWithOwnerPrototype
+--- A [land mine](https://wiki.factorio.com/Land_mine).
+---@field picture_safe Sprite? The sprite of the landmine before it is armed (just after placing).
+---@field picture_set Sprite? The sprite of the landmine of a friendly force when it is armed.
+---@field trigger_radius number 
+---@field picture_set_enemy Sprite? The sprite of the landmine of an enemy force when it is armed.
+---@field timeout number? Time between placing and the landmine being armed, in ticks.
+---@field trigger_interval number? Time between checks to detonate due to nearby enemies, in ticks. A larger time will be more performant.
+---@field action Trigger? 
+---@field ammo_category AmmoCategoryID? 
+---@field force_die_on_attack boolean? Force the landmine to kill itself when exploding.
+---@field trigger_force ForceCondition? 
+---@field trigger_collision_mask CollisionMaskConnector? Collision mask that another entity must collide with to make this landmine blow up.
+---@field is_military_target boolean? Whether this prototype should be a high priority target for enemy forces. See [Military units and structures](https://wiki.factorio.com/Military_units_and_structures).
+
+---@class LaneSplitterPrototype : TransportBeltConnectablePrototype
+---@field structure_animation_speed_coefficient number? 
+---@field structure_animation_movement_cooldown number? 
+---@field structure Animation4Way 
+---@field structure_patch Animation4Way? 
+
+---@class LegacyCurvedRailPrototype : RailPrototype
+--- A legacy curved rail.
+---@field collision_box BoundingBox? The [collision_box](prototype:EntityPrototype::collision_box) of legacy curved rail is hardcoded to `{{-0.75, -0.55}, {0.75, 1.6}}`. The secondary collision box of legacy curved rail is hardcoded to `...
+
+---@class LegacyStraightRailPrototype : RailPrototype
+--- A legacy straight rail.
+---@field collision_box BoundingBox? The [collision_box](prototype:EntityPrototype::collision_box) of legacy straight rail is hardcoded to `{{-0.7, -0.99}, {0.7, 0.99}}`.
+
+---@class LightningAttractorPrototype : EntityWithOwnerPrototype
+--- Absorbs [lightning](prototype:LightningPrototype) and optionally converts it into electricity.
+---@field chargable_graphics ChargableGraphics? 
+---@field lightning_strike_offset MapPosition? 
+---@field efficiency number? Cannot be less than 0.
+---@field range_elongation number? 
+---@field energy_source ElectricEnergySource? Mandatory if `efficiency` is larger than 0. May not be defined if `efficiency` is 0.
+
+---@class LightningPrototype : EntityPrototype
+--- Lightning randomly hits entities on planets with [lightning_properties](prototype:PlanetPrototype::lightning_properties). If a [lightning attractor](prototype:LightningAttractorPrototype) is hit by li...
+---@field graphics_set LightningGraphicsSet? 
+---@field sound Sound? 
+---@field attracted_volume_modifier number? 
+---@field strike_effect Trigger? Effect that is triggered when lightning strikes something that is not a lightning attractor. Triggered before `damage` is applied.
+---@field attractor_hit_effect Trigger? Effect that is triggered when lightning hits a [lightning attractor](prototype:LightningAttractorPrototype). Triggered after the attractor is charged by the lightning hit.
+---@field source_offset Vector? 
+---@field source_variance Vector? 
+---@field damage number? When lightning strikes something that is not a lightning attractor, this damage is applied to the target.
+---@field energy Energy? When lightning hits a [lightning attractor](prototype:LightningAttractorPrototype), this amount of energy is transferred to the lightning attractor.
+---@field time_to_damage number? Must be less than or equal to `effect_duration`.
+---@field effect_duration number 
+
+---@class LinkedBeltPrototype : TransportBeltConnectablePrototype
+--- A belt that can be connected to a belt anywhere else, including on a different surface. The linked belts have to be [connected with console commands](https://wiki.factorio.com/Console#Connect_linked_b...
+---@field structure LinkedBeltStructure? 
+---@field structure_render_layer RenderLayer? 
+---@field allow_clone_connection boolean? 
+---@field allow_blueprint_connection boolean? 
+---@field allow_side_loading boolean? 
+
+---@class LinkedContainerPrototype : EntityWithOwnerPrototype
+--- A container that shares its inventory with containers with the same [link_id](runtime:LuaEntity::link_id), which can be set via the GUI. The link IDs are per prototype and force, so only containers wi...
+---@field inventory_size ItemStackIndex Must be > 0.
+---@field picture Sprite? 
+---@field inventory_type ("normal"|"with_bar"|"with_filters_and_bar"|"with_custom_stack_size"|"with_weight_limit")? Determines the type of inventory that this linked container has. Whether the inventory has a limiter bar, can be filtered (like cargo wagons), uses a custom stack size for contained item stacks (like ...
+---@field inventory_properties InventoryWithCustomStackSizeSpecification? Only used when `inventory_type` is `"with_custom_stack_size"`.
+---@field inventory_weight_limit Weight? Only used when `inventory_type` is `"with_weight_limit"`.
+---@field gui_mode ("all"|"none"|"admins")? Players that can access the GUI to change the link ID.
+---@field circuit_wire_max_distance number? The maximum circuit wire distance for this linked container.
+---@field draw_copper_wires boolean? 
+---@field draw_circuit_wires boolean? 
+---@field circuit_connector CircuitConnectorDefinition? 
+
+---@class Loader1x1Prototype : LoaderPrototype
+--- Continuously loads and unloads machines, as an alternative to inserters. This loader type is identical to [Loader1x2Prototype](prototype:Loader1x2Prototype) with the exception of its hardcoded belt_di...
+
+---@class Loader1x2Prototype : LoaderPrototype
+--- Continuously loads and unloads machines, as an alternative to inserters. This loader type is identical to [Loader1x1Prototype](prototype:Loader1x1Prototype) with the exception of its hardcoded belt_di...
+
+---@class LoaderPrototype : TransportBeltConnectablePrototype
+--- Continuously loads and unloads machines, as an alternative to inserters.
+---@field structure LoaderStructure? 
+---@field filter_count number How many item filters this loader has. Maximum count of filtered items in loader is 5.
+---@field structure_render_layer RenderLayer? 
+---@field circuit_connector_layer RenderLayer? Render layer for all directions of the circuit connectors.
+---@field container_distance number? The distance between the position of this loader and the tile of the loader's container target.
+---@field allow_rail_interaction boolean? Whether this loader can load and unload [RollingStockPrototype](prototype:RollingStockPrototype).
+---@field allow_container_interaction boolean? Whether this loader can load and unload stationary inventories such as containers and crafting machines.
+---@field per_lane_filters boolean? If filters are per lane. Can only be set to true if filter_count is equal to 2.
+---@field max_belt_stack_size number? Loader will not create stacks on belt that are larger than this value. Must be >= 1.
+---@field adjustable_belt_stack_size boolean? Loader belt stack size can be adjusted at runtime. Requires [LoaderPrototype::max_belt_stack_size](prototype:LoaderPrototype::max_belt_stack_size) to be > 1.
+---@field wait_for_full_stack boolean? When set, this loader will ignore items for which there is not enough to create a full belt stack. Relevant only when loader can create belt stacks.
+---@field respect_insert_limits boolean? When set, this loader will respect the same automated insertion limits as inserters do, instead of inserting up to the full ingredient stack capacity.
+---@field belt_length number? How long this loader's belt is. Should be the same as belt_distance, which is hardcoded to `0.5` for [Loader1x2Prototype](prototype:Loader1x2Prototype) and to 0 for [Loader1x1Prototype](prototype:Load...
+---@field energy_source (ElectricEnergySource|HeatEnergySource|FluidEnergySource|VoidEnergySource)? 
+---@field energy_per_item Energy? Energy in Joules. Can't be negative.
+---@field circuit_wire_max_distance number? The maximum circuit wire distance for this entity.
+---@field draw_copper_wires boolean? 
+---@field draw_circuit_wires boolean? 
+---@field circuit_connector table<number, CircuitConnectorDefinition> First the four cardinal directions for `direction_out`, followed by the four directions for `direction_in`.
+
+---@class LocomotivePrototype : RollingStockPrototype
+--- A [locomotive](https://wiki.factorio.com/Locomotive).
+---@field max_power Energy 
+---@field reversing_power_modifier number 
+---@field energy_source BurnerEnergySource|VoidEnergySource 
+---@field front_light LightDefinition? 
+---@field front_light_pictures RollingStockRotatedSlopedGraphics? 
+---@field darkness_to_render_light_animation number? 
+---@field max_snap_to_train_stop_distance number? In tiles. A locomotive will snap to a nearby train stop when the player places it within this distance to the stop.
+
+---@class LogisticContainerPrototype : ContainerPrototype
+--- A generic container, such as a chest, that interacts with the logistics network.
+---@field logistic_mode "active-provider"|"passive-provider"|"requester"|"storage"|"buffer" The way this chest interacts with the logistic network.
+---@field max_logistic_slots number? The number of request slots this logistics container has. Requester-type containers must have > 0 slots and can have a maximum of [UtilityConstants::max_logistic_filter_count](prototype:UtilityConstan...
+---@field trash_inventory_size ItemStackIndex? 
+---@field render_not_in_network_icon boolean? Whether the "no network" icon should be rendered on this entity if the entity is not within a logistics network.
+---@field opened_duration number? 
+---@field animation Animation? Drawn when a robot brings/takes items from this container.
+---@field landing_location_offset Vector? The offset from the center of this container where a robot visually brings/takes items.
+---@field use_exact_mode boolean? Whether logistic robots have to deliver the exact amount of items requested to this logistic container instead of over-delivering (within their cargo size).
+---@field animation_sound Sound? Played when a robot brings/takes items from this container. Only loaded if `animation` is defined.
+
+---@class LogisticRobotPrototype : RobotWithLogisticInterfacePrototype
+--- A [logistic robot](https://wiki.factorio.com/Logistic_robot).
+---@field idle_with_cargo RotatedAnimation? Only the first frame of the animation is drawn. This means that the graphics for the idle state cannot be animated.
+---@field in_motion_with_cargo RotatedAnimation? Only the first frame of the animation is drawn. This means that the graphics for the in_motion state cannot be animated.
+---@field shadow_idle_with_cargo RotatedAnimation? Only the first frame of the animation is drawn. This means that the graphics for the idle state cannot be animated.
+---@field shadow_in_motion_with_cargo RotatedAnimation? Only the first frame of the animation is drawn. This means that the graphics for the in_motion state cannot be animated.
+---@field collision_box BoundingBox? Must have a collision box size of zero.
+
+---@class MapGenPresets
+--- The available map gen presets.
+---@field type "map-gen-presets" 
+---@field name string Name of the map gen presets. Base game uses "default".
+
+---@class MapSettings
+--- The default map settings.
+---@field type "map-settings" 
+---@field name string Name of the map-settings. Base game uses "map-settings".
+---@field pollution PollutionSettings 
+---@field steering SteeringSettings 
+---@field enemy_evolution EnemyEvolutionSettings 
+---@field enemy_expansion EnemyExpansionSettings 
+---@field unit_group UnitGroupSettings 
+---@field path_finder PathFinderSettings 
+---@field max_failed_behavior_count number If a behavior fails this many times, the enemy (or enemy group) is destroyed. This solves biters stuck within their own base.
+---@field difficulty_settings DifficultySettings 
+---@field asteroids AsteroidSettings 
+
+---@class MarketPrototype : EntityWithOwnerPrototype
+--- Offers can be added to a market and they are shown when opening the entity. Offers allow to spend items to get research bonuses or items.
+---@field picture Sprite? 
+---@field allow_access_to_all_forces boolean? Whether all forces are allowed to open this market.
+
+---@class MiningDrillPrototype : EntityWithOwnerPrototype
+--- A mining drill for automatically extracting resources from [resource entities](prototype:ResourceEntityPrototype). This prototype type is used by [burner mining drill](https://wiki.factorio.com/Burner...
+---@field vector_to_place_result Vector The position where any item results are placed, when the mining drill is facing north (default direction). If the drill does not produce any solid items but uses a fluidbox output instead (e.g. pumpja...
+---@field resource_searching_radius number The distance from the center of the mining drill to search for resources in. This is 2.49 for electric mining drills (a 5x5 area) and 0.99 for burner mining drills (a 2x2 area). The drill searches res...
+---@field resource_searching_offset Vector? Offset of the `resource_searching_radius` from the entity center when the mining drill is facing north.
+---@field energy_usage Energy The amount of energy used by the drill while mining. Can't be less than or equal to 0.
+---@field mining_speed number The speed of this drill.
+---@field energy_source EnergySource The energy source of this mining drill.
+---@field resource_categories table<number, ResourceCategoryID> The names of the [ResourceCategory](prototype:ResourceCategory) that can be mined by this drill. For a list of built-in categories, see [here](https://wiki.factorio.com/Data.raw#resource-category). No...
+---@field output_fluid_box FluidBox? 
+---@field input_fluid_box FluidBox? 
+---@field graphics_set MiningDrillGraphicsSet? 
+---@field wet_mining_graphics_set MiningDrillGraphicsSet? 
+---@field perceived_performance PerceivedPerformance? Affects animation speed.
+---@field base_picture Sprite4Way? Used by the [pumpjack](https://wiki.factorio.com/Pumpjack) to have a static 4 way sprite.
+---@field effect_receiver EffectReceiver? 
+---@field module_slots ItemStackIndex? The number of module slots in this machine.
+---@field quality_affects_module_slots boolean? If set, [QualityPrototype::mining_drill_module_slots_bonus](prototype:QualityPrototype::mining_drill_module_slots_bonus) will be added to module slots count.
+---@field allowed_effects EffectTypeLimitation? Sets the [modules](prototype:ModulePrototype) and [beacon](prototype:BeaconPrototype) effects that are allowed to be used on this mining drill.
+---@field allowed_module_categories table<number, ModuleCategoryID> Sets the [module categories](prototype:ModuleCategory) that are allowed to be inserted into this machine.
+---@field radius_visualisation_picture Sprite? The sprite used to show the range of the mining drill.
+---@field circuit_wire_max_distance number? The maximum circuit wire distance for this entity.
+---@field draw_copper_wires boolean? 
+---@field draw_circuit_wires boolean? 
+---@field base_render_layer RenderLayer? 
+---@field resource_drain_rate_percent number? May not be `0` or larger than `100`.
+---@field shuffle_resources_to_mine boolean? 
+---@field drops_full_belt_stacks boolean? 
+---@field uses_force_mining_productivity_bonus boolean? 
+---@field quality_affects_mining_radius boolean? If set, [QualityPrototype::mining_drill_mining_radius_bonus](prototype:QualityPrototype::mining_drill_mining_radius_bonus) will be added to resource_searching_radius.
+---@field moving_sound InterruptibleSound? 
+---@field drilling_sound InterruptibleSound? 
+---@field drilling_sound_animation_start_frame number? 
+---@field drilling_sound_animation_end_frame number? 
+---@field monitor_visualization_tint Color? When this mining drill is connected to the circuit network, the resource that it is reading (either the entire resource patch, or the resource in the mining area of the drill, depending on circuit net...
+---@field circuit_connector (CircuitConnectorDefinition, CircuitConnectorDefinition, CircuitConnectorDefinition, CircuitConnectorDefinition) 
+---@field filter_count number? How many filters this mining drill has. Maximum count of filtered resources in a mining drill is 5.
+
+---@class ModData : Prototype
+--- Block of arbitrary data set by mods in data stage.
+---@field data_type string? Arbitrary string that mods can use to declare type of data. Can be used for mod compatibility when one mod declares block of data that is expected to be discovered by another mod.
+---@field data table<string, AnyBasic> 
+
+---@class ModuleCategory : Prototype
+--- A module category. The built-in categories can be found [here](https://wiki.factorio.com/Data.raw#module-category). See [ModulePrototype::category](prototype:ModulePrototype::category).
+
+---@class ModulePrototype : ItemPrototype
+--- A [module](https://wiki.factorio.com/Module). They are used to affect the capabilities of existing machines, for example by increasing the crafting speed of a [crafting machine](prototype:CraftingMach...
+---@field category ModuleCategoryID Used when upgrading modules: Ctrl + click modules into an entity and it will replace lower tier modules of the same category with higher tier modules.
+---@field tier number Tier of the module inside its category. Used when upgrading modules: Ctrl + click modules into an entity and it will replace lower tier modules with higher tier modules if they have the same category.
+---@field effect Effect The effect of the module on the machine it's inserted in, such as increased pollution.
+---@field requires_beacon_alt_mode boolean? 
+---@field art_style string? Chooses with what art style the module is shown inside [beacons](prototype:BeaconPrototype). See [BeaconModuleVisualizations::art_style](prototype:BeaconModuleVisualizations::art_style). Vanilla uses ...
+---@field beacon_tint BeaconVisualizationTints? 
+
+---@class ModuleTransferAchievementPrototype : AchievementPrototype
+--- This prototype is used for receiving an achievement when the player moves a module with the cursor.
+---@field module ItemID|table<number, ItemID> This will trigger the achievement, if this module is transferred.
+---@field amount number? How many modules need to be transferred.
+---@field limited_to_one_game boolean? If this is false, the player carries over their statistics from this achievement through all their saves.
+
+---@class MouseCursor
+--- Used by [SelectionToolPrototype::mouse_cursor](prototype:SelectionToolPrototype::mouse_cursor).
+---@field type "mouse-cursor" 
+---@field name string Name of the prototype.
+---@field system_cursor ("arrow"|"i-beam"|"crosshair"|"wait-arrow"|"size-all"|"no"|"hand")? Either this or the other three properties have to be present.
+---@field filename FileName? Mandatory if `system_cursor` is not defined.
+---@field hot_pixel_x number? Mandatory if `system_cursor` is not defined.
+---@field hot_pixel_y number? Mandatory if `system_cursor` is not defined.
+
+---@class MovementBonusEquipmentPrototype : EquipmentPrototype
+--- Used by [exoskeleton](https://wiki.factorio.com/Exoskeleton). Increases max speed of characters or acceleration of vehicles if they have this equipment in their grid.
+---@field energy_consumption Energy 
+---@field movement_bonus number Multiplier of the character speed/vehicle acceleration.
+
+---@class NamedNoiseExpression : Prototype
+--- A [NoiseExpression](prototype:NoiseExpression) with a name. The base game uses named noise expressions to specify functions for many map properties to be used in map generation; e.g. the "elevation" e...
+---@field expression NoiseExpression The noise expression itself. This is where most of the noise magic happens.
+---@field local_expressions table<string, NoiseExpression> A map of expression name to expression. Local expressions are meant to store data locally similar to local variables in Lua. Their purpose is to hold noise expressions used multiple times in the named...
+---@field local_functions table<string, NoiseFunction> A map of function name to function. Local functions serve the same purpose as local expressions - they aren't visible outside of the specific prototype and they have access to other local definitions.
+---@field intended_property string? Names the property that this expression is intended to provide a value for, if any. This will make the expression show up as an option in the map generator GUI, unless it is the only expression with t...
+---@field order Order? Used to order alternative expressions in the map generator GUI. For a given property (e.g. 'temperature'), the NamedNoiseExpression with that property's name as its `intended_property` with the lowest...
+
+---@class NamedNoiseFunction : Prototype
+--- Named noise functions are defined in the same way as [NamedNoiseExpression](prototype:NamedNoiseExpression) except that they also have parameters. Named noise functions are available to be used in [No...
+---@field parameters table<number, string> The order of the parameters matters because functions can also be called with positional arguments. A function can't have more than 255 parameters.
+---@field expression NoiseExpression 
+---@field local_expressions table<string, NoiseExpression> A map of expression name to expression. Local expressions are meant to store data locally similar to local variables in Lua. Their purpose is to hold noise expressions used multiple times in the named...
+---@field local_functions table<string, NoiseFunction> A map of function name to function. Local functions serve the same purpose as local expressions - they aren't visible outside of the specific prototype and they have access to other local definitions.
+
+---@class NightVisionEquipmentPrototype : EquipmentPrototype
+--- Used by [nightvision](https://wiki.factorio.com/Nightvision).
+---@field energy_input Energy 
+---@field color_lookup DaytimeColorLookupTable 
+---@field darkness_to_turn_on number? Must be >= 0 and <= 1.
+---@field activate_sound Sound? 
+---@field deactivate_sound Sound? 
+
+---@class OffshorePumpPrototype : EntityWithOwnerPrototype
+--- An [offshore pump](https://wiki.factorio.com/Offshore_pump).
+---@field fluid_box FluidBox 
+---@field pumping_speed FluidAmount How many units of fluid are produced per tick. Must be > 0.
+---@field fluid_source_offset Vector 
+---@field perceived_performance PerceivedPerformance? Affects animation speed.
+---@field graphics_set OffshorePumpGraphicsSet? 
+---@field energy_source EnergySource Defines how the offshore pump is powered. When using an electric energy source and `drain` is not specified, it will be set to `energy_usage ÷ 30` automatically.
+---@field energy_usage Energy Sets how much energy this offshore pump consumes. Energy usage has to be positive.
+---@field remove_on_tile_collision boolean? 
+---@field always_draw_fluid boolean? If false, the offshore pump will not show fluid present (visually) before there is an output connected. The pump will also animate yet not show fluid when the fluid is 100% extracted (e.g. such as wit...
+---@field circuit_wire_max_distance number? The maximum circuit wire distance for this entity.
+---@field draw_copper_wires boolean? 
+---@field draw_circuit_wires boolean? 
+---@field circuit_connector (CircuitConnectorDefinition, CircuitConnectorDefinition, CircuitConnectorDefinition, CircuitConnectorDefinition) 
+
+---@class ParticlePrototype : Prototype
+--- An entity with a limited lifetime that can use trigger effects.
+---@field pictures AnimationVariations? Picture variation count and individual frame count must be equal to shadow variation count.
+---@field life_time number Can't be 1.
+---@field shadows AnimationVariations? Shadow variation variation count and individual frame count must be equal to picture variation count.
+---@field draw_shadow_when_on_ground boolean? 
+---@field regular_trigger_effect TriggerEffect? 
+---@field ended_in_water_trigger_effect TriggerEffect? 
+---@field ended_on_ground_trigger_effect TriggerEffect? 
+---@field render_layer RenderLayer? 
+---@field render_layer_when_on_ground RenderLayer? 
+---@field regular_trigger_effect_frequency number? Can't be 1.
+---@field movement_modifier_when_on_ground number? 
+---@field movement_modifier number? 
+---@field vertical_acceleration number? Has to be >= -0.01 and <= 0.01.
+---@field mining_particle_frame_speed number? 
+---@field fade_away_duration number? Defaults to `life_time` / 5, but at most 60. If this is 0, it is silently changed to 1.
+
+---@class ParticleSourcePrototype : EntityPrototype
+--- Creates particles.
+---@field time_to_live number 
+---@field time_before_start number 
+---@field height number 
+---@field vertical_speed number 
+---@field horizontal_speed number 
+---@field particle ParticleID? Mandatory if `smoke` is not defined.
+---@field smoke table<number, SmokeSource> Mandatory if `particle` is not defined.
+---@field time_to_live_deviation number? 
+---@field time_before_start_deviation number? 
+---@field height_deviation number? 
+---@field vertical_speed_deviation number? 
+---@field horizontal_speed_deviation number? 
+
+---@class PipePrototype : EntityWithOwnerPrototype
+--- An entity to transport fluids over a distance and between machines.
+---@field fluid_box FluidBox The area of the entity where fluid/gas inputs, and outputs.
+---@field horizontal_window_bounding_box BoundingBox 
+---@field vertical_window_bounding_box BoundingBox 
+---@field pictures PipePictures? All graphics for this pipe.
+
+---@class PipeToGroundPrototype : EntityWithOwnerPrototype
+--- A [pipe to ground](https://wiki.factorio.com/Pipe_to_ground).
+---@field fluid_box FluidBox 
+---@field pictures Sprite4Way? 
+---@field frozen_patch Sprite4Way? 
+---@field visualization Sprite4Way? 
+---@field disabled_visualization Sprite4Way? 
+---@field draw_fluid_icon_override boolean? Causes fluid icon to always be drawn, ignoring the usual pair requirement.
+
+---@class PlaceEquipmentAchievementPrototype : AchievementPrototype
+---@field armor ItemID 
+---@field limit_quality QualityID 
+---@field limit_equip_quality QualityID 
+---@field amount number? 
+---@field limited_to_one_game boolean? If this is false, the player carries over their statistics from this achievement through all their saves.
+
+---@class PlanetPrototype : SpaceLocationPrototype
+---@field map_seed_offset number? 
+---@field entities_require_heating boolean? 
+---@field pollutant_type AirbornePollutantID? 
+---@field persistent_ambient_sounds PersistentWorldAmbientSoundsDefinition? 
+---@field surface_render_parameters SurfaceRenderParameters? 
+---@field player_effects Trigger? 
+---@field ticks_between_player_effects MapTick? 
+---@field map_gen_settings PlanetPrototypeMapGenSettings? 
+---@field surface_properties table<SurfacePropertyID, number> 
+---@field lightning_properties LightningProperties? 
+
+---@class PlantPrototype : TreePrototype
+---@field growth_ticks MapTick Must be positive.
+---@field harvest_emissions table<AirbornePollutantID, number> The burst of pollution to emit when the plant is harvested.
+---@field agricultural_tower_tint RecipeTints? 
+
+---@class PlayerDamagedAchievementPrototype : AchievementPrototype
+--- This prototype is used for receiving an achievement when the player receives damage.
+---@field minimum_damage number This will trigger the achievement, if the amount of damage taken by the dealer, is more than this.
+---@field should_survive boolean This sets the achievement to only trigger, if you survive the minimum amount of damage. If you don't need to survive, false.
+---@field type_of_dealer string? This will trigger the achievement, if the player takes damage from this specific entity type.
+
+---@class PlayerPortPrototype : EntityWithOwnerPrototype
+--- Deprecated in 2.0.
+
+---@class PowerSwitchPrototype : EntityWithOwnerPrototype
+--- A [power switch](https://wiki.factorio.com/Power_switch).
+---@field power_on_animation Animation? 
+---@field overlay_start Animation? 
+---@field overlay_loop Animation? 
+---@field led_on Sprite? 
+---@field led_off Sprite? 
+---@field frozen_patch Sprite? 
+---@field overlay_start_delay number 
+---@field circuit_wire_connection_point WireConnectionPoint 
+---@field left_wire_connection_point WireConnectionPoint 
+---@field right_wire_connection_point WireConnectionPoint 
+---@field wire_max_distance number? 
+---@field draw_copper_wires boolean? 
+---@field draw_circuit_wires boolean? 
+
+---@class ProcessionLayerInheritanceGroup : Prototype
+--- Helps [ProcessionLayers](prototype:ProcessionLayer) pass properties between subsequent transitions if they belong to the same group.
+---@field intermezzo_application TransitionApplication? 
+---@field arrival_application TransitionApplication? 
+
+---@class ProcessionPrototype : Prototype
+--- Describes the duration and visuals of a departure, arrival or an intermezzo while traveling between surfaces. Usually provided inside of a [ProcessionSet](prototype:ProcessionSet).
+---@field timeline ProcessionTimeline Used when leaving or arriving to a station.
+---@field ground_timeline ProcessionTimeline? Used alternatively when landing to ground.
+---@field usage "departure"|"arrival"|"intermezzo" Arrival and Departure are to be referenced by name. All intermezzos are collected during loading and filled in by `procession_style`.
+---@field procession_style number|table<number, number> Indexes used to match transitions from different surfaces together. Only a single intermezzo of a given procession_style may exist.
+
+---@class ProduceAchievementPrototype : AchievementPrototype
+--- This prototype is used for receiving an achievement when the player produces more than the specified amount of items.
+---@field amount MaterialAmountType This will set the amount of items or fluids needed to craft, for the player to complete the achievement.
+---@field limited_to_one_game boolean If this is false, the player carries over their statistics from this achievement through all their saves.
+---@field item_product ItemIDFilter? Mandatory if `fluid_product` is not defined. This will tell the achievement what item the player needs to craft, to get the achievement.
+---@field fluid_product FluidID? Mandatory if `item_product` is not defined. This will tell the achievement what fluid the player needs to craft, to get the achievement.
+
+---@class ProducePerHourAchievementPrototype : AchievementPrototype
+--- This prototype is used for receiving an achievement when the player crafts a specified item a certain amount, in an hour.
+---@field amount MaterialAmountType This is how much the player has to craft in an hour, to receive the achievement.
+---@field item_product ItemIDFilter? Mandatory if `fluid_product` is not defined. This will tell the achievement what item the player needs to craft, to get the achievement.
+---@field fluid_product FluidID? Mandatory if `item_product` is not defined. This will tell the achievement what fluid the player needs to craft, to get the achievement.
+
+---@class ProgrammableSpeakerPrototype : EntityWithOwnerPrototype
+--- A [programmable speaker](https://wiki.factorio.com/Programmable_speaker).
+---@field energy_source ElectricEnergySource|VoidEnergySource 
+---@field energy_usage_per_tick Energy 
+---@field sprite Sprite? 
+---@field maximum_polyphony number 
+---@field instruments table<number, ProgrammableSpeakerInstrument> 
+---@field audible_distance_modifier number? 
+---@field circuit_wire_max_distance number? 
+---@field draw_copper_wires boolean? 
+---@field draw_circuit_wires boolean? 
+---@field circuit_connector CircuitConnectorDefinition? 
+
+---@class ProjectilePrototype : EntityPrototype
+--- Entity with limited lifetime that can hit other entities and has triggers when this happens.
+---@field acceleration number Must be != 0 if `turning_speed_increases_exponentially_with_projectile_speed` is true.
+---@field animation RotatedAnimationVariations? 
+---@field rotatable boolean? Whether the animation of the projectile is rotated to match the direction of travel.
+---@field enable_drawing_with_mask boolean? 
+---@field direction_only boolean? Setting this to true can be used to disable projectile homing behaviour.
+---@field hit_at_collision_position boolean? When true the entity is hit at the position on its collision box the projectile first collides with. When false the entity is hit at its own position.
+---@field force_condition ForceCondition? 
+---@field piercing_damage number? Whenever an entity is hit by the projectile, this number gets reduced by the health of the entity. If the number is then below 0, the `final_action` is applied and the projectile destroyed. Otherwise,...
+---@field max_speed number? Must be greater than or equal to 0.
+---@field turn_speed number? Must be greater than or equal to 0.
+---@field speed_modifier Vector? 
+---@field height number? 
+---@field action Trigger? Executed when the projectile hits something.
+---@field final_action Trigger? Executed when the projectile hits something, after `action` and only if the entity that was hit was destroyed. The projectile is destroyed right after the final_action.
+---@field light LightDefinition? 
+---@field smoke table<number, SmokeSource> 
+---@field hit_collision_mask CollisionMaskConnector? Defaults to the mask from [UtilityConstants::default_collision_masks](prototype:UtilityConstants::default_collision_masks) when indexed by `"projectile/hit"`.
+---@field turning_speed_increases_exponentially_with_projectile_speed boolean? 
+---@field shadow RotatedAnimationVariations? 
+
+---@class Prototype : PrototypeBase
+---@field factoriopedia_alternative string? The ID type corresponding to the prototype that inherits from this. For example, if this is an [EntityPrototype](prototype:EntityPrototype), this property's type is [EntityID](prototype:EntityID).
+---@field custom_tooltip_fields table<number, CustomTooltipField> Allows to add extra description items to the tooltip and Factoriopedia.
+
+---@class PrototypeBase
+--- The abstract base for prototypes. PrototypeBase defines the common features of prototypes, such as localization and order.
+---@field type string Specifies the kind of prototype this is. For a list of all possible types, see the [prototype overview](prototype:prototypes).
+---@field name string Unique textual identification of the prototype. May only contain alphanumeric characters, dashes and underscores. May not exceed a length of 200 characters. For a list of all names used in vanilla, se...
+---@field order Order? Used to order prototypes in inventory, recipes and GUIs. May not exceed a length of 200 characters.
+---@field localised_name LocalisedString? Overwrites the name set in the [locale file](https://wiki.factorio.com/Tutorial:Localisation). Can be used to easily set a procedurally-generated name because the LocalisedString format allows to inse...
+---@field localised_description LocalisedString? Overwrites the description set in the [locale file](https://wiki.factorio.com/Tutorial:Localisation). The description is usually shown in the tooltip of the prototype.
+---@field factoriopedia_description LocalisedString? Provides additional description used in factoriopedia.
+---@field subgroup ItemSubGroupID? The name of an [ItemSubGroup](prototype:ItemSubGroup).
+---@field hidden boolean? 
+---@field hidden_in_factoriopedia boolean? 
+---@field parameter boolean? Whether the prototype is a special type which can be used to parametrize blueprints and doesn't have other function.
+---@field factoriopedia_simulation SimulationDefinition? The simulation shown when looking at this prototype in the Factoriopedia GUI.
+
+---@class ProxyContainerPrototype : EntityWithOwnerPrototype
+--- A container that must be set to point at other entity and inventory index so it can forward all inventory interactions to the other entity.
+---@field picture Sprite? 
+---@field draw_inventory_content boolean? If the content of the inventory should be rendered in alt mode.
+---@field circuit_wire_max_distance number? The maximum circuit wire distance for this entity.
+---@field draw_copper_wires boolean? 
+---@field draw_circuit_wires boolean? 
+---@field circuit_connector CircuitConnectorDefinition? 
+
+---@class PumpPrototype : EntityWithOwnerPrototype
+--- The pump is used to transfer fluids between tanks, fluid wagons and pipes.
+---@field fluid_box FluidBox The area of the entity where fluid travels.
+---@field energy_source EnergySource The type of energy the pump uses.
+---@field energy_usage Energy The amount of energy the pump uses.
+---@field pumping_speed FluidAmount The amount of fluid this pump transfers per tick.
+---@field animations Animation4Way? The animation for the pump.
+---@field fluid_wagon_connector_speed number? 
+---@field fluid_wagon_connector_alignment_tolerance number? 
+---@field fluid_wagon_connector_frame_count number? 
+---@field flow_scaling boolean? When true, pump will reduce pumping speed based on fullness of the input fluid segment.
+---@field fluid_animation Animation4Way? 
+---@field glass_pictures Sprite4Way? 
+---@field frozen_patch Sprite4Way? 
+---@field circuit_wire_max_distance number? 
+---@field draw_copper_wires boolean? 
+---@field draw_circuit_wires boolean? 
+---@field circuit_connector (CircuitConnectorDefinition, CircuitConnectorDefinition, CircuitConnectorDefinition, CircuitConnectorDefinition) 
+---@field fluid_wagon_connector_graphics FluidWagonConnectorGraphics? 
+
+---@class QualityPrototype : Prototype
+--- One quality step. Its effects are specified by the level and the various multiplier and bonus properties. Properties ending in `_multiplier` are applied multiplicatively to their base property, proper...
+---@field draw_sprite_by_default boolean? 
+---@field color Color 
+---@field level number Requires Space Age to use level greater than `0`.
+---@field next QualityID? 
+---@field next_probability number? The quality [effect of the module](prototype:ModulePrototype::effect) is multiplied by this. For example, if a module's quality effect is 0.2 and the current quality's next_probability is 0.1, then th...
+---@field icons table<number, IconData> Can't be an empty array.
+---@field icon FileName? Path to the icon file. Only loaded, and mandatory if `icons` is not defined.
+---@field icon_size SpriteSizeType? The size of the square icon, in pixels. E.g. `32` for a 32px by 32px icon. Must be larger than `0`. Only loaded if `icons` is not defined.
+---@field beacon_power_usage_multiplier number? Must be >= 0.
+---@field mining_drill_resource_drain_multiplier number? Must be in range `[0, 1]`.
+---@field science_pack_drain_multiplier number? Must be in range `[0, 1]`. Only affects labs with [LabPrototype::uses_quality_drain_modifier](prototype:LabPrototype::uses_quality_drain_modifier) set.
+---@field name string Unique textual identification of the prototype. May only contain alphanumeric characters, dashes and underscores. May not exceed a length of 200 characters. Requires Space Age to create prototypes wit...
+---@field default_multiplier number? Must be >= 0.01.
+---@field inserter_speed_multiplier number? Must be >= 0.01.
+---@field fluid_wagon_capacity_multiplier number? Must be >= 0.01. Only affects fluid wagons with [FluidWagonPrototype::quality_affects_capacity](prototype:FluidWagonPrototype::quality_affects_capacity) set.
+---@field inventory_size_multiplier number? Must be >= 0.01.
+---@field lab_research_speed_multiplier number? Must be >= 0.01.
+---@field crafting_machine_speed_multiplier number? Must be >= 0.01. Will be ignored by crafting machines with [CraftingMachinePrototype::crafting_speed_quality_multiplier](prototype:CraftingMachinePrototype::crafting_speed_quality_multiplier) set.
+---@field crafting_machine_energy_usage_multiplier number? Must be >= 0.01. Only affects crafting machines with [CraftingMachinePrototype::quality_affects_energy_usage](prototype:CraftingMachinePrototype::quality_affects_energy_usage) set. Will be ignored by ...
+---@field logistic_cell_charging_energy_multiplier number? Must be >= 0.01.
+---@field tool_durability_multiplier number? Must be >= 0.01. Affects the durability of [tool items](prototype:ToolPrototype) like science packs, repair tools and armor.
+---@field accumulator_capacity_multiplier number? Must be >= 0.01.
+---@field flying_robot_max_energy_multiplier number? Must be >= 0.01.
+---@field range_multiplier number? Must be within `[1, 3]`. Affects the range of [attack parameters](prototype:AttackParameters), e.g. those used by combat robots, units, guns and turrets.
+---@field asteroid_collector_collection_radius_bonus number? Must be >= 0. Performance warning: the navigation has to pre-calculate ranges for the highest tier collector possible, so you should keep this collection radius within reasonable values.
+---@field equipment_grid_width_bonus number? 
+---@field equipment_grid_height_bonus number? 
+---@field electric_pole_wire_reach_bonus number? Must be >= 0.
+---@field electric_pole_supply_area_distance_bonus number? Must be >= 0.
+---@field beacon_supply_area_distance_bonus number? Only affects beacons with [BeaconPrototype::quality_affects_supply_area_distance](prototype:BeaconPrototype::quality_affects_supply_area_distance) set. Must be >= 0 and <= 64.
+---@field mining_drill_mining_radius_bonus number? Only affects mining drills with [MiningDrillPrototype::quality_affects_mining_radius](prototype:MiningDrillPrototype::quality_affects_mining_radius) set. Must be >= 0.
+---@field logistic_cell_charging_station_count_bonus number? Only affects roboports with [RoboportPrototype::charging_station_count_affected_by_quality](prototype:RoboportPrototype::charging_station_count_affected_by_quality) set. Only affects roboport equipmen...
+---@field beacon_module_slots_bonus ItemStackIndex? Only affects beacons with [BeaconPrototype::quality_affects_module_slots](prototype:BeaconPrototype::quality_affects_module_slots) set.
+---@field crafting_machine_module_slots_bonus ItemStackIndex? Only affects crafting machines with [CraftingMachinePrototype::quality_affects_module_slots](prototype:CraftingMachinePrototype::quality_affects_module_slots) set. Will be ignored by crafting machines...
+---@field mining_drill_module_slots_bonus ItemStackIndex? Only affects mining drills with [MiningDrillPrototype::quality_affects_module_slots](prototype:MiningDrillPrototype::quality_affects_module_slots) set.
+---@field lab_module_slots_bonus ItemStackIndex? Only affects labs with [LabPrototype::quality_affects_module_slots](prototype:LabPrototype::quality_affects_module_slots) set.
+
+---@class RadarPrototype : EntityWithOwnerPrototype
+--- A [radar](https://wiki.factorio.com/Radar).
+---@field energy_usage Energy The amount of energy this radar uses.
+---@field energy_per_sector Energy The amount of energy it takes to scan a sector. This value doesn't have any effect on nearby scanning.
+---@field energy_per_nearby_scan Energy The amount of energy the radar has to consume for nearby scan to be performed. This value doesn't have any effect on sector scanning. Performance warning: nearby scan causes re-charting of many chunks...
+---@field energy_source EnergySource The energy source for this radar.
+---@field pictures RotatedSprite? 
+---@field frozen_patch Sprite? 
+---@field max_distance_of_sector_revealed number The radius of the area this radar can chart, in chunks.
+---@field max_distance_of_nearby_sector_revealed number The radius of the area constantly revealed by this radar, in chunks.
+---@field circuit_wire_max_distance number? The maximum circuit wire distance for this entity.
+---@field draw_copper_wires boolean? 
+---@field draw_circuit_wires boolean? 
+---@field circuit_connector CircuitConnectorDefinition? 
+---@field radius_minimap_visualisation_color Color? 
+---@field rotation_speed number? 
+---@field connects_to_other_radars boolean? If set to true, radars on the same surface will connect to other radars on the same surface using hidden wires with [radar](runtime:defines.wire_origin.radars) origin.
+---@field reset_orientation_when_frozen boolean? 
+---@field energy_fraction_to_connect number? Must be between 0 and 1. Must be larger than or equal to `energy_fraction_to_disconnect`.
+---@field energy_fraction_to_disconnect number? Must be between 0 and 1. Must be less than or equal to `energy_fraction_to_connect`.
+---@field is_military_target boolean? Whether this prototype should be a high priority target for enemy forces. See [Military units and structures](https://wiki.factorio.com/Military_units_and_structures).
+
+---@class RailChainSignalPrototype : RailSignalBasePrototype
+--- A [rail chain signal](https://wiki.factorio.com/Rail_chain_signal).
+
+---@class RailPlannerPrototype : ItemPrototype
+--- A [rail planner](https://wiki.factorio.com/Rail_planner).
+---@field rails table<number, EntityID> May not be an empty array. Entities must be rails and their first item-to-place must be this item.
+---@field support EntityID? Name of a rail support.
+---@field manual_length_limit number? 
+
+---@class RailPrototype : EntityWithOwnerPrototype
+--- The abstract base of all rail prototypes.
+---@field walking_sound Sound? Sound played when a character walks over this rail.
+---@field pictures RailPictureSet 
+---@field fence_pictures RailFenceGraphicsSet? 
+---@field extra_planner_penalty number? 
+---@field extra_planner_goal_penalty number? 
+---@field forced_fence_segment_count number? Must be 0, 2 or 4. Can't be non-zero if `fence_pictures` is defined.
+---@field ending_shifts table<number, Vector> 
+---@field deconstruction_marker_positions table<number, Vector> 
+---@field removes_soft_decoratives boolean? 
+---@field build_grid_size 2 Has to be 2 for 2x2 grid.
+---@field selection_box BoundingBox? The rail [selection_boxes](prototype:EntityPrototype::selection_box) are automatically calculated from the collision boxes, which are hardcoded. So effectively the selection boxes also hardcoded.
+
+---@class RailRampPrototype : RailPrototype
+--- A rail ramp.
+---@field support_range number? Must be lower than 500 and at least 1.
+---@field collision_mask_allow_on_deep_oil_ocean CollisionMaskConnector? Defaults to the mask from [UtilityConstants::default_collision_masks](prototype:UtilityConstants::default_collision_masks) when indexed by `"rail-ramp/allow_on_deep_oil_ocean"`.
+---@field collision_box BoundingBox? The [collision_box](prototype:EntityPrototype::collision_box) of straight rail is hardcoded to `{{-1.6, -7.6}, {1.6, 7.6}}`.
+---@field name string Unique textual identification of the prototype. May only contain alphanumeric characters, dashes and underscores. May not exceed a length of 200 characters. Requires Space Age to create prototypes wit...
+
+---@class RailRemnantsPrototype : CorpsePrototype
+--- Used for rail corpses.
+---@field pictures RailPictureSet 
+---@field related_rail EntityID 
+---@field secondary_collision_box BoundingBox? 
+---@field build_grid_size 2 Has to be 2 for 2x2 grid.
+---@field collision_box BoundingBox? "Rail remnant entities must have a non-zero [collision_box](prototype:EntityPrototype::collision_box) defined.
+
+---@class RailSignalBasePrototype : EntityWithOwnerPrototype
+--- The abstract base entity for both rail signals.
+---@field ground_picture_set RailSignalPictureSet 
+---@field elevated_picture_set RailSignalPictureSet 
+---@field circuit_wire_max_distance number? The maximum circuit wire distance for this entity.
+---@field draw_copper_wires boolean? 
+---@field draw_circuit_wires boolean? 
+---@field default_red_output_signal SignalIDConnector? 
+---@field default_orange_output_signal SignalIDConnector? 
+---@field default_green_output_signal SignalIDConnector? 
+---@field default_blue_output_signal SignalIDConnector? 
+---@field elevated_collision_mask CollisionMaskConnector? Defaults to the mask from [UtilityConstants::default_collision_masks](prototype:UtilityConstants::default_collision_masks) when indexed by `type .. "/elevated"`.
+---@field elevated_selection_priority number? 
+---@field collision_box BoundingBox? The [collision_box](prototype:EntityPrototype::collision_box) of rail signals is hardcoded to `{{-0.2, -0.2}, {0.2, 0.2}}`.
+---@field flags EntityPrototypeFlags? The "placeable-off-grid" flag will be ignored for rail signals.
+
+---@class RailSignalPrototype : RailSignalBasePrototype
+--- A [rail signal](https://wiki.factorio.com/Rail_signal).
+
+---@class RailSupportPrototype : EntityWithOwnerPrototype
+---@field graphics_set RailSupportGraphicsSet 
+---@field support_range number? Must be lower than 500 and at least 1.
+---@field not_buildable_if_no_rails boolean? 
+---@field snap_to_spots_distance number? 
+---@field collision_mask_allow_on_deep_oil_ocean CollisionMaskConnector? Defaults to the mask from [UtilityConstants::default_collision_masks](prototype:UtilityConstants::default_collision_masks) when indexed by `"rail-support/allow_on_deep_oil_ocean"`.
+---@field elevated_selection_boxes table<number, BoundingBox> Array must contain 8 items.
+---@field build_grid_size 2 Has to be 2 for 2x2 grid.
+---@field name string Unique textual identification of the prototype. May only contain alphanumeric characters, dashes and underscores. May not exceed a length of 200 characters. Requires Space Age to create prototypes wit...
+
+---@class ReactorPrototype : EntityWithOwnerPrototype
+--- A [reactor](https://wiki.factorio.com/Reactor).
+---@field working_light_picture Animation? 
+---@field heat_buffer HeatBuffer The energy output as heat.
+---@field heating_radius number? Must be >= 0.
+---@field energy_source EnergySource May not be a heat energy source. The input energy source, in vanilla it is a burner energy source.
+---@field consumption Energy How much energy this reactor can consume (from the input energy source) and then output as heat.
+---@field connection_patches_connected SpriteVariations? If defined, number of variations must be at least equal to count of [connections](prototype:HeatBuffer::connections) defined in `heat_buffer`. Each variation represents connected heat buffer connectio...
+---@field connection_patches_disconnected SpriteVariations? If defined, number of variations must be at least equal to count of [connections](prototype:HeatBuffer::connections) defined in `heat_buffer`. Each variation represents unconnected heat buffer connect...
+---@field heat_connection_patches_connected SpriteVariations? If defined, number of variations must be at least equal to count of [connections](prototype:HeatBuffer::connections) defined in `heat_buffer`. When reactor is heated, corresponding variations are draw...
+---@field heat_connection_patches_disconnected SpriteVariations? If defined, number of variations must be at least equal to count of [connections](prototype:HeatBuffer::connections) defined in `heat_buffer`. When reactor is heated, corresponding variations are draw...
+---@field lower_layer_picture Sprite? 
+---@field heat_lower_layer_picture Sprite? 
+---@field picture Sprite? 
+---@field light LightDefinition? 
+---@field meltdown_action Trigger? The action is triggered when the reactor dies (is destroyed) at over 90% of max temperature.
+---@field neighbour_bonus number? 
+---@field scale_energy_usage boolean? When this is true, the reactor will stop consuming fuel/energy when the temperature has reached the maximum.
+---@field use_fuel_glow_color boolean? Whether the reactor should use [fuel_glow_color](prototype:ItemPrototype::fuel_glow_color) from the fuel item prototype as light color and tint for `working_light_picture`. [Forum post.](https://forum...
+---@field default_fuel_glow_color Color? When `use_fuel_glow_color` is true, this is the color used as `working_light_picture` tint for fuels that don't have glow color defined.
+---@field circuit_wire_max_distance number? The maximum circuit wire distance for this entity.
+---@field draw_copper_wires boolean? 
+---@field draw_circuit_wires boolean? 
+---@field circuit_connector CircuitConnectorDefinition? 
+---@field default_temperature_signal SignalIDConnector? 
+
+---@class RecipeCategory : Prototype
+--- A recipe category. The built-in categories can be found [here](https://wiki.factorio.com/Data.raw#recipe-category). See [RecipePrototype::category](prototype:RecipePrototype::category). Recipe categor...
+
+---@class RecipePrototype : Prototype
+--- A recipe. It can be a crafting recipe, a smelting recipe, or a custom type of recipe, see [RecipeCategory](prototype:RecipeCategory).
+---@field category RecipeCategoryID? The [category](prototype:RecipeCategory) of this recipe. Controls which machines can craft this recipe. The built-in categories can be found [here](https://wiki.factorio.com/Data.raw#recipe-category)....
+---@field additional_categories table<number, RecipeCategoryID> 
+---@field crafting_machine_tint RecipeTints? Used by [WorkingVisualisations::working_visualisations](prototype:WorkingVisualisations::working_visualisations) to tint certain layers with the recipe color. [WorkingVisualisation::apply_recipe_tint]...
+---@field icons table<number, IconData> Can't be an empty array.
+---@field icon FileName? If given, this determines the recipe's icon. Otherwise, the icon of `main_product` or the singular product is used. Only loaded if `icons` is not defined. Mandatory if `icons` is not defined for a rec...
+---@field icon_size SpriteSizeType? The size of the square icon, in pixels. E.g. `32` for a 32px by 32px icon. Must be larger than `0`. Only loaded if `icons` is not defined.
+---@field ingredients table<number, IngredientPrototype> A table containing ingredient names and amounts. Can also contain information about fluid temperature and whether some of the amount is ignored by production statistics. The maximum ingredient amount ...
+---@field results table<number, ProductPrototype> A table containing result names and amounts. Products also contain information such as fluid temperature, probability of results and whether some of the amount is ignored by productivity. Can be set t...
+---@field main_product string? For recipes with one or more products: Subgroup, localised_name and icon default to the values of the singular/main product, but can be overwritten by the recipe. Setting the main_product to an empty ...
+---@field energy_required number? The amount of time it takes to make this recipe. Must be `> 0.001`. Equals the number of seconds it takes to craft at crafting speed `1`.
+---@field emissions_multiplier number? 
+---@field maximum_productivity number? Must be >= 0.
+---@field requester_paste_multiplier number? 
+---@field overload_multiplier number? Used to determine how many extra items are put into an assembling machine before it's considered "full enough". See [insertion limits](https://wiki.factorio.com/Inserters#Insertion_limits). If set to ...
+---@field allow_inserter_overload boolean? Whether the recipe is allowed to have the extra inserter overload bonus applied (4 * stack inserter stack size).
+---@field enabled boolean? This can be `false` to disable the recipe at the start of the game, or `true` to leave it enabled. If a recipe is unlocked via technology, this should be set to `false`.
+---@field hide_from_stats boolean? Hides the recipe from item/fluid production statistics.
+---@field hide_from_player_crafting boolean? Hides the recipe from the player's crafting screen. The recipe will still show up for selection in machines.
+---@field hide_from_bonus_gui boolean? 
+---@field allow_decomposition boolean? Whether this recipe is allowed to be broken down for the recipe tooltip "Total raw" calculations.
+---@field allow_as_intermediate boolean? Whether the recipe can be used as an intermediate recipe in hand-crafting.
+---@field allow_intermediates boolean? Whether the recipe is allowed to use intermediate recipes when hand-crafting.
+---@field always_show_made_in boolean? Whether the "Made in: <Machine>" part of the tool-tip should always be present, and not only when the recipe can't be hand-crafted.
+---@field show_amount_in_title boolean? Whether the recipe name should have the product amount in front of it. E.g. "2x Transport belt".
+---@field always_show_products boolean? Whether the products are always shown in the recipe tooltip.
+---@field unlock_results boolean? Whether enabling this recipe unlocks its item products to show in selection lists (item filters, logistic requests, etc.).
+---@field preserve_products_in_machine_output boolean? 
+---@field result_is_always_fresh boolean? When set to true, the recipe will always produce fresh (non-spoiled) item even when the ingredients are spoiled.
+---@field reset_freshness_on_craft boolean? When set to true, if the recipe successfully finishes crafting without spoiling, the result is produced fresh (non-spoiled).
+---@field allow_consumption_message LocalisedString? 
+---@field allow_speed_message LocalisedString? 
+---@field allow_productivity_message LocalisedString? 
+---@field allow_pollution_message LocalisedString? 
+---@field allow_quality_message LocalisedString? 
+---@field surface_conditions table<number, SurfaceCondition> 
+---@field hide_from_signal_gui boolean? If left unset, this property will be determined automatically: If the recipe is not `hidden`, and no item, fluid, or virtual signal has the same icon as this recipe, this property will be set to `fals...
+---@field allow_consumption boolean? 
+---@field allow_speed boolean? 
+---@field allow_productivity boolean? 
+---@field allow_pollution boolean? 
+---@field allow_quality boolean? 
+---@field allowed_module_categories table<number, ModuleCategoryID> Sets the [module categories](prototype:ModuleCategory) that are allowed to be used with this recipe.
+---@field alternative_unlock_methods table<number, TechnologyID> Additional technologies to list under "Unlocked by" on a recipe's Factoriopedia page.
+---@field auto_recycle boolean? Whether the recipe should be included in the recycling recipes automatically generated by the quality mod. This property is not read by the game engine itself, but the quality mod's recycling.lua file...
+---@field hidden boolean? Hides the recipe from crafting menus and other recipe selection lists.
+
+---@class RemoteControllerPrototype
+--- Properties of the remote controller.
+---@field type "remote-controller" 
+---@field name string Name of the remote controller. Base game uses "default".
+---@field movement_speed number Must be >= 0.34375.
+
+---@class RepairToolPrototype : ToolPrototype
+--- A [repair pack](https://wiki.factorio.com/Repair_pack). Using the tool decreases durability to restore entity health.
+---@field speed number Entity health repaired per used [ToolPrototype::durability](prototype:ToolPrototype::durability). E.g. a repair tool with 5 durability and a repair speed of 2 will restore 10 health. This is then mult...
+
+---@class ResearchAchievementPrototype : AchievementPrototype
+--- This prototype is used for receiving an achievement when the player completes a specific research.
+---@field technology TechnologyID? Mandatory if `research_all` is not defined. Researching this technology will trigger the achievement.
+---@field research_all boolean? Mandatory if `technology` is not defined. This will only trigger if the player has learned every research in the game.
+
+---@class ResearchWithSciencePackAchievementPrototype : AchievementPrototype
+---@field science_pack ItemID 
+---@field amount number? 
+
+---@class ResourceCategory : Prototype
+--- A resource category. The built-in categories can be found [here](https://wiki.factorio.com/Data.raw#resource-category). See [ResourceEntityPrototype::category](prototype:ResourceEntityPrototype::categ...
+
+---@class ResourceEntityPrototype : EntityPrototype
+--- A mineable/gatherable entity.
+---@field stages AnimationVariations? Entity's graphics, using a graphic sheet, with variation and depletion. At least one stage must be defined. When using [AnimationVariations::sheet](prototype:AnimationVariations::sheet), `frame_count`...
+---@field stage_counts table<number, number> Number of stages the animation has.
+---@field infinite boolean? If the ore is infinitely minable, or if it will eventually run out of resource.
+---@field highlight boolean? If the resource should be highlighted when holding a mining drill that can mine it (holding a pumpjack highlights crude-oil in the base game).
+---@field randomize_visual_position boolean? Whether there should be a slight offset to graphics of the resource. Used to make patches a little less uniform in appearance.
+---@field map_grid boolean? Whether the resource should have a grid pattern on the map instead of a solid map color.
+---@field draw_stateless_visualisation_under_building boolean? 
+---@field minimum number? Must be not 0 when `infinite = true`.
+---@field normal number? Must be not 0 when `infinite = true`.
+---@field infinite_depletion_amount number? Every time an infinite-type resource "ticks" lower it's lowered by that amount.
+---@field resource_patch_search_radius number? When hovering over this resource in the map view: How far to search for other resource patches of this type to display as one (summing amount, white outline).
+---@field category ResourceCategoryID? The category for the resource. Available categories in vanilla can be found [here](https://wiki.factorio.com/Data.raw#resource-category).
+---@field walking_sound Sound? Sound played when the player walks over this resource.
+---@field driving_sound InterruptibleSound? Sound played when a [CarPrototype](prototype:CarPrototype) drives over this resource.
+---@field stages_effect AnimationVariations? An effect that can be overlaid above the normal ore graphics. Used in the base game to make [uranium ore](https://wiki.factorio.com/Uranium_ore) glow.
+---@field effect_animation_period number? How long it takes `stages_effect` to go from `min_effect_alpha` to `max_effect_alpha`.
+---@field effect_animation_period_deviation number? How much `effect_animation_period` can deviate from its original value. Used to make the stages effect alpha change look less uniform.
+---@field effect_darkness_multiplier number? How much the surface darkness should affect the alpha of `stages_effect`.
+---@field min_effect_alpha number? Minimal alpha value of `stages_effect`.
+---@field max_effect_alpha number? Maximal alpha value of `stages_effect`.
+---@field tree_removal_probability number? Must be greater than or equal to `0`.
+---@field cliff_removal_probability number? Must be greater than or equal to `0`.
+---@field tree_removal_max_distance number? Must be positive when `tree_removal_probability` is set.
+---@field mining_visualisation_tint Color? Defaults to the resources map color if left unset and map color is set, otherwise defaults to white if left unset.
+
+---@class RoboportEquipmentPrototype : EquipmentPrototype
+--- Used by [personal roboport](https://wiki.factorio.com/Personal_roboport).
+---@field recharging_animation Animation? The animation played at each charging point when a robot is charging there.
+---@field spawn_and_station_height number Presumably states the height of the charging stations and thus an additive offset for the charging_offsets.
+---@field charge_approach_distance number Presumably, the distance from the roboport at which robots will wait to charge.
+---@field construction_radius number Can't be negative.
+---@field charging_energy Energy 
+---@field spawn_and_station_shadow_height_offset number? 
+---@field stationing_render_layer_swap_height number? When robot ascends or descends to this roboport, at which height is should switch between `"air-object"` and `"object"` [render layer](prototype:RenderLayer).
+---@field draw_logistic_radius_visualization boolean? Unused, as roboport equipment does not have a logistic radius that could be drawn.
+---@field draw_construction_radius_visualization boolean? 
+---@field recharging_light LightDefinition? The light emitted when charging a robot.
+---@field charging_station_count number? How many charging points this roboport has. If this is 0, the length of the charging_offsets table is used to calculate the charging station count.
+---@field charging_station_count_affected_by_quality boolean? 
+---@field charging_distance number? 
+---@field charging_station_shift Vector? 
+---@field charging_threshold_distance number? Distance in tiles. This defines how far away a robot can be from the charging spot and still be charged, however the bot is still required to reach a charging spot in the first place.
+---@field robot_vertical_acceleration number? 
+---@field stationing_offset Vector? The offset from the center of the roboport at which robots will enter and exit.
+---@field robot_limit ItemCountType? How many robots can exist in the network (cumulative).
+---@field robots_shrink_when_entering_and_exiting boolean? 
+---@field charging_offsets table<number, Vector> The offsets from the center of the roboport at which robots will charge. Only used if `charging_station_count` is equal to 0.
+---@field spawn_minimum Energy? Minimum amount of energy that needs to available inside the roboport's buffer so that robots can be spawned.
+---@field burner BurnerEnergySource? Add this is if the roboport should be fueled directly instead of using power from the equipment grid.
+---@field power Energy? Mandatory if `burner` is defined. The size of the buffer of the burner energy source, so effectively the amount of power that the energy source can produce per tick.
+
+---@class RoboportPrototype : EntityWithOwnerPrototype
+--- A [roboport](https://wiki.factorio.com/Roboport).
+---@field energy_source ElectricEnergySource|VoidEnergySource The roboport's energy source.
+---@field energy_usage Energy The amount of energy the roboport uses when idle.
+---@field recharge_minimum Energy Minimum charge that the roboport has to have after a blackout (0 charge/buffered energy) to begin working again. Additionally, freshly placed roboports will have their energy buffer filled with `0.25 ...
+---@field robot_slots_count ItemStackIndex The number of robot slots in the roboport.
+---@field material_slots_count ItemStackIndex The number of repair pack slots in the roboport.
+---@field base Sprite? 
+---@field base_patch Sprite? 
+---@field frozen_patch Sprite? 
+---@field base_animation Animation? The animation played when the roboport is idle.
+---@field door_animation_up Animation? 
+---@field door_animation_down Animation? 
+---@field request_to_open_door_timeout number 
+---@field radar_range number? In chunks. The radius of how many chunks this roboport charts around itself. Defaults to the max of logistic range or construction range rounded up to chunks.
+---@field radar_visualisation_color Color? 
+---@field recharging_animation Animation? The animation played at each charging point when a robot is charging there.
+---@field spawn_and_station_height number Presumably states the height of the charging stations and thus an additive offset for the charging_offsets.
+---@field charge_approach_distance number The distance (in tiles) from the roboport at which robots will wait to charge. Notably, if the robot is already in range, then it will simply wait at its current position.
+---@field logistics_radius number Can't be negative.
+---@field construction_radius number Can't be negative.
+---@field charging_energy Energy The maximum power provided to each charging station.
+---@field open_door_trigger_effect TriggerEffect? 
+---@field close_door_trigger_effect TriggerEffect? 
+---@field default_available_logistic_output_signal SignalIDConnector? 
+---@field default_total_logistic_output_signal SignalIDConnector? 
+---@field default_available_construction_output_signal SignalIDConnector? 
+---@field default_total_construction_output_signal SignalIDConnector? 
+---@field default_roboport_count_output_signal SignalIDConnector? 
+---@field circuit_wire_max_distance number? The maximum circuit wire distance for this entity.
+---@field draw_copper_wires boolean? 
+---@field draw_circuit_wires boolean? 
+---@field circuit_connector CircuitConnectorDefinition? 
+---@field render_recharge_icon boolean? Whether to render the [no charge](prototype:UtilitySprites::recharge_icon) icon if the roboport has less energy than `recharge_minimum` in its internal buffer and is recovering from a blackout.
+---@field max_logistic_slots LogisticFilterIndex? 
+---@field spawn_and_station_shadow_height_offset number? 
+---@field stationing_render_layer_swap_height number? When robot ascends or descends to this roboport, at which height is should switch between `"air-object"` and `"object"` [render layer](prototype:RenderLayer).
+---@field draw_logistic_radius_visualization boolean? 
+---@field draw_construction_radius_visualization boolean? 
+---@field recharging_light LightDefinition? The light emitted when charging a robot.
+---@field charging_station_count number? How many charging points this roboport has. If this is 0, the length of the charging_offsets table is used to calculate the charging station count.
+---@field charging_station_count_affected_by_quality boolean? 
+---@field charging_distance number? 
+---@field charging_station_shift Vector? 
+---@field charging_threshold_distance number? Unused.
+---@field robot_vertical_acceleration number? 
+---@field stationing_offset Vector? The offset from the center of the roboport at which robots will enter and exit.
+---@field robot_limit ItemCountType? Unused.
+---@field robots_shrink_when_entering_and_exiting boolean? 
+---@field charging_offsets table<number, Vector> The offsets from the center of the roboport at which robots will charge. Only used if `charging_station_count` is equal to 0.
+---@field logistics_connection_distance number? Must be >= `logistics_radius`.
+
+---@class RobotWithLogisticInterfacePrototype : FlyingRobotPrototype
+--- The common properties of logistic and construction robots represented by an abstract prototype.
+---@field max_payload_size ItemCountType The robot's cargo carrying capacity. Can be increased by [worker robot cargo size research](prototype:WorkerRobotStorageModifier).
+---@field max_payload_size_after_bonus ItemCountType? The robot's maximum possible cargo carrying capacity, including bonuses. Useful to limit the impact of [worker robot cargo size research](prototype:WorkerRobotStorageModifier). Must be >= max_payload_...
+---@field idle RotatedAnimation? Only the first frame of the animation is drawn. This means that the graphics for the idle state cannot be animated.
+---@field in_motion RotatedAnimation? Only the first frame of the animation is drawn. This means that the graphics for the in_motion state cannot be animated.
+---@field shadow_idle RotatedAnimation? Only the first frame of the animation is drawn. This means that the graphics for the idle state cannot be animated.
+---@field shadow_in_motion RotatedAnimation? Only the first frame of the animation is drawn. This means that the graphics for the in_motion state cannot be animated.
+---@field destroy_action Trigger? Applied when the robot expires (runs out of energy and [FlyingRobotPrototype::speed_multiplier_when_out_of_energy](prototype:FlyingRobotPrototype::speed_multiplier_when_out_of_energy) is 0).
+---@field draw_cargo boolean? 
+---@field charging_sound InterruptibleSound? 
+
+---@class RocketSiloPrototype : AssemblingMachinePrototype
+--- A [rocket silo](https://wiki.factorio.com/Rocket_silo).
+---@field active_energy_usage Energy Additional energy used during the following parts of the [launch sequence](runtime:defines.rocket_silo_status): doors_opening, rocket_rising, arms_advance, engine_starting, arms_retract, doors_closing...
+---@field lamp_energy_usage Energy May be 0. Additional energy used during the night, that is when [LuaSurface::darkness](runtime:LuaSurface::darkness) is larger than 0.3.
+---@field rocket_entity EntityID Name of a [RocketSiloRocketPrototype](prototype:RocketSiloRocketPrototype).
+---@field arm_02_right_animation Animation? 
+---@field arm_01_back_animation Animation? 
+---@field arm_03_front_animation Animation? 
+---@field shadow_sprite Sprite? 
+---@field hole_sprite Sprite? 
+---@field hole_light_sprite Sprite? 
+---@field rocket_shadow_overlay_sprite Sprite? 
+---@field rocket_glow_overlay_sprite Sprite? 
+---@field door_back_sprite Sprite? 
+---@field door_front_sprite Sprite? 
+---@field base_day_sprite Sprite? 
+---@field base_front_sprite Sprite? 
+---@field red_lights_back_sprites Sprite? Drawn from the start of the [lights_blinking_open](runtime:defines.rocket_silo_status.lights_blinking_open) state until the end of the [lights_blinking_close](runtime:defines.rocket_silo_status.lights...
+---@field red_lights_front_sprites Sprite? Drawn from the start of the [lights_blinking_open](runtime:defines.rocket_silo_status.lights_blinking_open) state until the end of the [lights_blinking_close](runtime:defines.rocket_silo_status.lights...
+---@field base_frozen Sprite? 
+---@field base_front_frozen Sprite? 
+---@field hole_frozen Sprite? 
+---@field door_back_frozen Sprite? 
+---@field door_front_frozen Sprite? 
+---@field hole_clipping_box BoundingBox 
+---@field door_back_open_offset Vector 
+---@field door_front_open_offset Vector 
+---@field silo_fade_out_start_distance number 
+---@field silo_fade_out_end_distance number 
+---@field times_to_blink number How many times the `red_lights_back_sprites` and `red_lights_front_sprites` should blink during [lights_blinking_open](runtime:defines.rocket_silo_status.lights_blinking_open) and [lights_blinking_clo...
+---@field light_blinking_speed number The inverse of the duration in ticks of [lights_blinking_open](runtime:defines.rocket_silo_status.lights_blinking_open) and [lights_blinking_close](runtime:defines.rocket_silo_status.lights_blinking_c...
+---@field door_opening_speed number The inverse of the duration in ticks of [doors_opening](runtime:defines.rocket_silo_status.doors_opening) and [closing](runtime:defines.rocket_silo_status.doors_closing).
+---@field rocket_parts_required number The number of crafts that must complete to produce a rocket. This includes bonus crafts from productivity. Recipe products are ignored.
+---@field rocket_quick_relaunch_start_offset number 
+---@field satellite_animation Animation? 
+---@field satellite_shadow_animation Animation? 
+---@field base_night_sprite Sprite? Drawn instead of `base_day_sprite` during the night, that is when [LuaSurface::darkness](runtime:LuaSurface::darkness) is larger than 0.3.
+---@field base_light LightDefinition? 
+---@field base_engine_light LightDefinition? 
+---@field rocket_rising_delay number? The time to wait in the [doors_opened](runtime:defines.rocket_silo_status.doors_opened) state before switching to [rocket_rising](runtime:defines.rocket_silo_status.rocket_rising).
+---@field launch_wait_time number? The time to wait in the [launch_started](runtime:defines.rocket_silo_status.launch_started) state before switching to [engine_starting](runtime:defines.rocket_silo_status.engine_starting).
+---@field render_not_in_network_icon boolean? Whether the "no network" icon should be rendered on this entity if the entity is not within a logistics network.
+---@field rocket_parts_storage_cap number? Must be at least `rocket_parts_required`.
+---@field alarm_trigger TriggerEffect? Applied when switching into the [lights_blinking_open](runtime:defines.rocket_silo_status.lights_blinking_open) state.
+---@field clamps_on_trigger TriggerEffect? Applied when switching into the [arms_advance](runtime:defines.rocket_silo_status.arms_advance) state.
+---@field clamps_off_trigger TriggerEffect? Applied when switching into the [arms_retract](runtime:defines.rocket_silo_status.arms_retract) state.
+---@field doors_trigger TriggerEffect? Applied when switching into the [doors_opening](runtime:defines.rocket_silo_status.doors_opening) and [doors_closing](runtime:defines.rocket_silo_status.doors_closing) states.
+---@field raise_rocket_trigger TriggerEffect? Applied when switching into the [rocket_rising](runtime:defines.rocket_silo_status.rocket_rising) state.
+---@field alarm_sound Sound? Played when switching into the [lights_blinking_open](runtime:defines.rocket_silo_status.lights_blinking_open) state.
+---@field quick_alarm_sound Sound? Played when switching from [rocket_flying](runtime:defines.rocket_silo_status.rocket_flying) into the [doors_opened](runtime:defines.rocket_silo_status.doors_opened) state when a quick follow-up rocke...
+---@field clamps_on_sound Sound? Played when switching into the [arms_advance](runtime:defines.rocket_silo_status.arms_advance) state.
+---@field clamps_off_sound Sound? Played when switching into the [arms_retract](runtime:defines.rocket_silo_status.arms_retract) state.
+---@field doors_sound Sound? Played when switching into the [doors_opening](runtime:defines.rocket_silo_status.doors_opening) and [doors_closing](runtime:defines.rocket_silo_status.doors_closing) states.
+---@field raise_rocket_sound Sound? Played when switching into the [rocket_rising](runtime:defines.rocket_silo_status.rocket_rising) state.
+---@field to_be_inserted_to_rocket_inventory_size ItemStackIndex? 
+---@field logistic_trash_inventory_size ItemStackIndex? 
+---@field cargo_station_parameters CargoStationParameters Must have exactly one entry in [CargoStationParameters::hatch_definitions](prototype:CargoStationParameters::hatch_definitions).
+---@field launch_to_space_platforms boolean? Enables 'Space Age' functionality for this rocket silo, allowing it to supply space platforms.
+---@field can_launch_without_landing_pads boolean? 
+
+---@class RocketSiloRocketPrototype : EntityPrototype
+--- The rocket inside the rocket silo.
+---@field shadow_slave_entity EntityID? 
+---@field cargo_pod_entity EntityID Name of a [CargoPodPrototype](prototype:CargoPodPrototype).
+---@field dying_explosion EntityID? 
+---@field glow_light LightDefinition? 
+---@field rocket_sprite Sprite? 
+---@field rocket_shadow_sprite Sprite? 
+---@field rocket_glare_overlay_sprite Sprite? 
+---@field rocket_smoke_bottom1_animation Animation? 
+---@field rocket_smoke_bottom2_animation Animation? 
+---@field rocket_smoke_top1_animation Animation? 
+---@field rocket_smoke_top2_animation Animation? 
+---@field rocket_smoke_top3_animation Animation? 
+---@field rocket_flame_animation Animation? 
+---@field rocket_flame_left_animation Animation? 
+---@field rocket_flame_right_animation Animation? 
+---@field rocket_initial_offset Vector? 
+---@field rocket_rise_offset Vector 
+---@field cargo_attachment_offset Vector? 
+---@field rocket_flame_left_rotation number 
+---@field rocket_flame_right_rotation number 
+---@field rocket_render_layer_switch_distance number 
+---@field full_render_layer_switch_distance number 
+---@field rocket_launch_offset Vector 
+---@field effects_fade_in_start_distance number 
+---@field effects_fade_in_end_distance number 
+---@field shadow_fade_out_start_ratio number 
+---@field shadow_fade_out_end_ratio number 
+---@field rocket_visible_distance_from_center number 
+---@field rocket_above_wires_slice_offset_from_center number? 
+---@field rocket_air_object_slice_offset_from_center number? 
+---@field rocket_fog_mask FogMaskShapeDefinition? 
+---@field rising_speed number 
+---@field engine_starting_speed number 
+---@field flying_speed number 
+---@field flying_acceleration number 
+---@field flying_trigger TriggerEffect? 
+---@field flying_sound Sound? 
+---@field inventory_size ItemStackIndex 
+
+---@class RocketSiloRocketShadowPrototype : EntityPrototype
+--- The shadow of the rocket inside the rocket silo.
+
+---@class RollingStockPrototype : VehiclePrototype
+--- The abstract base of all rolling stock.
+---@field max_speed number Maximum speed of the rolling stock in tiles/tick. In-game, the max speed of a train is `min(all_rolling_stock_max_speeds) × average(all_fuel_modifiers_in_all_locomotives)`. This calculated train speed...
+---@field air_resistance number 
+---@field joint_distance number The length between this rolling stocks front and rear joints. Joints are the point where connection_distance is measured from when rolling stock are connected to one another. Wheels sprite are placed ...
+---@field connection_distance number The distance between the joint of this rolling stock and its connected rolling stocks joint. Maximum connection distance is 15.
+---@field pictures RollingStockRotatedSlopedGraphics? 
+---@field wheels RollingStockRotatedSlopedGraphics? 
+---@field vertical_selection_shift number 
+---@field drive_over_tie_trigger TriggerEffect? Usually a sound to play when the rolling stock drives over a tie. The rolling stock is considered to be driving over a tie every `tie_distance` tiles.
+---@field drive_over_tie_trigger_minimal_speed number? 
+---@field tie_distance number? In tiles. Used to determine how often `drive_over_tie_trigger` is triggered.
+---@field back_light LightDefinition? 
+---@field stand_by_light LightDefinition? 
+---@field horizontal_doors Animation? 
+---@field vertical_doors Animation? 
+---@field color Color? 
+---@field allow_manual_color boolean? 
+---@field allow_robot_dispatch_in_automatic_mode boolean? 
+---@field default_copy_color_from_train_stop boolean? 
+---@field transition_collision_mask CollisionMaskConnector? Defaults to the mask from [UtilityConstants::default_collision_masks](prototype:UtilityConstants::default_collision_masks) when indexed by `type .. "/transition"`.
+---@field elevated_collision_mask CollisionMaskConnector? Defaults to the mask from [UtilityConstants::default_collision_masks](prototype:UtilityConstants::default_collision_masks) when indexed by `type .. "/elevated"`.
+---@field elevated_selection_priority number? 
+---@field elevated_rail_sound MainSound? 
+---@field drive_over_elevated_tie_trigger TriggerEffect? 
+---@field door_opening_sound InterruptibleSound? Cannot use `fade_ticks`.
+---@field door_closing_sound InterruptibleSound? Cannot use `fade_ticks`.
+
+---@class SegmentPrototype : EntityWithOwnerPrototype
+--- Entity representing an individual segment in a [SegmentedUnitPrototype](prototype:SegmentedUnitPrototype)
+---@field dying_sound Sound? The sound to play when the entity dies. If not specified, [UtilitySounds::segment_dying_sound](prototype:UtilitySounds::segment_dying_sound) is used.
+---@field dying_sound_volume_modifier number? 
+---@field animation RotatedAnimation The animation to use of the entity.
+---@field render_layer RenderLayer? The layer to render the entity in.
+---@field forward_overlap number? The number of segments ahead of this one that should always be rendered atop this one, giving the illusion that at all orientations, those preceding segments overlap this current segment. Must be 0 or...
+---@field backward_overlap number? The number of segments behind this one that should always be rendered atop this one, giving the illusion that at all orientations, those following segments overlap this current segment. Must be 0 or g...
+---@field forward_padding number? The number of tiles of spacing to add in front of this segment. Can be negative. Scales with the segment scale when used in a [SegmentEngineSpecification](prototype:SegmentEngineSpecification).
+---@field backward_padding number? The number of tiles of spacing to add behind this segment. Can be negative. Scales with the segment scale when used in a [SegmentEngineSpecification](prototype:SegmentEngineSpecification).
+---@field update_effects table<number, TriggerEffectWithCooldown> The effects to trigger every tick.
+---@field update_effects_while_enraged table<number, TriggerEffectWithCooldown> The effects to trigger every tick while enraged, in addition to `update_effects`.
+
+---@class SegmentedUnitPrototype : SegmentPrototype
+--- Entity composed of multiple segment entities that trail behind the head.
+---@field vision_distance number Vision distance, affects scanning radius for enemies to attack. Must be non-negative. Max 100.
+---@field attack_parameters AttackParameters? Attack parameters for when a segmented unit is attacking something.
+---@field revenge_attack_parameters AttackParameters? Attack parameters for when a segmented unit is attacking something in retaliation because the target first attacked it.
+---@field territory_radius number The territory radius in chunks. The chunk in which the entity spawned is included.
+---@field enraged_duration MapTick The number of ticks to remain enraged after last taking damage.
+---@field patrolling_speed number The movement speed while patrolling, in tiles per tick. Cannot be negative.
+---@field investigating_speed number The movement speed while investigating, in tiles per tick. Cannot be negative.
+---@field attacking_speed number The movement speed while attacking, in tiles per tick. Cannot be negative.
+---@field enraged_speed number The movement speed while enraged, in tiles per tick. Cannot be negative.
+---@field acceleration_rate number The acceleration rate when moving from one state to another. Cannot be negative.
+---@field turn_radius number Turn radius, in tiles. Cannot be negative.
+---@field patrolling_turn_radius number? Cannot be negative.
+---@field turn_smoothing number? Attempts to smooth out tight turns by limiting how quickly the unit can change turning directions. 0 means no turn smoothing, 1 means no turning whatsoever. Must be between 0 and 1.
+---@field ticks_per_scan number? The number of ticks between territory scans. Greater values means longer time between scans, which means a slower reaction time. Cannot be `0`.
+---@field segment_engine SegmentEngineSpecification Specification of the segment engine, which should contain a list of the segments that compose the entity's body.
+---@field roar Sound? 
+---@field roar_probability number? The default is 1.0f / (6.0f * 60.0f), average pause between roars is 6 seconds.
+---@field hurt_roar Sound? Sound which plays when health ratio drops below any of `hurt_thresholds`.
+---@field hurt_thresholds table<number, number> Only loaded, and mandatory if `hurt_roar` is defined.
+
+---@class SelectionToolPrototype : ItemWithLabelPrototype
+--- Used in the base game as a base for the blueprint item and the deconstruction item.
+---@field select SelectionModeData 
+---@field alt_select SelectionModeData 
+---@field super_forced_select SelectionModeData? 
+---@field reverse_select SelectionModeData? 
+---@field alt_reverse_select SelectionModeData? Settings for how the selection tool alt-reverse-selects things in-game (using SHIFT + Right mouse button).
+---@field always_include_tiles boolean? If tiles should be included in the selection regardless of entities also being in the selection. This is a visual only setting.
+---@field mouse_cursor MouseCursorID? 
+---@field skip_fog_of_war boolean? 
+
+---@class SelectorCombinatorPrototype : CombinatorPrototype
+---@field max_symbol_sprites Sprite4Way? 
+---@field min_symbol_sprites Sprite4Way? 
+---@field count_symbol_sprites Sprite4Way? 
+---@field random_symbol_sprites Sprite4Way? 
+---@field stack_size_sprites Sprite4Way? 
+---@field rocket_capacity_sprites Sprite4Way? 
+---@field quality_symbol_sprites Sprite4Way? 
+
+---@class ShootAchievementPrototype : AchievementPrototype
+--- This prototype is used for receiving an achievement when the player shoots certain ammo.
+---@field ammo_type ItemID? This will trigger the achievement, if this ammo is shot.
+---@field amount number? How much of the ammo needs to be shot.
+
+---@class ShortcutPrototype : Prototype
+--- Definition for a shortcut button in the [shortcut bar](https://wiki.factorio.com/Shortcut_bar). This is **not** a custom keybinding (keyboard shortcut), for that see [CustomInputPrototype](prototype:C...
+---@field action "toggle-alt-mode"|"undo"|"redo"|"paste"|"import-string"|"toggle-personal-roboport"|"toggle-personal-logistic-requests"|"toggle-equipment-movement-bonus"|"spawn-item"|"lua" If this is `"lua"`, [on_lua_shortcut](runtime:on_lua_shortcut) is raised when the shortcut is clicked.
+---@field icons table<number, IconData> Can't be an empty array.
+---@field icon FileName? Path to the icon file. Only loaded, and mandatory if `icons` is not defined.
+---@field icon_size SpriteSizeType? The size of the square icon, in pixels. E.g. `32` for a 32px by 32px icon. Must be larger than `0`. The base game uses 32px icons for shortcuts. Only loaded if `icons` is not defined.
+---@field small_icons table<number, IconData> Can't be an empty array.
+---@field small_icon FileName? Path to the icon file. Used in the shortcut selection popup. Only loaded, and mandatory if `small_icons` is not defined.
+---@field small_icon_size SpriteSizeType? The size of the small icon, in pixels. E.g. `32` for a 32px by 32px icon. Must be larger than `0`. The base game uses 24px small icons for shortcuts. Only loaded if `small_icons` is not defined.
+---@field item_to_spawn ItemID? The item to create when clicking on a shortcut with the action set to `"spawn-item"`. The item must have the [spawnable](prototype:ItemPrototypeFlags::spawnable) flag set.
+---@field technology_to_unlock TechnologyID? The technology that must be researched before this shortcut can be used. Once a shortcut is unlocked in one save file, it is unlocked for all future save files.
+---@field unavailable_until_unlocked boolean? If `true`, the shortcut will not be available until its `technology_to_unlock` is researched, even if it was already researched in a different game.
+---@field toggleable boolean? Must be enabled for the Factorio API to be able to set the toggled state on the shortcut button, see [LuaPlayer::set_shortcut_toggled](runtime:LuaPlayer::set_shortcut_toggled).
+---@field associated_control_input string? Name of a custom input or vanilla control. This is **only** used to show the keybind in the tooltip of the shortcut.
+---@field style ("default"|"blue"|"red"|"green")? 
+---@field order Order? Used to order the shortcuts in the [quick panel](https://wiki.factorio.com/Quick_panel), which replaces the shortcut bar when using a controller (game pad). It [is recommended](https://forums.factorio...
+
+---@class SimpleEntityPrototype : EntityWithHealthPrototype
+--- An extremely basic entity with no special functionality. Used for minable rocks. Cannot be rotated.
+---@field count_as_rock_for_filtered_deconstruction boolean? Whether this entity should be treated as a rock for the purpose of deconstruction and for [CarPrototype::immune_to_rock_impacts](prototype:CarPrototype::immune_to_rock_impacts).
+---@field render_layer RenderLayer? 
+---@field secondary_draw_order number? Used to determine render order for entities with the same `render_layer` in the same position. Entities with a higher `secondary_draw_order` are drawn on top.
+---@field random_animation_offset boolean? 
+---@field random_variation_on_create boolean? Whether a random graphics variation is chosen when placing the entity/creating it via script/creating it via map generation. If this is `false`, the entity will use the first variation instead of a ra...
+---@field pictures SpriteVariations? Takes priority over `picture` and `animations`.
+---@field picture Sprite4Way? Takes priority over `animations`. Only the `north` sprite is used because this entity cannot be rotated.
+---@field animations AnimationVariations? 
+---@field lower_render_layer RenderLayer? 
+---@field lower_pictures SpriteVariations? 
+---@field stateless_visualisation_variations table<number, StatelessVisualisation|table<number, StatelessVisualisation>> Loaded and drawn with all `pictures`, `picture` and `animations`. If graphics variation is larger than number of `lower_pictures` variations this layer is not drawn.
+
+---@class SimpleEntityWithForcePrototype : SimpleEntityWithOwnerPrototype
+--- By default, this entity will be a priority target for units/turrets, who will choose to attack it even if it does not block their path. Setting [EntityWithOwnerPrototype::is_military_target](prototype...
+---@field is_military_target boolean? Whether this prototype should be a high priority target for enemy forces. See [Military units and structures](https://wiki.factorio.com/Military_units_and_structures).
+
+---@class SimpleEntityWithOwnerPrototype : EntityWithOwnerPrototype
+--- Has a force, but unlike [SimpleEntityWithForcePrototype](prototype:SimpleEntityWithForcePrototype) it is only attacked if the biters get stuck on it (or if [EntityWithOwnerPrototype::is_military_targe...
+---@field render_layer RenderLayer? 
+---@field secondary_draw_order number? Used to determine render order for entities with the same `render_layer` in the same position. Entities with a higher `secondary_draw_order` are drawn on top.
+---@field random_animation_offset boolean? 
+---@field random_variation_on_create boolean? Whether a random graphics variation is chosen when placing the entity/creating it via script/creating it via map generation. If this is false, the entity will use the first variation instead of a rand...
+---@field pictures SpriteVariations? Takes priority over `picture` and `animations`.
+---@field picture Sprite4Way? Takes priority over `animations`.
+---@field animations AnimationVariations? 
+---@field lower_render_layer RenderLayer? 
+---@field lower_pictures SpriteVariations? Loaded and drawn with all `pictures`, `picture` and `animations`. If graphics variation is larger than number of `lower_pictures` variations this layer is not drawn.
+---@field stateless_visualisation_variations table<number, StatelessVisualisation|table<number, StatelessVisualisation>> 
+---@field force_visibility ForceCondition? If the entity is not visible to a player, the player cannot select it.
+
+---@class SmokePrototype : EntityPrototype
+--- Abstract entity that has an animation.
+---@field animation Animation? 
+---@field cyclic boolean? If this is false then the smoke expires when the animation has played once.
+---@field duration number? May not be 0 if `cyclic` is true. If `cyclic` is false then the smoke will be expire when the animation has played once, even if there would still be duration left.
+---@field spread_duration number? 
+---@field fade_away_duration number? `fade_in_duration` + `fade_away_duration` must be <= `duration`.
+---@field fade_in_duration number? `fade_in_duration` + `fade_away_duration` must be <= `duration`.
+---@field start_scale number? 
+---@field end_scale number? 
+---@field color Color? 
+---@field affected_by_wind boolean? Smoke always moves randomly unless `movement_slow_down_factor` is 0. If `affected_by_wind` is true, the smoke will also be moved by wind.
+---@field show_when_smoke_off boolean? 
+---@field render_layer RenderLayer? 
+---@field movement_slow_down_factor number? Value between 0 and 1, with 0 being no movement.
+---@field glow_fade_away_duration number? 
+---@field glow_animation Animation? 
+---@field collision_box BoundingBox? Must have a collision box size of zero.
+
+---@class SmokeWithTriggerPrototype : SmokePrototype
+--- An entity with animation and a trigger.
+---@field action Trigger? 
+---@field action_cooldown number? 0 means never apply.
+---@field particle_count number? 
+---@field particle_distance_scale_factor number? 
+---@field spread_duration_variation number? 
+---@field particle_duration_variation number? 
+---@field particle_spread Vector? 
+---@field particle_scale_factor Vector? 
+---@field wave_distance Vector? 
+---@field wave_speed Vector? 
+---@field attach_to_target boolean? If true, causes the smoke to move with the target entity if one is specified.
+---@field fade_when_attachment_is_destroyed boolean? If true, the smoke will immediately start fading away when the entity it is attached to is destroyed. If it was never attached to an entity in the first place, then the smoke will fade away immediatel...
+
+---@class SolarPanelEquipmentPrototype : EquipmentPrototype
+--- A [portable solar panel](https://wiki.factorio.com/Portable_solar_panel).
+---@field power Energy How much power should be provided.
+---@field performance_at_day number? 
+---@field performance_at_night number? 
+---@field solar_coefficient_property SurfacePropertyID? Surface property must have a positive [default value](prototype:SurfacePropertyPrototype::default_value). When [SolarPanelEquipmentPrototype::solar_coefficient_property](prototype:SolarPanelEquipmentP...
+
+---@class SolarPanelPrototype : EntityWithOwnerPrototype
+--- A [solar panel](https://wiki.factorio.com/Solar_panel).
+---@field energy_source ElectricEnergySource Sets how this solar panel connects to the energy network. The most relevant property seems to be the output_priority.
+---@field picture SpriteVariations? The picture displayed for this solar panel.
+---@field production Energy The maximum amount of power this solar panel can produce.
+---@field overlay SpriteVariations? Overlay has to be empty or have same number of variations as `picture`.
+---@field performance_at_day number? 
+---@field performance_at_night number? 
+---@field solar_coefficient_property SurfacePropertyID? Surface property must have a positive [default value](prototype:SurfacePropertyPrototype::default_value). When [SolarPanelPrototype::solar_coefficient_property](prototype:SolarPanelPrototype::solar_co...
+
+---@class SoundPrototype
+--- Specifies a sound that can be used with [SoundPath](runtime:SoundPath) at runtime.
+---@field type "sound" 
+---@field name string Name of the sound. Can be used as a [SoundPath](runtime:SoundPath) at runtime.
+---@field category SoundType? 
+---@field priority number? Sounds with higher priority will replace a sound with lower priority if the maximum sounds limit is reached. 0 is the highest priority, 255 is the lowest priority.
+---@field aggregation AggregationSpecification? 
+---@field allow_random_repeat boolean? 
+---@field audible_distance_modifier number? Modifies how far a sound can be heard. Must be between `0` and `1` inclusive.
+---@field game_controller_vibration_data GameControllerVibrationData? 
+---@field advanced_volume_control AdvancedVolumeControl? 
+---@field speed_smoothing_window_size number? 
+---@field variations (SoundDefinition|table<number, SoundDefinition>)? 
+---@field filename FileName? Supported sound file formats are `.ogg` (Vorbis and Opus) and `.wav`. Only loaded, and mandatory if `variations` is not defined.
+---@field volume number? Only loaded if `variations` is not defined. This sets both min and max volumes. Must be `>= 0`.
+---@field min_volume number? Only loaded if `variations` and `volume` are not defined. Must be `>= 0`.
+---@field max_volume number? Only loaded if `variations` is not defined. Only loaded if `min_volume` is defined. Must be `>= min_volume`.
+---@field preload boolean? Only loaded if `variations` is not defined.
+---@field speed number? Speed must be `>= 1 / 64`. This sets both min and max speeds. Only loaded if `variations` is not defined.
+---@field min_speed number? Must be `>= 1 / 64`. Only loaded if both `variations` and `speed` are not defined.
+---@field max_speed number? Must be `>= min_speed`. Only loaded if `variations` is not defined. Only loaded, and mandatory if `min_speed` is defined.
+---@field modifiers (SoundModifier|table<number, SoundModifier>)? Only loaded if `variations` is not defined.
+
+---@class SpaceConnectionDistanceTraveledAchievementPrototype : AchievementPrototype
+---@field tracked_connection SpaceConnectionID 
+---@field distance number How far a platform must travel to gain this achievement. Repeated trips over a shorter distance do not count.
+---@field reversed boolean The achievement is unidirectional, this property controls the direction (using space connection definition). When false, a platform must go through [from](prototype:SpaceConnectionPrototype::from) loc...
+
+---@class SpaceConnectionPrototype : Prototype
+---@field from SpaceLocationID 
+---@field to SpaceLocationID 
+---@field length number? Length of the space connection in km. Cannot be 0.
+---@field asteroid_spawn_definitions table<number, SpaceConnectionAsteroidSpawnDefinition> 
+---@field icons table<number, IconData> Can't be an empty array.
+---@field icon FileName? Path to the icon file. Only loaded, and mandatory if `icons` is not defined.
+---@field icon_size SpriteSizeType? The size of the square icon, in pixels. E.g. `32` for a 32px by 32px icon. Must be larger than `0`. Only loaded if `icons` is not defined.
+
+---@class SpaceLocationPrototype : Prototype
+--- A space location, such as a planet or the solar system edge.
+---@field gravity_pull number? A value which modifies platform speed; is subtracted when traveling from this location and added when traveling to this location.
+---@field distance number Distance from the sun in map coordinates.
+---@field orientation RealOrientation Angle in relation to the sun.
+---@field magnitude number? The apparent size of the space location in map coordinates.
+---@field parked_platforms_orientation RealOrientation? The orientation where parked space platforms will be drawn.
+---@field label_orientation RealOrientation? The orientation where the location's name will be drawn.
+---@field draw_orbit boolean? If `false`, the orbital ring around the sun will not be drawn for this location.
+---@field solar_power_in_space number? 
+---@field asteroid_spawn_influence number? If greater than 0, `asteroid_spawn_definitions` will be used on space connections of this location, interpolated based on distance. The number specifies the percentage of the route where the location ...
+---@field fly_condition boolean? When set to true, it means that this connection offers fly condition rather than wait condition at the destination
+---@field auto_save_on_first_trip boolean? 
+---@field procession_graphic_catalogue ProcessionGraphicCatalogue? 
+---@field procession_audio_catalogue ProcessionAudioCatalogue? 
+---@field platform_procession_set ProcessionSet? These transitions are used for any platform stopped at this location.
+---@field planet_procession_set ProcessionSet? These transitions are used for anything traveling from the surface associated with this location.
+---@field icons table<number, IconData> Can't be an empty array.
+---@field icon FileName? Path to the icon file. Only loaded, and mandatory if `icons` is not defined.
+---@field icon_size SpriteSizeType? The size of the square icon, in pixels. E.g. `32` for a 32px by 32px icon. Must be larger than `0`. Only loaded if `icons` is not defined.
+---@field starmap_icons table<number, IconData> Can't be an empty array.
+---@field starmap_icon FileName? Path to the icon file. Only loaded if `starmap_icons` is not defined.
+---@field starmap_icon_size SpriteSizeType? The size of the starmap icon, in pixels. E.g. `32` for a 32px by 32px icon. Must be larger than `0`. Only loaded if `starmap_icons` is not defined.
+---@field starmap_icon_orientation RealOrientation? Orientation of the starmap icon, defaults to pointing towards the sun.
+---@field asteroid_spawn_definitions table<number, SpaceLocationAsteroidSpawnDefinition> 
+---@field hidden boolean? Hides the space location from the planet selection lists and the space map.
+
+---@class SpacePlatformHubPrototype : EntityWithOwnerPrototype
+---@field graphics_set CargoBayConnectableGraphicsSet? 
+---@field inventory_size ItemStackIndex 
+---@field dump_container EntityID Name of a [ContainerPrototype](prototype:ContainerPrototype).
+---@field persistent_ambient_sounds PersistentWorldAmbientSoundsDefinition? 
+---@field surface_render_parameters SurfaceRenderParameters? 
+---@field circuit_wire_max_distance number? The maximum circuit wire distance for this entity.
+---@field draw_copper_wires boolean? 
+---@field draw_circuit_wires boolean? 
+---@field circuit_connector CircuitConnectorDefinition? 
+---@field default_speed_signal SignalIDConnector? 
+---@field default_damage_taken_signal SignalIDConnector? 
+---@field platform_repair_speed_modifier number? 
+---@field weight Weight? 
+---@field cargo_station_parameters CargoStationParameters 
+---@field build_grid_size 256 Has to be 256 to make blueprints snap to (0, 0) most of the time.
+
+---@class SpacePlatformStarterPackPrototype : ItemPrototype
+---@field trigger Trigger? 
+---@field surface SurfaceID? 
+---@field create_electric_network boolean? 
+---@field tiles table<number, SpacePlatformTileDefinition> 
+---@field initial_items table<number, ItemProductPrototype> The quality of the items will match the quality of the starter pack.
+
+---@class SpectatorControllerPrototype
+--- Properties of the spectator controller.
+---@field type "spectator-controller" 
+---@field name string Name of the spectator controller. Base game uses "default".
+---@field movement_speed number Must be >= 0.34375.
+
+---@class SpeechBubblePrototype : EntityPrototype
+--- A speech bubble. It floats in the world and can display text.
+---@field style string Needs a style of the type "speech_bubble_style", defined inside the gui styles.
+---@field wrapper_flow_style string? Needs a style of the type "flow_style", defined inside the gui styles.
+---@field y_offset number? 
+---@field fade_in_out_ticks number? 
+
+---@class SpiderLegPrototype : EntityWithOwnerPrototype
+--- Used by [SpiderLegSpecification](prototype:SpiderLegSpecification) for [SpiderVehiclePrototype](prototype:SpiderVehiclePrototype), also known as [spidertron](https://wiki.factorio.com/Spidertron).
+---@field stretch_force_scalar number? A scalar that controls the amount of influence this leg has over the position of the torso. Must be greater than 0.
+---@field hip_flexibility number? The flexibility of hip. Must be between 0 and 1 inclusive. 0 means the hip doesn't flex at all, and 1 means the hip can bend the entire range, from straight up to straight down. Values less than one w...
+---@field knee_height number The resting height of the knee from the ground. Used to derive leg part length and size. If set too low, this could cause the knee to invert, bending inwards underneath the spider.
+---@field knee_distance_factor number The placement of the knee relative to the torso of the spider and the end of the foot when at rest. Used to calculate the shape of the leg and the length of the individual parts. Values between 0 and ...
+---@field ankle_height number? The height of the foot from the ground when at rest.
+---@field initial_movement_speed number 
+---@field movement_acceleration number 
+---@field target_position_randomisation_distance number 
+---@field minimal_step_size number 
+---@field base_position_selection_distance number 
+---@field movement_based_position_selection_distance number 
+---@field graphics_set SpiderLegGraphicsSet? 
+---@field walking_sound_volume_modifier number? 
+---@field walking_sound_speed_modifier number? 
+---@field upper_leg_dying_trigger_effects table<number, SpiderLegTriggerEffect> 
+---@field lower_leg_dying_trigger_effects table<number, SpiderLegTriggerEffect> 
+
+---@class SpiderUnitPrototype : EntityWithOwnerPrototype
+---@field spider_engine SpiderEngineSpecification 
+---@field height number The height of the spider affects the shooting height and the drawing of the graphics and lights.
+---@field torso_bob_speed number? Cannot be negative.
+---@field torso_rotation_speed number? The orientation of the torso of the spider affects the shooting direction and the drawing of the graphics and lights.
+---@field graphics_set SpiderTorsoGraphicsSet? 
+---@field absorptions_to_join_attack table<AirbornePollutantID, number> 
+---@field spawning_time_modifier number? 
+---@field radar_range number? In chunks. The radius of how many chunks this spider unit charts around itself.
+---@field attack_parameters AttackParameters 
+---@field dying_sound Sound? 
+---@field warcry Sound? A sound the spider unit makes when it sets out to attack.
+---@field vision_distance number Must be less than or equal to 100.
+---@field distraction_cooldown number 
+---@field min_pursue_time number? 
+---@field max_pursue_distance number? 
+---@field ai_settings UnitAISettings? 
+
+---@class SpiderVehiclePrototype : VehiclePrototype
+--- A [spidertron](https://wiki.factorio.com/Spidertron).
+---@field energy_source BurnerEnergySource|VoidEnergySource 
+---@field inventory_size ItemStackIndex 
+---@field graphics_set SpiderVehicleGraphicsSet? 
+---@field spider_engine SpiderEngineSpecification 
+---@field height number The height of the spider affects the shooting height and the drawing of the graphics and lights.
+---@field movement_energy_consumption Energy 
+---@field automatic_weapon_cycling boolean 
+---@field chain_shooting_cooldown_modifier number This is applied whenever the spider shoots (manual and automatic targeting), `automatic_weapon_cycling` is true and the next gun in line (which is then selected) has ammo. When all of the above is the...
+---@field torso_rotation_speed number? The orientation of the torso of the spider affects the shooting direction and the drawing of the graphics and lights.
+---@field torso_bob_speed number? Cannot be negative.
+---@field trash_inventory_size ItemStackIndex? If set to 0 then the spider will not have a Logistics tab.
+---@field guns table<number, ItemID> The guns this spider vehicle uses.
+
+---@class SpidertronRemotePrototype : SelectionToolPrototype
+--- The [spidertron remote](https://wiki.factorio.com/Spidertron_remote). This remote can only be used for entities of type [SpiderVehiclePrototype](prototype:SpiderVehiclePrototype).
+---@field icon_color_indicator_mask FileName? Color mask for the icon. This is used to show the color of the spidertron remote LEDS in the GUI.
+---@field stack_size 1 Count of items of the same name that can be stored in one inventory slot. Must be 1 when the `"not-stackable"` flag is set.
+
+---@class SplitterPrototype : TransportBeltConnectablePrototype
+--- A [splitter](https://wiki.factorio.com/Splitter).
+---@field structure Animation4Way? 
+---@field structure_patch Animation4Way? Drawn 1 tile north of `structure` when the splitter is facing east or west.
+---@field frozen_patch Sprite4Way? 
+---@field structure_animation_speed_coefficient number? 
+---@field structure_animation_movement_cooldown number? 
+---@field related_transport_belt EntityID? The name of the [TransportBeltPrototype](prototype:TransportBeltPrototype) which is used for the sound of the underlying belt.
+---@field circuit_wire_max_distance number? The maximum circuit wire distance for this entity.
+---@field draw_copper_wires boolean? 
+---@field draw_circuit_wires boolean? 
+---@field circuit_connector (CircuitConnectorDefinition, CircuitConnectorDefinition, CircuitConnectorDefinition, CircuitConnectorDefinition) 
+---@field default_input_left_condition CircuitConditionConnector? 
+---@field default_input_right_condition CircuitConditionConnector? 
+---@field default_output_left_condition CircuitConditionConnector? 
+---@field default_output_right_condition CircuitConditionConnector? 
+
+---@class SpritePrototype
+--- Specifies an image that can be used with [SpritePath](runtime:SpritePath) at runtime.
+---@field type "sprite" 
+---@field name string Name of the sprite. Can be used as a [SpritePath](runtime:SpritePath) at runtime.
+---@field layers table<number, Sprite> If this property is present, all Sprite definitions have to be placed as entries in the array, and they will all be loaded from there. `layers` may not be an empty table. Each definition in the array ...
+---@field filename FileName? Only loaded, and mandatory if `layers` is not defined. The path to the sprite file to use.
+---@field dice SpriteSizeType? Only loaded if `layers` is not defined. Number of slices this is sliced into when using the "optimized atlas packing" option. If you are a modder, you can just ignore this property. Example: If this i...
+---@field dice_x SpriteSizeType? Only loaded if `layers` is not defined. Same as `dice` above, but this specifies only how many slices there are on the x axis.
+---@field dice_y SpriteSizeType? Only loaded if `layers` is not defined. Same as `dice` above, but this specifies only how many slices there are on the y axis.
+---@field priority SpritePriority? Only loaded if `layers` is not defined.
+---@field flags SpriteFlags? Only loaded if `layers` is not defined.
+---@field size (SpriteSizeType|(SpriteSizeType, SpriteSizeType))? Only loaded if `layers` is not defined. The width and height of the sprite. If this is a tuple, the first member of the tuple is the width and the second is the height. Otherwise the size is both widt...
+---@field width SpriteSizeType? Only loaded if `layers` is not defined. Mandatory if `size` is not defined. Width of the picture in pixels, from 0-4096.
+---@field height SpriteSizeType? Only loaded if `layers` is not defined. Mandatory if `size` is not defined. Height of the picture in pixels, from 0-4096.
+---@field x SpriteSizeType? Only loaded if `layers` is not defined. Horizontal position of the sprite in the source file in pixels.
+---@field y SpriteSizeType? Only loaded if `layers` is not defined. Vertical position of the sprite in the source file in pixels.
+---@field position (SpriteSizeType, SpriteSizeType) Only loaded if `layers` is not defined. Loaded only when `x` and `y` are both `0`. The first member of the tuple is `x` and the second is `y`.
+---@field shift Vector? Only loaded if `layers` is not defined. The shift in tiles. `util.by_pixel()` can be used to divide the shift by 32 which is the usual pixel height/width of 1 tile in normal resolution. Note that 32 p...
+---@field rotate_shift boolean? Only loaded if `layers` is not defined.
+---@field apply_special_effect boolean? Only loaded if `layers` is not defined.
+---@field scale number? Only loaded if `layers` is not defined. Values other than `1` specify the scale of the sprite on default zoom. A scale of `2` means that the picture will be two times bigger on screen (and thus more p...
+---@field draw_as_shadow boolean? Only loaded if `layers` is not defined. Only one of `draw_as_shadow`, `draw_as_glow` and `draw_as_light` can be true. This takes precedence over `draw_as_glow` and `draw_as_light`.
+---@field draw_as_glow boolean? Only loaded if `layers` is not defined. Only one of `draw_as_shadow`, `draw_as_glow` and `draw_as_light` can be true. This takes precedence over `draw_as_light`. Draws first as a normal sprite, then a...
+---@field draw_as_light boolean? Only loaded if `layers` is not defined. Only one of `draw_as_shadow`, `draw_as_glow` and `draw_as_light` can be true.
+---@field mipmap_count number? Only loaded if `layers` is not defined. Only loaded if this is an icon, that is it has the flag `"group=icon"` or `"group=gui"`.
+---@field apply_runtime_tint boolean? Only loaded if `layers` is not defined.
+---@field tint_as_overlay boolean? Only loaded if `layers` is not defined.
+---@field invert_colors boolean? Only loaded if `layers` is not defined.
+---@field tint Color? Only loaded if `layers` is not defined.
+---@field blend_mode BlendMode? Only loaded if `layers` is not defined.
+---@field load_in_minimal_mode boolean? Only loaded if `layers` is not defined. Minimal mode is entered when mod loading fails. You are in it when you see the gray box after (part of) the loading screen that tells you a mod error. Modders c...
+---@field premul_alpha boolean? Only loaded if `layers` is not defined. Whether alpha should be pre-multiplied.
+---@field allow_forced_downscale boolean? Only loaded if `layers` is not defined. If `true`, the sprite may be downsampled to half its size on load even when 'Sprite quality' graphics setting is set to 'High'. Whether downsampling happens dep...
+---@field generate_sdf boolean? Only loaded if `layers` is not defined. Unused.
+---@field surface SpriteUsageSurfaceHint? Only loaded if `layers` is not defined. Provides hint to sprite atlas system, so it can try to put sprites that are intended to be used at the same locations to the same sprite atlas.
+---@field usage SpriteUsageHint? Only loaded if `layers` is not defined. Provides hint to sprite atlas system, so it can pack sprites that are related to each other to the same sprite atlas.
+
+---@class StickerPrototype : EntityPrototype
+--- Entity that sticks to another entity, and damages/slows it. Stickers can only be attached to [UnitPrototype](prototype:UnitPrototype), [CharacterPrototype](prototype:CharacterPrototype), [CarPrototype...
+---@field duration_in_ticks number Must be > 0.
+---@field animation Animation? 
+---@field render_layer RenderLayer? 
+---@field damage_interval number? Interval between application of `damage_per_tick`, in ticks.
+---@field spread_fire_entity EntityID? If this is given, this sticker is considered a "fire sticker" for some functions, such as [BaseAttackParameters::fire_penalty](prototype:BaseAttackParameters::fire_penalty) and [EntityPrototypeFlags::...
+---@field fire_spread_cooldown number? 
+---@field fire_spread_radius number? 
+---@field stickers_per_square_meter number? 
+---@field force_visibility ForceCondition? 
+---@field single_particle boolean? 
+---@field use_damage_substitute boolean? 
+---@field damage_per_tick DamageParameters? Applied every `damage_interval` ticks, so may not necessarily be "per tick".
+---@field target_movement_modifier number? Less than 1 to reduce movement speed, more than 1 to increase it.
+---@field target_movement_modifier_from number? The modifier value when the sticker is attached. It linearly changes over time to reach `target_movement_modifier_to`.
+---@field target_movement_modifier_to number? The modifier value when the sticker expires. It linearly changes over time starting from `target_movement_modifier_from`.
+---@field target_movement_max number? The maximum movement speed for the target. Negative values are ignored.
+---@field target_movement_max_from number? The maximum movement speed for the target when the sticker is attached. It linearly changes over time to reach `target_movement_max_to`. Negative values are ignored.
+---@field target_movement_max_to number? The maximum movement speed for the target when the sticker expires. It linearly changes over time starting from `target_movement_max_from`. Negative values are ignored.
+---@field ground_target boolean? If true, causes the target entity to become "grounded", disabling flight. This only applies to Character entities wearing mech armor.
+---@field vehicle_speed_modifier number? Less than 1 to reduce vehicle speed, more than 1 to increase it.
+---@field vehicle_speed_modifier_from number? Works similarly to `target_movement_modifier_from`.
+---@field vehicle_speed_modifier_to number? Works similarly to `target_movement_modifier_to`.
+---@field vehicle_speed_max number? The maximum movement speed for vehicles. Negative values are ignored.
+---@field vehicle_speed_max_from number? The maximum movement speed for vehicles when the sticker is attached. It linearly changes over time to reach `vehicle_speed_max_to`. Negative values are ignored.
+---@field vehicle_speed_max_to number? The maximum movement speed for vehicles when the sticker expires. It linearly changes over time starting from `vehicle_speed_max_from`. Negative values are ignored.
+---@field vehicle_friction_modifier number? 
+---@field vehicle_friction_modifier_from number? Works similarly to `target_movement_modifier_from`.
+---@field vehicle_friction_modifier_to number? Works similarly to `target_movement_modifier_to`.
+---@field selection_box_type CursorBoxType? Using this property marks the sticker as a "selection sticker", meaning that the selection box will be rendered around the entity when the sticker is on it.
+---@field update_effects table<number, TriggerEffectWithCooldown> Effects (with cooldowns) to trigger every tick.
+---@field hidden true The `hidden` property of stickers is hardcoded to `true`.
+---@field hidden_in_factoriopedia true The `hidden_in_factoriopedia` property of stickers is hardcoded to `true`.
+
+---@class StorageTankPrototype : EntityWithOwnerPrototype
+--- A [storage tank](https://wiki.factorio.com/Storage_tank).
+---@field fluid_box FluidBox 
+---@field window_bounding_box BoundingBox The location of the window showing the contents. Note that for `window_background` the width and height are determined by the sprite and window_bounding_box only determines the drawing location. For `...
+---@field pictures StorageTankPictures? 
+---@field flow_length_in_ticks number Must be positive. Used for determining the x position inside the `flow_sprite` when drawing the storage tank. Does not affect gameplay. The x position of the sprite will be `((game.tick % flow_length_...
+---@field two_direction_only boolean? 
+---@field show_fluid_icon boolean? Whether the "alt-mode icon" should be drawn at all.
+---@field circuit_wire_max_distance number? 
+---@field draw_copper_wires boolean? 
+---@field draw_circuit_wires boolean? 
+---@field circuit_connector (CircuitConnectorDefinition, CircuitConnectorDefinition, CircuitConnectorDefinition, CircuitConnectorDefinition) 
+
+---@class StraightRailPrototype : RailPrototype
+--- A straight rail.
+---@field collision_box BoundingBox? The [collision_box](prototype:EntityPrototype::collision_box) of straight rail is hardcoded to `{{-0.7, -0.99}, {0.7, 0.99}}`.
+
+---@class SurfacePropertyPrototype : Prototype
+---@field localised_unit_key string? The locale key of the unit of the property. In-game, the locale is provided the `__1__` parameter, which is the value of the property.
+---@field default_value number 
+---@field is_time boolean? 
+
+---@class SurfacePrototype : Prototype
+---@field surface_properties table<SurfacePropertyID, number> 
+---@field icons table<number, IconData> Can't be an empty array.
+---@field icon FileName? Path to the icon file. Only loaded, and mandatory if `icons` is not defined.
+---@field icon_size SpriteSizeType? The size of the square icon, in pixels. E.g. `32` for a 32px by 32px icon. Must be larger than `0`. Only loaded if `icons` is not defined.
+
+---@class TechnologyPrototype : Prototype
+--- A [technology](https://wiki.factorio.com/Technologies).
+---@field name string If this name ends with `-<number>`, that number is ignored for localization purposes. E.g. if the name is `technology-3`, the game looks for the `technology-name.technology` localization. The technolo...
+---@field icons table<number, IconData> Can't be an empty array.
+---@field icon FileName? Path to the icon file. Only loaded, and mandatory if `icons` is not defined.
+---@field icon_size SpriteSizeType? The size of the square icon, in pixels. E.g. `32` for a 32px by 32px icon. Must be larger than `0`. The base game uses 256px icons for technologies. Only loaded if `icons` is not defined.
+---@field upgrade boolean? When set to true, and the technology contains several levels, only the relevant one is displayed in the technology screen.
+---@field enabled boolean? 
+---@field essential boolean? Whether the technology should be shown in the technology tree GUI when "Show only essential technologies" is enabled.
+---@field visible_when_disabled boolean? Controls whether the technology is shown in the tech GUI when it is not `enabled`.
+---@field ignore_tech_cost_multiplier boolean? Controls whether the technology cost ignores the tech cost multiplier set in the [DifficultySettings](runtime:DifficultySettings). E.g. `4` for the default expensive difficulty.
+---@field allows_productivity boolean? 
+---@field research_trigger TechnologyTrigger? Mandatory if `unit` is not defined.
+---@field unit TechnologyUnit? Determines the cost in items and time of the technology. Mandatory if `research_trigger` is not defined.
+---@field max_level (number|"infinite")? `"infinite"` for infinite technologies, otherwise `uint32`. Defaults to the same level as the technology, which is `0` for non-upgrades, and the level of the upgrade for upgrades.
+---@field prerequisites table<number, TechnologyID> List of technologies needed to be researched before this one can be researched.
+---@field show_levels_info boolean? Can be used to enable or disable showing levels info in technology slot.
+---@field effects table<number, Modifier> List of effects of the technology (applied when the technology is researched).
+---@field hidden boolean? Hides the technology from the tech screen.
+
+---@class TemporaryContainerPrototype : ContainerPrototype
+---@field destroy_on_empty boolean? 
+---@field time_to_live number? 
+---@field alert_after_time number? 
+
+---@class ThrusterPrototype : EntityWithOwnerPrototype
+--- Consumes two fluids as fuel to produce thrust for a space platform.
+---@field min_performance ThrusterPerformancePoint 
+---@field max_performance ThrusterPerformancePoint `max_performance.fluid_volume` must not be smaller than `min_performance.fluid_volume`.
+---@field fuel_fluid_box FluidBox If a [filter](prototype:FluidBox::filter) is set for this fluidbox it determines what the thruster considers the first fuel.
+---@field oxidizer_fluid_box FluidBox If a [filter](prototype:FluidBox::filter) is set for this fluidbox it determines what the thruster considers the second fuel.
+---@field graphics_set ThrusterGraphicsSet? 
+---@field plumes PlumesSpecification? 
+
+---@class TileEffectDefinition
+--- Used to define the parameters for tile shaders.
+---@field type "tile-effect" 
+---@field name string Name of the tile-effect.
+---@field shader "water"|"space"|"puddle" 
+---@field water WaterTileEffectParameters? Only loaded, and mandatory if `shader` is `"water"`.
+---@field space SpaceTileEffectParameters? Only loaded, and mandatory if `shader` is `"space"`.
+---@field puddle PuddleTileEffectParameters? Only loaded, and mandatory if `shader` is `"puddle"`.
+
+---@class TileGhostPrototype : EntityPrototype
+--- The entity used for tile ghosts.
+
+---@class TilePrototype : Prototype
+--- A [tile](https://wiki.factorio.com/Tile).
+---@field collision_mask CollisionMaskConnector 
+---@field layer number Specifies transition drawing priority.
+---@field build_animations Animation4Way? The build animation used when this tile is built on a space platform.
+---@field build_animations_background Animation4Way? 
+---@field built_animation_frame number? When the build_animations frame reaches this point the tile is built. Mandatory if `build_animations` is defined.
+---@field variants TileTransitionsVariants Graphics for this tile.
+---@field map_color Color 
+---@field icons table<number, IconData> Can't be an empty array. If this and `icon` is not set, the `material_background` in `variants` is used as the icon.
+---@field icon FileName? Path to the icon file. If this and `icons` is not set, the `material_background` in `variants` is used as the icon. Only loaded if `icons` is not defined.
+---@field icon_size SpriteSizeType? The size of the square icon, in pixels. E.g. `32` for a 32px by 32px icon. Must be larger than `0`. Only loaded if `icons` is not defined.
+---@field lowland_fog boolean? For surfaces that use [fog effect](prototype:SurfaceRenderParameters::fog) of type `gleba`, this property determines whether given tile should contribute to fog intensity on a chunk or not.
+---@field transition_overlay_layer_offset number? 
+---@field sprite_usage_surface SpriteUsageSurfaceHint? 
+---@field layer_group TileRenderLayer? 
+---@field transition_merges_with_tile TileID? 
+---@field effect_color Color? 
+---@field tint Color? 
+---@field particle_tints TileBasedParticleTints? 
+---@field walking_sound Sound? 
+---@field landing_steps_sound Sound? 
+---@field driving_sound InterruptibleSound? 
+---@field build_sound (Sound|TileBuildSound)? If this is loaded as one Sound, it is loaded as the "small" build sound.
+---@field mined_sound Sound? 
+---@field walking_speed_modifier number? 
+---@field vehicle_friction_modifier number? 
+---@field decorative_removal_probability number? 
+---@field allowed_neighbors table<number, TileID> Array of tile names that are allowed next to this one.
+---@field needs_correction boolean? Whether the tile needs tile correction logic applied when it's generated in the world, to prevent graphical artifacts. The tile correction logic disallows 1-wide stripes of the tile, see [Friday Facts...
+---@field minable MinableProperties? If you want the tile to not be mineable, don't specify the minable property. Only non-mineable tiles become hidden tiles when placing mineable tiles on top of them.
+---@field fluid FluidID? 
+---@field next_direction TileID? 
+---@field can_be_part_of_blueprint boolean? 
+---@field is_foundation boolean? 
+---@field destroys_dropped_items boolean? If items dropped on this tile are destroyed.
+---@field allows_being_covered boolean? 
+---@field searchable boolean? 
+---@field max_health number? Must be equal to or greater than 0.
+---@field weight Weight? 
+---@field dying_explosion (ExplosionDefinition|table<number, ExplosionDefinition>)? Triggers when a foundation tile is destroyed by an asteroid.
+---@field absorptions_per_second table<AirbornePollutantID, number> 
+---@field default_cover_tile TileID? 
+---@field frozen_variant TileID? 
+---@field thawed_variant TileID? 
+---@field effect TileEffectDefinitionID? 
+---@field trigger_effect TriggerEffect? Called by [InvokeTileEffectTriggerEffectItem](prototype:InvokeTileEffectTriggerEffectItem).
+---@field default_destroyed_dropped_item_trigger Trigger? The effect/trigger that runs when an item is destroyed by being dropped on this tile. If the item defines [its own trigger](prototype:ItemPrototype::destroyed_by_dropping_trigger) it will override thi...
+---@field scorch_mark_color Color? 
+---@field check_collision_with_entities boolean? If set to true, the game will check for collisions with entities before building or mining the tile. If entities are in the way it is not possible to mine/build the tile.
+---@field effect_color_secondary Color? Used by the [pollution](https://wiki.factorio.com/Pollution) shader.
+---@field effect_is_opaque boolean? 
+---@field transitions table<number, TileTransitionsToTiles> Extra transitions.
+---@field transitions_between_transitions table<number, TileTransitionsBetweenTransitions> 
+---@field autoplace AutoplaceSpecification? 
+---@field placeable_by (ItemToPlace|table<number, ItemToPlace>)? 
+---@field bound_decoratives (DecorativeID|table<number, DecorativeID>)? 
+---@field ambient_sounds_group TileID? 
+---@field ambient_sounds (WorldAmbientSoundDefinition|table<number, WorldAmbientSoundDefinition>)? 
+
+---@class TipsAndTricksItem : PrototypeBase
+--- A tips and tricks entry.
+---@field image FileName? 
+---@field simulation SimulationDefinition? 
+---@field tag string? String to add in front of the tips and trick entries name. Can be anything, the base game tends to use [rich text](https://wiki.factorio.com/Rich_text) tags for items, e.g. `[item=wooden-chest]` here.
+---@field category string? Name of a [TipsAndTricksItemCategory](prototype:TipsAndTricksItemCategory), used for the sorting of this tips and tricks entry. Tips and trick entries are sorted first by category and then by their `o...
+---@field indent number? The tips and tricks entry is indented by `indent`×6 spaces.
+---@field is_title boolean? Whether the tip title on the left in the tips and tricks GUI should use the "title_tip_item" style (semi bold font).
+---@field trigger TipTrigger? Condition for when the tip notification should be shown to the player.
+---@field skip_trigger TipTrigger? Condition for never showing the tip notification to the player.
+---@field tutorial string? Name of a [TutorialDefinition](prototype:TutorialDefinition).
+---@field starting_status TipStatus? 
+---@field dependencies table<number, string> An array of names of other tips and tricks items. This tips and tricks entry is only shown to the player once they have marked all dependencies as read.
+---@field player_input_method_filter PlayerInputMethodFilter? 
+---@field icons table<number, IconData> Can't be an empty array.
+---@field icon FileName? Path to the icon file. Only loaded if `icons` is not defined.
+---@field icon_size SpriteSizeType? The size of the square icon, in pixels. E.g. `32` for a 32px by 32px icon. Must be larger than `0`. Only loaded if `icons` is not defined.
+---@field order Order? Used to order prototypes in inventory, recipes and GUIs. May not exceed a length of 200 characters.
+
+---@class TipsAndTricksItemCategory
+--- A [TipsAndTricksItem](prototype:TipsAndTricksItem) category, used for sorting of tips and tricks entries: Tips and trick entries are sorted first by category and then by their order within that catego...
+---@field type "tips-and-tricks-item-category" 
+---@field name string 
+---@field order Order Tips and trick categories are sorted by `order`, and then the tips and tips entries are sorted by their own order within those categories.
+
+---@class ToolPrototype : ItemPrototype
+--- Items with a "durability". Used for [science packs](https://wiki.factorio.com/Science_pack).
+---@field durability number? The durability of this tool. Must be positive. Mandatory if `infinite` is false. Ignored if <code>infinite</code> is true.
+---@field durability_description_key string? May not be longer than 200 characters.
+---@field durability_description_value string? May not be longer than 200 characters. In-game, the game provides the locale with three [parameters](https://wiki.factorio.com/Tutorial:Localisation#Localising_with_parameters): `__1__`: remaining dur...
+---@field infinite boolean? Whether this tool has infinite durability. If this is false, `durability` must be specified.
+
+---@class TrainPathAchievementPrototype : AchievementPrototype
+--- This prototype is used for receiving an achievement when the player has a specified train path length.
+---@field minimum_distance number The achievement will trigger if a train path is longer than this.
+
+---@class TrainStopPrototype : EntityWithOwnerPrototype
+--- A [train stop](https://wiki.factorio.com/Train_stop).
+---@field animation_ticks_per_frame number 
+---@field rail_overlay_animations Animation4Way? 
+---@field animations Animation4Way? 
+---@field top_animations Animation4Way? 
+---@field default_train_stopped_signal SignalIDConnector? 
+---@field default_trains_count_signal SignalIDConnector? 
+---@field default_trains_limit_signal SignalIDConnector? 
+---@field default_priority_signal SignalIDConnector? 
+---@field circuit_wire_max_distance number? 
+---@field draw_copper_wires boolean? 
+---@field draw_circuit_wires boolean? 
+---@field color Color? 
+---@field chart_name boolean? 
+---@field light1 TrainStopLight? 
+---@field light2 TrainStopLight? 
+---@field drawing_boxes TrainStopDrawingBoxes? 
+---@field circuit_connector (CircuitConnectorDefinition, CircuitConnectorDefinition, CircuitConnectorDefinition, CircuitConnectorDefinition) 
+---@field build_grid_size 2 Has to be 2 for 2x2 grid.
+
+---@class TransportBeltConnectablePrototype : EntityWithOwnerPrototype
+--- Abstract class that anything that is a belt or can connect to belts uses.
+---@field belt_animation_set TransportBeltAnimationSet? 
+---@field speed number The speed of the belt: `speed × 480 = x Items/second`. The raw value is expressed as the number of tiles traveled by each item on the belt per tick, relative to the belt's maximum density - e.g. `x it...
+---@field animation_speed_coefficient number? 
+---@field collision_box BoundingBox? Transport belt connectable entities must have [collision_box](prototype:EntityPrototype::collision_box) of an appropriate minimal size, they should occupy more than half of every tile the entity cover...
+---@field flags EntityPrototypeFlags? Transport belt connectable entities cannot have the `"building-direction-8-way"` flag.
+
+---@class TransportBeltPrototype : TransportBeltConnectablePrototype
+--- A [transport belt](https://wiki.factorio.com/Transport_belt).
+---@field connector_frame_sprites TransportBeltConnectorFrame? 
+---@field circuit_wire_max_distance number? The maximum circuit wire distance for this entity.
+---@field draw_copper_wires boolean? 
+---@field draw_circuit_wires boolean? 
+---@field circuit_connector table<number, CircuitConnectorDefinition> Set of 7 [circuit connector definitions](prototype:CircuitConnectorDefinition) in order: X, H, V, SE, SW, NE and NW.
+---@field belt_animation_set TransportBeltAnimationSetWithCorners? 
+---@field related_underground_belt EntityID? The name of the [UndergroundBeltPrototype](prototype:UndergroundBeltPrototype) which is used in quick-replace fashion when the smart belt dragging behavior is triggered.
+
+---@class TreePrototype : EntityWithHealthPrototype
+--- A [tree](https://wiki.factorio.com/Tree).
+---@field variation_weights table<number, number> 
+---@field darkness_of_burnt_tree number? 
+---@field pictures SpriteVariations? Mandatory if `variations` is not defined.
+---@field variations table<number, TreeVariation> If defined, it can't be empty.
+---@field colors table<number, Color> Mandatory if `variations` is defined.
+---@field stateless_visualisation_variations table<number, StatelessVisualisation|table<number, StatelessVisualisation>> 
+---@field healing_per_tick number? The amount of health automatically regenerated. Trees will regenerate every 60 ticks with `healing_per_tick × 60`.
+
+---@class TriggerTargetType
+--- The base game always internally defines a "common" trigger target type. See [Design discussion: Trigger target type](https://forums.factorio.com/71657).
+---@field type "trigger-target-type" 
+---@field name string 
+
+---@class TrivialSmokePrototype : Prototype
+--- Smoke, but it's not an entity for optimization purposes.
+---@field animation Animation 
+---@field duration number Can't be 0 - the smoke will never render.
+---@field glow_animation Animation? 
+---@field color Color? 
+---@field start_scale number? 
+---@field end_scale number? 
+---@field movement_slow_down_factor number? Value between 0 and 1, with 1 being no slowdown and 0 being no movement.
+---@field spread_duration number? 
+---@field fade_away_duration number? `fade_in_duration` + `fade_away_duration` must be <= `duration`.
+---@field fade_in_duration number? `fade_in_duration` + `fade_away_duration` must be <= `duration`.
+---@field glow_fade_away_duration number? 
+---@field cyclic boolean? 
+---@field affected_by_wind boolean? Smoke always moves randomly unless `movement_slow_down_factor` is 0. If `affected_by_wind` is true, the smoke will also be moved by wind.
+---@field show_when_smoke_off boolean? 
+---@field render_layer RenderLayer? 
+
+---@class TurretPrototype : EntityWithOwnerPrototype
+--- A turret that needs no extra ammunition. See the children for turrets that need some kind of ammunition.
+---@field attack_parameters AttackParameters Requires ammo_type in attack_parameters unless this is a [AmmoTurretPrototype](prototype:AmmoTurretPrototype).
+---@field folded_animation RotatedAnimation8Way 
+---@field call_for_help_radius number 
+---@field attack_target_mask TriggerTargetMask? 
+---@field ignore_target_mask TriggerTargetMask? 
+---@field shoot_in_prepare_state boolean? 
+---@field start_attacking_only_when_can_shoot boolean? When `false` the turret will enter `starting_attack` state without checking its ammo or energy levels. [FluidTurretPrototype](prototype:FluidTurretPrototype) forces this to `true`.
+---@field turret_base_has_direction boolean? When `true` the turret's collision box will affected by its rotation.
+---@field random_animation_offset boolean? 
+---@field attack_from_start_frame boolean? 
+---@field allow_turning_when_starting_attack boolean? 
+---@field gun_animation_secondary_draw_order number? 
+---@field gun_animation_render_layer RenderLayer? 
+---@field graphics_set TurretGraphicsSet 
+---@field preparing_animation RotatedAnimation8Way? 
+---@field prepared_animation RotatedAnimation8Way? 
+---@field prepared_alternative_animation RotatedAnimation8Way? 
+---@field starting_attack_animation RotatedAnimation8Way? 
+---@field attacking_animation RotatedAnimation8Way? 
+---@field energy_glow_animation RotatedAnimation8Way? 
+---@field resource_indicator_animation RotatedAnimation8Way? 
+---@field ending_attack_animation RotatedAnimation8Way? 
+---@field folding_animation RotatedAnimation8Way? 
+---@field integration Sprite? 
+---@field special_effect TurretSpecialEffect? 
+---@field glow_light_intensity number? The intensity of light in the form of `energy_glow_animation` drawn on top of `energy_glow_animation`.
+---@field energy_glow_animation_flicker_strength number? The range of the flickering of the alpha of `energy_glow_animation`. Default is range 0.2, so animation alpha can be anywhere between 0.8 and 1.0.
+---@field starting_attack_sound Sound? 
+---@field dying_sound Sound? 
+---@field preparing_sound Sound? 
+---@field folding_sound Sound? 
+---@field prepared_sound Sound? 
+---@field prepared_alternative_sound Sound? 
+---@field rotating_sound InterruptibleSound? 
+---@field default_speed number? 
+---@field default_speed_secondary number? 
+---@field default_speed_when_killed number? 
+---@field default_starting_progress_when_killed number? 
+---@field rotation_speed number? 
+---@field rotation_speed_secondary number? 
+---@field rotation_speed_when_killed number? 
+---@field rotation_starting_progress_when_killed number? 
+---@field preparing_speed number? Controls the speed of the preparing_animation: `1 ÷ preparing_speed = duration of the preparing_animation`
+---@field preparing_speed_secondary number? 
+---@field preparing_speed_when_killed number? 
+---@field preparing_starting_progress_when_killed number? 
+---@field folded_speed number? It's randomized whether a particular turret uses the primary or the secondary speed for its animations. Controls the speed of the folded_animation: `1 ÷ folded_speed = duration of the folded_animation...
+---@field folded_speed_secondary number? It's randomized whether a particular turret uses the primary or the secondary speed for its animations. Controls the speed of the folded_animation: `1 ÷ folded_speed_secondary = duration of the folded...
+---@field folded_speed_when_killed number? 
+---@field folded_starting_progress_when_killed number? 
+---@field prepared_speed number? It's randomized whether a particular turret uses the primary or the secondary speed for its animations. Controls the speed of the prepared_animation: `1 ÷ prepared_speed = duration of the prepared_ani...
+---@field prepared_speed_secondary number? It's randomized whether a particular turret uses the primary or the secondary speed for its animations. Controls the speed of the prepared_animation: `1 ÷ prepared_speed_secondary = duration of the pr...
+---@field prepared_speed_when_killed number? 
+---@field prepared_starting_progress_when_killed number? 
+---@field prepared_alternative_speed number? It's randomized whether a particular turret uses the primary or the secondary speed for its animations. Controls the speed of the prepared_alternative_animation: `1 ÷ prepared_alternative_speed = dura...
+---@field prepared_alternative_speed_secondary number? It's randomized whether a particular turret uses the primary or the secondary speed for its animations. Controls the speed of the prepared_alternative_animation: `1 ÷ prepared_alternative_speed_second...
+---@field prepared_alternative_speed_when_killed number? 
+---@field prepared_alternative_starting_progress_when_killed number? 
+---@field prepared_alternative_chance number? The chance for `prepared_alternative_animation` to be used.
+---@field starting_attack_speed number? Controls the speed of the starting_attack_animation: `1 ÷ starting_attack_speed = duration of the starting_attack_animation`
+---@field starting_attack_speed_secondary number? 
+---@field starting_attack_speed_when_killed number? 
+---@field starting_attack_starting_progress_when_killed number? 
+---@field attacking_speed number? Controls the speed of the attacking_animation: `1 ÷ attacking_speed = duration of the attacking_animation`
+---@field ending_attack_speed number? Controls the speed of the ending_attack_animation: `1 ÷ ending_attack_speed = duration of the ending_attack_animation`
+---@field ending_attack_speed_secondary number? 
+---@field ending_attack_speed_when_killed number? 
+---@field ending_attack_starting_progress_when_killed number? 
+---@field folding_speed number? Controls the speed of the folding_animation: `1 ÷ folding_speed = duration of the folding_animation`
+---@field folding_speed_secondary number? 
+---@field folding_speed_when_killed number? 
+---@field folding_starting_progress_when_killed number? 
+---@field prepare_range number? 
+---@field alert_when_attacking boolean? 
+---@field spawn_decorations_on_expansion boolean? Whether `spawn_decoration` should be spawned when this turret is created through [enemy expansion](https://wiki.factorio.com/Enemies#Expansions).
+---@field folded_animation_is_stateless boolean? 
+---@field unfolds_before_dying boolean? 
+---@field spawn_decoration table<number, CreateDecorativesTriggerEffectItem> Decoratives to be created when the spawner is created by the [map generator](https://wiki.factorio.com/Map_generator). Placed when enemies expand if `spawn_decorations_on_expansion` is set to true.
+---@field folded_state_corpse (EntityID|table<number, EntityID>)? 
+---@field can_retarget_while_starting_attack boolean? 
+---@field is_military_target boolean? Whether this prototype should be a high priority target for enemy forces. See [Military units and structures](https://wiki.factorio.com/Military_units_and_structures).
+---@field circuit_wire_max_distance number? The maximum circuit wire distance for this entity.
+---@field draw_copper_wires boolean? 
+---@field draw_circuit_wires boolean? 
+---@field circuit_connector table<number, CircuitConnectorDefinition> Set of [circuit connector definitions](prototype:CircuitConnectorDefinition) for all directions used by this turret. Required amount of elements is based on other prototype values: 8 elements if build...
+
+---@class TutorialDefinition : PrototypeBase
+--- The definition of the tutorial to be used in the tips and tricks, see [TipsAndTricksItem](prototype:TipsAndTricksItem). The actual tutorial scripting code is defined in the tutorial scenario. The scen...
+---@field scenario string Name of the folder for this tutorial scenario in the [`tutorials` folder](runtime:mod-structure).
+---@field order Order? Used to order prototypes in inventory, recipes and GUIs. May not exceed a length of 200 characters.
+
+---@class UndergroundBeltPrototype : TransportBeltConnectablePrototype
+--- An [underground belt](https://wiki.factorio.com/Underground_belt).
+---@field max_distance number 
+---@field structure UndergroundBeltStructure? 
+---@field underground_sprite Sprite? 
+---@field underground_remove_belts_sprite Sprite? 
+---@field max_distance_underground_remove_belts_sprite Sprite? 
+---@field underground_collision_mask CollisionMaskConnector? 
+---@field max_distance_tint Color? 
+
+---@class UnitPrototype : EntityWithOwnerPrototype
+--- Entity that moves around and attacks players, for example [biters and spitters](https://wiki.factorio.com/Enemies#Creatures).
+---@field run_animation RotatedAnimation 
+---@field attack_parameters AttackParameters Requires animation in attack_parameters. Requires ammo_type in attack_parameters.
+---@field warcry Sound? A sound the unit makes when it sets out to attack.
+---@field movement_speed number Movement speed of the unit in the world, in tiles per tick. Must be equal to or greater than 0.
+---@field distance_per_frame number How fast the `run_animation` frames are advanced. The animations are advanced animation_speed frames per `distance_per_frame` that the unit moves. `frames_advanced = (distance_moved ÷ distance_per_fra...
+---@field distraction_cooldown number 
+---@field vision_distance number Max is 100. Note: Setting to 50 or above can lead to undocumented behavior of individual units creating groups on their own when attacking or being attacked.
+---@field rotation_speed number? 
+---@field dying_sound Sound? The sound file to play when entity dies.
+---@field min_pursue_time number? In ticks.
+---@field has_belt_immunity boolean? If the unit is immune to movement by belts.
+---@field max_pursue_distance number? 
+---@field radar_range number? In chunks. The radius of how many chunks this unit charts around itself.
+---@field ai_settings UnitAISettings? 
+---@field move_while_shooting boolean? 
+---@field can_open_gates boolean? 
+---@field affected_by_tiles boolean? 
+---@field render_layer RenderLayer? 
+---@field light LightDefinition? 
+---@field absorptions_to_join_attack table<AirbornePollutantID, number> 
+---@field spawning_time_modifier number? 
+---@field walking_sound Sound? 
+---@field alternative_attacking_frame_sequence UnitAlternativeFrameSequence? 
+---@field running_sound_animation_positions table<number, number> Only loaded if `walking_sound` is defined.
+---@field is_military_target true Whether this prototype should be a high priority target for enemy forces. See [Military units and structures](https://wiki.factorio.com/Military_units_and_structures).
+---@field allow_run_time_change_of_is_military_target false If this is true, this entities `is_military_target property` can be changed runtime (on the entity, not on the prototype itself).
+
+---@class UpgradeItemPrototype : SelectionToolPrototype
+--- An [upgrade planner](https://wiki.factorio.com/Upgrade_planner). For an entity to be allowed as an upgrade source, it must be minable, may not have "not-upgradable" flag set and may not be [hidden](pr...
+---@field stack_size 1 Count of items of the same name that can be stored in one inventory slot. Must be 1 when the `"not-stackable"` flag is set.
+---@field draw_label_for_cursor_render boolean? If the item will draw its label when held in the cursor in place of the item count.
+---@field select SelectionModeData The [SelectionModeData::mode](prototype:SelectionModeData::mode) is hardcoded to `"upgrade"`. The filters are parsed, but then ignored and forced to be empty.
+---@field alt_select SelectionModeData The [SelectionModeData::mode](prototype:SelectionModeData::mode) is hardcoded to `"cancel-upgrade"`. The filters are parsed, but then ignored and forced to be empty.
+---@field always_include_tiles boolean? This property is hardcoded to `false`.
+
+---@class UseEntityInEnergyProductionAchievementPrototype : AchievementPrototype
+--- This prototype is used for receiving an achievement when the player produces energy by entity.
+---@field entity EntityID This entity is needed to produce energy, for the player to complete the achievement.
+---@field consumed_condition ItemIDFilter? This item need to be consumed before gaining the achievement.
+---@field produced_condition ItemIDFilter? This item needs to be produced before gaining the achievement.
+---@field required_to_build EntityID? This item need to be built before gaining the achievement.
+
+---@class UseItemAchievementPrototype : AchievementPrototype
+--- This prototype is used for receiving an achievement when the player uses a capsule.
+---@field to_use ItemID This will trigger the achievement, if this capsule is used.
+---@field limit_quality QualityID 
+---@field amount number? How many capsules need to be used.
+---@field limited_to_one_game boolean? If this is false, the player carries over their statistics from this achievement through all their saves.
+
+---@class UtilityConstants : PrototypeBase
+--- Constants used by the game that are not specific to certain prototypes. See [utility-constants.lua](https://github.com/wube/factorio-data/blob/master/core/prototypes/utility-constants.lua) for the val...
+---@field entity_button_background_color Color 
+---@field building_buildable_too_far_tint Color 
+---@field building_buildable_tint Color 
+---@field building_not_buildable_tint Color 
+---@field building_ignorable_tint Color 
+---@field building_no_tint Color 
+---@field underground_belt_max_distance_tint Color 
+---@field underground_pipe_max_distance_tint Color 
+---@field ghost_shader_tint GhostTintSet 
+---@field ghost_shaderless_tint GhostTintSet 
+---@field ghost_shimmer_settings GhostShimmerConfig 
+---@field probability_product_count_tint Color 
+---@field zero_count_value_tint Color 
+---@field equipment_default_background_color Color 
+---@field equipment_default_background_border_color Color 
+---@field equipment_default_grabbed_background_color Color 
+---@field turret_range_visualization_color Color 
+---@field capsule_range_visualization_color Color 
+---@field agricultural_range_visualization_color Color 
+---@field artillery_range_visualization_color Color 
+---@field chart ChartUtilityConstants Chart means map and minimap.
+---@field gui_remark_color Color 
+---@field gui_search_match_foreground_color Color 
+---@field gui_search_match_background_color Color 
+---@field default_player_force_color Color 
+---@field default_enemy_force_color Color 
+---@field default_other_force_color Color 
+---@field deconstruct_mark_tint Color 
+---@field rail_planner_count_button_color Color 
+---@field count_button_size number 
+---@field logistic_gui_unselected_network_highlight_tint Color 
+---@field logistic_gui_selected_network_highlight_tint Color 
+---@field chart_search_highlight Color 
+---@field selected_chart_search_highlight Color 
+---@field zoom_to_world_can_use_nightvision boolean 
+---@field zoom_to_world_effect_strength number 
+---@field max_logistic_filter_count LogisticFilterIndex 
+---@field max_terrain_building_size number 
+---@field small_area_size number 
+---@field medium_area_size number 
+---@field large_area_size number 
+---@field huge_platform_animation_sound_area number 
+---@field small_blueprint_area_size number 
+---@field medium_blueprint_area_size number 
+---@field large_blueprint_area_size number 
+---@field enabled_recipe_slot_tint Color 
+---@field disabled_recipe_slot_tint Color 
+---@field disabled_recipe_slot_background_tint Color 
+---@field forced_enabled_recipe_slot_background_tint Color 
+---@field rail_segment_colors table<number, Color> 
+---@field player_colors table<number, PlayerColorData> The table with `name = "default"` must exist and be the first member of the array.
+---@field server_command_console_chat_color Color 
+---@field script_command_console_chat_color Color 
+---@field default_alert_icon_scale number 
+---@field default_alert_icon_shift_by_type table<string, Vector> 
+---@field default_alert_icon_scale_by_type table<string, number> 
+---@field bonus_gui_ordering BonusGuiOrdering The base game uses more entries here that are applied via the ammo-category.lua file.
+---@field merge_bonus_gui_production_bonuses boolean? If not set, defaults to 'true' when modded and 'false' when vanilla.
+---@field daytime_color_lookup DaytimeColorLookupTable 
+---@field zoom_to_world_daytime_color_lookup DaytimeColorLookupTable 
+---@field frozen_color_lookup ColorLookupTable 
+---@field map_editor MapEditorConstants 
+---@field drop_item_radius number 
+---@field checkerboard_white Color 
+---@field checkerboard_black Color 
+---@field item_outline_color Color 
+---@field item_outline_radius number 
+---@field item_outline_inset number 
+---@field item_outline_sharpness number 
+---@field item_default_random_tint_strength Color 
+---@field spawner_evolution_factor_health_modifier number 
+---@field item_health_bar_colors table<number, ItemHealthColorData> There must be one array item with a threshold of `0`.
+---@field item_ammo_magazine_left_bar_color Color 
+---@field item_tool_durability_bar_color Color 
+---@field filter_outline_color Color 
+---@field icon_shadow_radius number 
+---@field icon_shadow_inset number 
+---@field icon_shadow_sharpness number 
+---@field icon_shadow_color Color 
+---@field clipboard_history_size number 
+---@field recipe_step_limit number 
+---@field manual_rail_building_reach_modifier number 
+---@field train_temporary_stop_wait_time number 
+---@field train_time_wait_condition_default number 
+---@field train_inactivity_wait_condition_default number 
+---@field default_trigger_target_mask_by_type table<string, TriggerTargetMask> The strings are entity types.
+---@field unit_group_pathfind_resolution number 
+---@field unit_group_max_pursue_distance number 
+---@field dynamic_recipe_overload_factor number 
+---@field minimum_recipe_overload_multiplier number 
+---@field maximum_recipe_overload_multiplier number 
+---@field entity_renderer_search_box_limits EntityRendererSearchBoxLimits 
+---@field light_renderer_search_distance_limit number Can be set to anything from range 0 to 255, but larger values will be clamped to 160. Setting it to larger values can have performance impact (growing geometrically).
+---@field tree_leaf_distortion_strength_far Vector 
+---@field tree_leaf_distortion_distortion_far Vector 
+---@field tree_leaf_distortion_speed_far Vector 
+---@field tree_leaf_distortion_strength_near Vector 
+---@field tree_leaf_distortion_distortion_near Vector 
+---@field tree_leaf_distortion_speed_near Vector 
+---@field tree_shadow_roughness number 
+---@field tree_shadow_speed number 
+---@field missing_preview_sprite_location FileName 
+---@field main_menu_background_image_location FileName 
+---@field main_menu_simulations table<string, SimulationDefinition> The strings represent the names of the simulations.
+---@field main_menu_background_vignette_intensity number 
+---@field main_menu_background_vignette_sharpness number 
+---@field feedback_screenshot_subfolder_name string 
+---@field feedback_screenshot_file_name string 
+---@field default_scorch_mark_color Color 
+---@field color_filters table<number, ColorFilterData> 
+---@field minimap_slot_hovered_tint Color 
+---@field minimap_slot_clicked_tint Color 
+---@field clear_cursor_volume_modifier number 
+---@field weapons_in_simulation_volume_modifier number 
+---@field explosions_in_simulation_volume_modifier number 
+---@field enemies_in_simulation_volume_modifier number 
+---@field low_energy_robot_estimate_multiplier number 
+---@field asteroid_spawning_offset SimpleBoundingBox 
+---@field asteroid_fading_range number 
+---@field asteroid_spawning_with_random_orientation_max_speed number 
+---@field asteroid_position_offset_to_speed_coefficient number 
+---@field asteroid_collector_navmesh_refresh_tick_interval number 
+---@field asteroid_collector_blockage_update_tile_distance number 
+---@field asteroid_collector_max_nurbs_control_point_separation number 
+---@field asteroid_collector_static_head_swing_strength_scale number 
+---@field asteroid_collector_static_head_swing_segment_count number 
+---@field space_platform_acceleration_expression MathExpression Variables: speed, thrust, weight, width, height
+---@field space_platform_relative_speed_factor number 
+---@field space_platform_starfield_movement_vector Vector 
+---@field space_platform_max_size SimpleBoundingBox 
+---@field space_platform_dump_cooldown number Determines how fast space platforms will send items in drop slots to the surface. Each item type has its own cooldown.
+---@field space_platform_manual_dump_cooldown number Delay after manual transfer until space platform sends items in drop slots to the surface. Overrides remaining space_platform_dump_cooldown in this instance.
+---@field space_platform_max_relative_speed_deviation_for_asteroid_chunks_update number Space platform remembers relative speed range which asteroids use while it moves. When the range is larger than the specified deviation, the platform will start updating cached trajectories of all ast...
+---@field space_platform_asteroid_chunk_trajectory_updates_per_tick number How many asteroid chunks should be processed per tick, see [space_platform_max_relative_speed_deviation_for_asteroid_chunks_update](prototype:UtilityConstants::space_platform_max_relative_speed_deviat...
+---@field default_item_weight Weight 
+---@field rocket_lift_weight Weight 
+---@field factoriopedia_recycling_recipe_categories table<number, RecipeCategoryID> 
+---@field max_fluid_flow FluidAmount 
+---@field default_pipeline_extent number The default value of [FluidBox::max_pipeline_extent](prototype:FluidBox::max_pipeline_extent).
+---@field default_platform_procession_set ProcessionSet Must contain arrival and departure with [procession_style](prototype:ProcessionPrototype::procession_style) containing 0.
+---@field default_planet_procession_set ProcessionSet Must contain arrival and departure with [procession_style](prototype:ProcessionPrototype::procession_style) containing 0.
+---@field landing_area_clear_zone_radius number Radius of area where cargo pods won't land.
+---@field landing_area_max_radius number Max radius where cargo pods will land.
+---@field lightning_attractor_collection_range_color Color 
+---@field lightning_attractor_protection_range_color Color 
+---@field landing_squash_immunity MapTick 
+---@field ejected_item_lifetime MapTick Silently clamped to be between 1 tick and 5 minutes (`5 * 60 * 60` ticks).
+---@field ejected_item_speed number Silently clamped to be between 0 and 1/60.
+---@field ejected_item_direction_variation number Silently clamped to be between 0 and 0.99.
+---@field ejected_item_friction number Silently clamped to be between 0 and 1.
+---@field train_visualization TrainVisualizationConstants 
+---@field default_collision_masks table<string, CollisionMaskConnector> The strings can be entity types or custom strings.
+---@field show_chunk_components_collision_mask CollisionMaskConnector 
+---@field building_collision_mask CollisionMaskConnector 
+---@field water_collision_mask CollisionMaskConnector 
+---@field ghost_layer CollisionLayerID 
+---@field train_pushed_by_player_max_speed number 
+---@field train_pushed_by_player_max_acceleration number 
+---@field train_pushed_by_player_ignores_friction boolean 
+---@field freezing_temperature number 
+---@field train_on_elevated_rail_shadow_shift_multiplier Vector 
+---@field max_belt_stack_size number Must be >= 1.
+---@field inserter_hand_stack_items_per_sprite ItemCountType Must be >= 1.
+---@field inserter_hand_stack_max_sprites ItemCountType Must be >= 1.
+---@field remote_view_LPF_min_cutoff_frequency number 
+---@field remote_view_LPF_max_cutoff_frequency number 
+---@field space_LPF_min_cutoff_frequency number 
+---@field space_LPF_max_cutoff_frequency number 
+---@field walking_sound_count_reduction_rate number Silently clamped to be between 0 and 1.
+---@field moving_sound_count_reduction_rate number Silently clamped to be between 0 and 1.
+---@field environment_sounds_transition_fade_in_ticks number 
+---@field starmap_orbit_default_color Color 
+---@field starmap_orbit_hovered_color Color 
+---@field starmap_orbit_clicked_color Color 
+---@field starmap_orbit_disabled_color Color 
+---@field time_to_show_full_health_bar MapTick The number of ticks to show a segmented unit's health bar after fully regenerating.
+---@field capture_water_mask_at_layer number Layer within `ground-natural` [tile render layer](prototype:TileRenderLayer) group, before which terrain lightmap alpha channel is copied into water mask. Decals, which need to be masked by water shou...
+---@field logistic_robots_use_busy_robots_queue boolean 
+---@field construction_robots_use_busy_robots_queue boolean 
+---@field quality_selector_dropdown_threshold number 
+---@field maximum_quality_jump number Cap for how many steps of quality the output of something (miner/crafter) may be higher than the input (resource/ingredients). Must be >= 1.
+---@field select_group_row_count number Will be clamped to the range [1, 100].
+---@field select_slot_row_count number Will be clamped to the range [1, 100].
+---@field crafting_queue_slots_per_row number Will be clamped to the range [1, 100].
+---@field logistic_slots_per_row number Will be clamped to the range [2, 100].
+---@field blueprint_big_slots_per_row number Will be clamped to the range [2, 100].
+---@field blueprint_small_slots_per_row number Will be clamped to the range [2, 100].
+---@field inventory_width number Will be clamped to the range [1, 100].
+---@field module_inventory_width number Will be clamped to the range [1, 100].
+---@field trash_inventory_width number Will be clamped to the range [1, 100].
+---@field tooltip_monitor_edge_border number Must be >= 1.
+---@field flying_text_ttl number Must be >= 1.
+---@field train_path_finding TrainPathFinderConstants 
+
+---@class UtilitySounds : PrototypeBase
+--- Sounds used by the game that are not specific to certain prototypes.
+---@field gui_click Sound 
+---@field list_box_click Sound 
+---@field build_small Sound 
+---@field build_medium Sound 
+---@field build_large Sound 
+---@field build_huge Sound 
+---@field cannot_build Sound 
+---@field build_blueprint_small Sound 
+---@field build_blueprint_medium Sound 
+---@field build_blueprint_large Sound 
+---@field build_blueprint_huge Sound 
+---@field build_ghost_upgrade Sound 
+---@field build_ghost_upgrade_cancel Sound 
+---@field build_animated_small Sound 
+---@field build_animated_medium Sound 
+---@field build_animated_large Sound 
+---@field build_animated_huge Sound 
+---@field deconstruct_small Sound 
+---@field deconstruct_medium Sound 
+---@field deconstruct_large Sound 
+---@field deconstruct_huge Sound 
+---@field deconstruct_robot Sound 
+---@field rotated_small Sound 
+---@field rotated_medium Sound 
+---@field rotated_large Sound 
+---@field rotated_huge Sound 
+---@field axe_mining_ore Sound 
+---@field axe_mining_stone Sound 
+---@field mining_wood Sound 
+---@field axe_fighting Sound 
+---@field alert_destroyed Sound 
+---@field console_message Sound 
+---@field scenario_message Sound 
+---@field new_objective Sound 
+---@field game_lost Sound 
+---@field game_won Sound 
+---@field metal_walking_sound Sound 
+---@field research_completed Sound 
+---@field default_manual_repair Sound 
+---@field crafting_finished Sound 
+---@field inventory_click Sound 
+---@field inventory_move Sound 
+---@field clear_cursor Sound 
+---@field armor_insert Sound 
+---@field armor_remove Sound 
+---@field achievement_unlocked Sound 
+---@field wire_connect_pole Sound 
+---@field wire_disconnect Sound 
+---@field wire_pickup Sound 
+---@field tutorial_notice Sound 
+---@field smart_pipette Sound 
+---@field switch_gun Sound 
+---@field picked_up_item Sound 
+---@field paste_activated Sound 
+---@field item_deleted Sound 
+---@field entity_settings_pasted Sound 
+---@field entity_settings_copied Sound 
+---@field item_spawned Sound 
+---@field confirm Sound 
+---@field undo Sound 
+---@field drop_item Sound 
+---@field rail_plan_start Sound 
+---@field default_driving_sound InterruptibleSound 
+---@field default_landing_steps Sound 
+---@field segment_dying_sound Sound? Only present when the Space Age mod is loaded.
+
+---@class UtilitySprites : PrototypeBase
+--- Sprites used by the game that are not specific to certain prototypes.
+---@field cursor_box CursorBoxSpecification 
+---@field platform_entity_build_animations EntityBuildAnimations? Only present when the Space Age mod is loaded.
+---@field bookmark Sprite 
+---@field center Sprite 
+---@field check_mark Sprite 
+---@field check_mark_white Sprite 
+---@field check_mark_green Sprite 
+---@field check_mark_dark_green Sprite 
+---@field not_played_yet_green Sprite 
+---@field not_played_yet_dark_green Sprite 
+---@field played_green Sprite 
+---@field played_dark_green Sprite 
+---@field close_fat Sprite 
+---@field close Sprite 
+---@field close_black Sprite 
+---@field backward_arrow Sprite 
+---@field backward_arrow_black Sprite 
+---@field forward_arrow Sprite 
+---@field forward_arrow_black Sprite 
+---@field recipe_arrow Sprite 
+---@field close_map_preview Sprite 
+---@field color_picker Sprite 
+---@field change_recipe Sprite 
+---@field dropdown Sprite 
+---@field downloading Sprite 
+---@field downloaded Sprite 
+---@field equipment_grid Sprite 
+---@field equipment_grid_small Sprite 
+---@field expand_dots Sprite 
+---@field export Sprite 
+---@field import Sprite 
+---@field map Sprite 
+---@field map_exchange_string Sprite 
+---@field missing_mod_icon Sprite 
+---@field not_available Sprite 
+---@field not_available_black Sprite 
+---@field play Sprite 
+---@field stop Sprite 
+---@field preset Sprite 
+---@field refresh Sprite 
+---@field reset Sprite 
+---@field reset_white Sprite 
+---@field shuffle Sprite 
+---@field station_name Sprite 
+---@field search Sprite 
+---@field sync_mods Sprite 
+---@field trash Sprite 
+---@field trash_white Sprite 
+---@field copy Sprite 
+---@field reassign Sprite 
+---@field warning Sprite 
+---@field warning_white Sprite 
+---@field list_view Sprite 
+---@field grid_view Sprite 
+---@field slots_view Sprite 
+---@field reference_point Sprite 
+---@field mouse_cursor Sprite 
+---@field mouse_cursor_macos Sprite 
+---@field mod_category Sprite 
+---@field mod_last_updated Sprite 
+---@field mod_downloads_count Sprite 
+---@field item_to_be_delivered_symbol Sprite 
+---@field rebuild_mark Sprite 
+---@field any_quality Sprite 
+---@field mod_dependency_arrow Sprite 
+---@field add Sprite 
+---@field add_white Sprite 
+---@field clone Sprite 
+---@field go_to_arrow Sprite 
+---@field pause Sprite 
+---@field speed_down Sprite 
+---@field speed_up Sprite 
+---@field editor_speed_down Sprite 
+---@field editor_pause Sprite 
+---@field editor_play Sprite 
+---@field editor_speed_up Sprite 
+---@field tick_once Sprite 
+---@field tick_sixty Sprite 
+---@field tick_custom Sprite 
+---@field search_icon Sprite 
+---@field too_far Sprite 
+---@field shoot_cursor_green Sprite 
+---@field shoot_cursor_red Sprite 
+---@field electricity_icon Sprite 
+---@field lightning_warning_icon Sprite 
+---@field fuel_icon Sprite 
+---@field ammo_icon Sprite 
+---@field fluid_icon Sprite The sprite will be drawn on top of [fluid turrets](prototype:FluidTurretPrototype) that are out of fluid ammunition and don't have [FluidTurretPrototype::out_of_ammo_alert_icon](prototype:FluidTurretP...
+---@field warning_icon Sprite 
+---@field danger_icon Sprite 
+---@field destroyed_icon Sprite 
+---@field recharge_icon Sprite 
+---@field no_path_icon Sprite 
+---@field destination_full_icon Sprite 
+---@field too_far_from_roboport_icon Sprite 
+---@field pump_cannot_connect_icon Sprite 
+---@field not_enough_repair_packs_icon Sprite 
+---@field not_enough_construction_robots_icon Sprite 
+---@field no_building_material_icon Sprite 
+---@field no_storage_space_icon Sprite 
+---@field no_platform_storage_space_icon Sprite 
+---@field asteroid_collector_path_blocked_icon Sprite 
+---@field unclaimed_cargo_icon Sprite 
+---@field no_roboport_storage_space_icon Sprite 
+---@field cargo_bay_not_connected_icon Sprite 
+---@field frozen_icon Sprite 
+---@field pipeline_disabled_icon Sprite 
+---@field electricity_icon_unplugged Sprite 
+---@field tooltip_category_spoilable Sprite 
+---@field resources_depleted_icon Sprite 
+---@field game_stopped_visualization Sprite 
+---@field health_bar_green_pip Sprite 
+---@field health_bar_yellow_pip Sprite 
+---@field health_bar_red_pip Sprite 
+---@field ghost_bar_pip Sprite 
+---@field bar_gray_pip Sprite 
+---@field shield_bar_pip Sprite 
+---@field hand Sprite 
+---@field hand_black Sprite 
+---@field entity_info_dark_background Sprite 
+---@field medium_gui_arrow Sprite 
+---@field small_gui_arrow Sprite 
+---@field light_medium Sprite 
+---@field light_small Sprite 
+---@field light_cone Sprite 
+---@field color_effect Sprite 
+---@field clock Sprite 
+---@field default_ammo_damage_modifier_icon Sprite 
+---@field default_gun_speed_modifier_icon Sprite 
+---@field default_turret_attack_modifier_icon Sprite 
+---@field hint_arrow_up Sprite 
+---@field hint_arrow_down Sprite 
+---@field hint_arrow_right Sprite 
+---@field hint_arrow_left Sprite 
+---@field fluid_indication_arrow Sprite 
+---@field fluid_indication_arrow_both_ways Sprite 
+---@field heat_exchange_indication Sprite 
+---@field indication_arrow Sprite 
+---@field rail_planner_indication_arrow Sprite 
+---@field rail_planner_indication_arrow_anchored Sprite 
+---@field rail_planner_indication_arrow_too_far Sprite 
+---@field rail_path_not_possible Sprite 
+---@field indication_line Sprite 
+---@field short_indication_line Sprite 
+---@field short_indication_line_green Sprite 
+---@field empty_module_slot Sprite 
+---@field empty_armor_slot Sprite 
+---@field empty_gun_slot Sprite 
+---@field empty_ammo_slot Sprite 
+---@field empty_robot_slot Sprite 
+---@field empty_robot_material_slot Sprite 
+---@field empty_inserter_hand_slot Sprite 
+---@field empty_trash_slot Sprite 
+---@field empty_drop_cargo_slot Sprite 
+---@field upgrade_blueprint Sprite 
+---@field slot Sprite 
+---@field equipment_slot Sprite 
+---@field equipment_collision Sprite 
+---@field battery Sprite 
+---@field green_circle Sprite 
+---@field green_dot Sprite 
+---@field robot_slot Sprite 
+---@field set_bar_slot Sprite 
+---@field missing_icon Sprite 
+---@field deconstruction_mark Sprite 
+---@field buildability_collision Sprite 
+---@field buildability_elevated_collision_line Sprite 
+---@field buildability_elevated_collision_top Sprite 
+---@field buildability_elevated_collision_bottom Sprite 
+---@field buildability_collision_elevated Sprite 
+---@field upgrade_mark Sprite 
+---@field confirm_slot Sprite 
+---@field export_slot Sprite 
+---@field import_slot Sprite 
+---@field none_editor_icon Sprite 
+---@field cable_editor_icon Sprite 
+---@field tile_editor_icon Sprite 
+---@field decorative_editor_icon Sprite 
+---@field asteroid_chunk_editor_icon Sprite 
+---@field resource_editor_icon Sprite 
+---@field entity_editor_icon Sprite 
+---@field item_editor_icon Sprite 
+---@field force_editor_icon Sprite 
+---@field clone_editor_icon Sprite 
+---@field scripting_editor_icon Sprite 
+---@field paint_bucket_icon Sprite 
+---@field surface_editor_icon Sprite 
+---@field time_editor_icon Sprite 
+---@field cliff_editor_icon Sprite 
+---@field brush_icon Sprite 
+---@field spray_icon Sprite 
+---@field cursor_icon Sprite 
+---@field area_icon Sprite 
+---@field line_icon Sprite 
+---@field variations_tool_icon Sprite 
+---@field lua_snippet_tool_icon Sprite 
+---@field editor_selection Sprite 
+---@field brush_square_shape Sprite 
+---@field brush_circle_shape Sprite 
+---@field player_force_icon Sprite 
+---@field neutral_force_icon Sprite 
+---@field enemy_force_icon Sprite 
+---@field nature_icon Sprite 
+---@field no_nature_icon Sprite 
+---@field multiplayer_waiting_icon Sprite 
+---@field spawn_flag Sprite 
+---@field questionmark Sprite 
+---@field copper_wire Sprite 
+---@field green_wire Sprite 
+---@field red_wire Sprite 
+---@field copper_wire_highlight Sprite 
+---@field green_wire_highlight Sprite 
+---@field red_wire_highlight Sprite 
+---@field wire_shadow Sprite 
+---@field and_or Sprite 
+---@field left_arrow Sprite 
+---@field right_arrow Sprite 
+---@field down_arrow Sprite 
+---@field enter Sprite 
+---@field move_tag Sprite 
+---@field side_menu_blueprint_library_icon Sprite 
+---@field side_menu_production_icon Sprite 
+---@field side_menu_bonus_icon Sprite 
+---@field side_menu_tutorials_icon Sprite 
+---@field side_menu_factoriopedia_icon Sprite 
+---@field side_menu_train_icon Sprite 
+---@field side_menu_achievements_icon Sprite 
+---@field side_menu_menu_icon Sprite 
+---@field side_menu_map_icon Sprite 
+---@field side_menu_space_platforms_icon Sprite 
+---@field side_menu_technology_icon Sprite 
+---@field side_menu_logistic_networks_icon Sprite 
+---@field side_menu_players_icon Sprite 
+---@field circuit_network_panel Sprite 
+---@field logistic_network_panel_white Sprite 
+---@field logistic_network_panel_black Sprite 
+---@field rename_icon Sprite 
+---@field achievement_warning Sprite 
+---@field achievement_label Sprite 
+---@field achievement_label_completed Sprite 
+---@field achievement_label_failed Sprite 
+---@field rail_signal_placement_indicator Sprite 
+---@field train_stop_placement_indicator Sprite 
+---@field rail_support_placement_indicator Sprite 
+---@field placement_indicator_leg Sprite 
+---@field grey_rail_signal_placement_indicator Sprite 
+---@field grey_placement_indicator_leg Sprite 
+---@field logistic_radius_visualization Sprite 
+---@field construction_radius_visualization Sprite 
+---@field track_button Sprite 
+---@field track_button_white Sprite 
+---@field show_logistics_network_in_map_view Sprite 
+---@field show_electric_network_in_map_view Sprite 
+---@field show_turret_range_in_map_view Sprite 
+---@field show_train_station_names_in_map_view Sprite 
+---@field show_player_names_in_map_view Sprite 
+---@field show_tags_in_map_view Sprite 
+---@field show_worker_robots_in_map_view Sprite 
+---@field show_rail_signal_states_in_map_view Sprite 
+---@field show_recipe_icons_in_map_view Sprite 
+---@field show_pipelines_in_map_view Sprite 
+---@field train_stop_in_map_view Sprite 
+---@field train_stop_disabled_in_map_view Sprite 
+---@field train_stop_full_in_map_view Sprite 
+---@field custom_tag_in_map_view Sprite 
+---@field covered_chunk Sprite 
+---@field white_square Sprite 
+---@field white_square_icon Sprite 
+---@field white_mask Sprite 
+---@field crafting_machine_recipe_not_unlocked Sprite 
+---@field filter_blacklist Sprite 
+---@field gps_map_icon Sprite 
+---@field custom_tag_icon Sprite 
+---@field space_age_icon Sprite 
+---@field tip_icon Sprite 
+---@field underground_remove_belts Sprite 
+---@field max_distance_underground_remove_belts Sprite 
+---@field underground_remove_pipes Sprite 
+---@field underground_pipe_connection Sprite 
+---@field ghost_cursor Sprite 
+---@field tile_ghost_cursor Sprite 
+---@field force_ghost_cursor Sprite 
+---@field force_tile_ghost_cursor Sprite 
+---@field cross_select Sprite 
+---@field crosshair Sprite 
+---@field expand Sprite 
+---@field collapse Sprite 
+---@field collapse_dark Sprite 
+---@field status_working Sprite 
+---@field status_not_working Sprite 
+---@field status_yellow Sprite 
+---@field status_blue Sprite 
+---@field status_inactive Sprite 
+---@field gradient Sprite 
+---@field output_console_gradient Sprite 
+---@field select_icon_white Sprite 
+---@field select_icon_black Sprite 
+---@field notification Sprite 
+---@field alert_arrow Sprite 
+---@field pin_arrow Sprite 
+---@field pin_center Sprite 
+---@field technology_white Sprite 
+---@field feedback Sprite 
+---@field sort_by_name Sprite 
+---@field sort_by_time Sprite 
+---@field parametrise Sprite 
+---@field fluid_visualization_connection Sprite 
+---@field fluid_visualization_connection_both_ways Sprite 
+---@field fluid_visualization_connection_underground Sprite 
+---@field fluid_visualization_extent_arrow Sprite 
+---@field starmap_platform_moving Sprite 
+---@field starmap_platform_moving_hovered Sprite 
+---@field starmap_platform_moving_clicked Sprite 
+---@field starmap_platform_stopped Sprite 
+---@field starmap_platform_stopped_hovered Sprite 
+---@field starmap_platform_stopped_clicked Sprite 
+---@field starmap_platform_stacked Sprite 
+---@field starmap_platform_stacked_hovered Sprite 
+---@field starmap_platform_stacked_clicked Sprite 
+---@field starmap_star Sprite 
+---@field controller_joycon_a Sprite 
+---@field controller_joycon_b Sprite 
+---@field controller_joycon_x Sprite 
+---@field controller_joycon_y Sprite 
+---@field controller_joycon_back Sprite 
+---@field controller_joycon_start Sprite 
+---@field controller_joycon_leftstick Sprite 
+---@field controller_joycon_rightstick Sprite 
+---@field controller_joycon_leftshoulder Sprite 
+---@field controller_joycon_rightshoulder Sprite 
+---@field controller_joycon_dpup Sprite 
+---@field controller_joycon_dpdown Sprite 
+---@field controller_joycon_dpleft Sprite 
+---@field controller_joycon_dpright Sprite 
+---@field controller_joycon_paddle1 Sprite 
+---@field controller_joycon_paddle2 Sprite 
+---@field controller_joycon_paddle3 Sprite 
+---@field controller_joycon_paddle4 Sprite 
+---@field controller_joycon_righttrigger Sprite 
+---@field controller_joycon_lefttrigger Sprite 
+---@field controller_joycon_left_stick Sprite 
+---@field controller_joycon_right_stick Sprite 
+---@field controller_joycon_black_a Sprite 
+---@field controller_joycon_black_b Sprite 
+---@field controller_joycon_black_x Sprite 
+---@field controller_joycon_black_y Sprite 
+---@field controller_joycon_black_back Sprite 
+---@field controller_joycon_black_start Sprite 
+---@field controller_joycon_black_leftstick Sprite 
+---@field controller_joycon_black_rightstick Sprite 
+---@field controller_joycon_black_leftshoulder Sprite 
+---@field controller_joycon_black_rightshoulder Sprite 
+---@field controller_joycon_black_dpup Sprite 
+---@field controller_joycon_black_dpdown Sprite 
+---@field controller_joycon_black_dpleft Sprite 
+---@field controller_joycon_black_dpright Sprite 
+---@field controller_joycon_black_paddle1 Sprite 
+---@field controller_joycon_black_paddle2 Sprite 
+---@field controller_joycon_black_paddle3 Sprite 
+---@field controller_joycon_black_paddle4 Sprite 
+---@field controller_joycon_black_righttrigger Sprite 
+---@field controller_joycon_black_lefttrigger Sprite 
+---@field controller_joycon_black_left_stick Sprite 
+---@field controller_joycon_black_right_stick Sprite 
+---@field controller_xbox_a Sprite 
+---@field controller_xbox_b Sprite 
+---@field controller_xbox_x Sprite 
+---@field controller_xbox_y Sprite 
+---@field controller_xbox_back Sprite 
+---@field controller_xbox_start Sprite 
+---@field controller_xbox_leftstick Sprite 
+---@field controller_xbox_rightstick Sprite 
+---@field controller_xbox_leftshoulder Sprite 
+---@field controller_xbox_rightshoulder Sprite 
+---@field controller_xbox_dpup Sprite 
+---@field controller_xbox_dpdown Sprite 
+---@field controller_xbox_dpleft Sprite 
+---@field controller_xbox_dpright Sprite 
+---@field controller_xbox_righttrigger Sprite 
+---@field controller_xbox_lefttrigger Sprite 
+---@field controller_xbox_left_stick Sprite 
+---@field controller_xbox_right_stick Sprite 
+---@field controller_xbox_black_a Sprite 
+---@field controller_xbox_black_b Sprite 
+---@field controller_xbox_black_x Sprite 
+---@field controller_xbox_black_y Sprite 
+---@field controller_xbox_black_back Sprite 
+---@field controller_xbox_black_start Sprite 
+---@field controller_xbox_black_leftstick Sprite 
+---@field controller_xbox_black_rightstick Sprite 
+---@field controller_xbox_black_leftshoulder Sprite 
+---@field controller_xbox_black_rightshoulder Sprite 
+---@field controller_xbox_black_dpup Sprite 
+---@field controller_xbox_black_dpdown Sprite 
+---@field controller_xbox_black_dpleft Sprite 
+---@field controller_xbox_black_dpright Sprite 
+---@field controller_xbox_black_righttrigger Sprite 
+---@field controller_xbox_black_lefttrigger Sprite 
+---@field controller_xbox_black_left_stick Sprite 
+---@field controller_xbox_black_right_stick Sprite 
+---@field controller_ps_a Sprite 
+---@field controller_ps_b Sprite 
+---@field controller_ps_x Sprite 
+---@field controller_ps_y Sprite 
+---@field controller_ps_back Sprite 
+---@field controller_ps_start Sprite 
+---@field controller_ps_leftstick Sprite 
+---@field controller_ps_rightstick Sprite 
+---@field controller_ps_leftshoulder Sprite 
+---@field controller_ps_rightshoulder Sprite 
+---@field controller_ps_dpup Sprite 
+---@field controller_ps_dpdown Sprite 
+---@field controller_ps_dpleft Sprite 
+---@field controller_ps_dpright Sprite 
+---@field controller_ps_righttrigger Sprite 
+---@field controller_ps_lefttrigger Sprite 
+---@field controller_ps_left_stick Sprite 
+---@field controller_ps_right_stick Sprite 
+---@field controller_ps_black_a Sprite 
+---@field controller_ps_black_b Sprite 
+---@field controller_ps_black_x Sprite 
+---@field controller_ps_black_y Sprite 
+---@field controller_ps_black_back Sprite 
+---@field controller_ps_black_start Sprite 
+---@field controller_ps_black_leftstick Sprite 
+---@field controller_ps_black_rightstick Sprite 
+---@field controller_ps_black_leftshoulder Sprite 
+---@field controller_ps_black_rightshoulder Sprite 
+---@field controller_ps_black_dpup Sprite 
+---@field controller_ps_black_dpdown Sprite 
+---@field controller_ps_black_dpleft Sprite 
+---@field controller_ps_black_dpright Sprite 
+---@field controller_ps_black_righttrigger Sprite 
+---@field controller_ps_black_lefttrigger Sprite 
+---@field controller_ps_black_left_stick Sprite 
+---@field controller_ps_black_right_stick Sprite 
+---@field controller_steamdeck_a Sprite 
+---@field controller_steamdeck_b Sprite 
+---@field controller_steamdeck_x Sprite 
+---@field controller_steamdeck_y Sprite 
+---@field controller_steamdeck_back Sprite 
+---@field controller_steamdeck_start Sprite 
+---@field controller_steamdeck_leftstick Sprite 
+---@field controller_steamdeck_rightstick Sprite 
+---@field controller_steamdeck_leftshoulder Sprite 
+---@field controller_steamdeck_rightshoulder Sprite 
+---@field controller_steamdeck_dpup Sprite 
+---@field controller_steamdeck_dpdown Sprite 
+---@field controller_steamdeck_dpleft Sprite 
+---@field controller_steamdeck_dpright Sprite 
+---@field controller_steamdeck_paddle1 Sprite 
+---@field controller_steamdeck_paddle2 Sprite 
+---@field controller_steamdeck_paddle3 Sprite 
+---@field controller_steamdeck_paddle4 Sprite 
+---@field controller_steamdeck_righttrigger Sprite 
+---@field controller_steamdeck_lefttrigger Sprite 
+---@field controller_steamdeck_left_stick Sprite 
+---@field controller_steamdeck_right_stick Sprite 
+---@field controller_steamdeck_black_a Sprite 
+---@field controller_steamdeck_black_b Sprite 
+---@field controller_steamdeck_black_x Sprite 
+---@field controller_steamdeck_black_y Sprite 
+---@field controller_steamdeck_black_back Sprite 
+---@field controller_steamdeck_black_start Sprite 
+---@field controller_steamdeck_black_leftstick Sprite 
+---@field controller_steamdeck_black_rightstick Sprite 
+---@field controller_steamdeck_black_leftshoulder Sprite 
+---@field controller_steamdeck_black_rightshoulder Sprite 
+---@field controller_steamdeck_black_dpup Sprite 
+---@field controller_steamdeck_black_dpdown Sprite 
+---@field controller_steamdeck_black_dpleft Sprite 
+---@field controller_steamdeck_black_dpright Sprite 
+---@field controller_steamdeck_black_paddle1 Sprite 
+---@field controller_steamdeck_black_paddle2 Sprite 
+---@field controller_steamdeck_black_paddle3 Sprite 
+---@field controller_steamdeck_black_paddle4 Sprite 
+---@field controller_steamdeck_black_righttrigger Sprite 
+---@field controller_steamdeck_black_lefttrigger Sprite 
+---@field controller_steamdeck_black_left_stick Sprite 
+---@field controller_steamdeck_black_right_stick Sprite 
+---@field clouds Animation 
+---@field arrow_button Animation 
+---@field explosion_chart_visualization Animation 
+---@field refresh_white Animation 
+---@field navmesh_pending_icon Animation 
+---@field inserter_stack_size_bonus_modifier_icon Sprite 
+---@field inserter_stack_size_bonus_modifier_constant Sprite? 
+---@field bulk_inserter_capacity_bonus_modifier_icon Sprite 
+---@field bulk_inserter_capacity_bonus_modifier_constant Sprite? 
+---@field laboratory_speed_modifier_icon Sprite 
+---@field laboratory_speed_modifier_constant Sprite? 
+---@field character_logistic_trash_slots_modifier_icon Sprite 
+---@field character_logistic_trash_slots_modifier_constant Sprite? 
+---@field maximum_following_robots_count_modifier_icon Sprite 
+---@field maximum_following_robots_count_modifier_constant Sprite? 
+---@field worker_robot_speed_modifier_icon Sprite 
+---@field worker_robot_speed_modifier_constant Sprite? 
+---@field worker_robot_storage_modifier_icon Sprite 
+---@field worker_robot_storage_modifier_constant Sprite? 
+---@field create_ghost_on_entity_death_modifier_icon Sprite 
+---@field create_ghost_on_entity_death_modifier_constant Sprite? 
+---@field turret_attack_modifier_icon Sprite 
+---@field turret_attack_modifier_constant Sprite? 
+---@field ammo_damage_modifier_icon Sprite 
+---@field ammo_damage_modifier_constant Sprite? 
+---@field give_item_modifier_icon Sprite 
+---@field give_item_modifier_constant Sprite? 
+---@field gun_speed_modifier_icon Sprite 
+---@field gun_speed_modifier_constant Sprite? 
+---@field unlock_recipe_modifier_icon Sprite 
+---@field unlock_recipe_modifier_constant Sprite? 
+---@field character_crafting_speed_modifier_icon Sprite 
+---@field character_crafting_speed_modifier_constant Sprite? 
+---@field character_mining_speed_modifier_icon Sprite 
+---@field character_mining_speed_modifier_constant Sprite? 
+---@field character_running_speed_modifier_icon Sprite 
+---@field character_running_speed_modifier_constant Sprite? 
+---@field character_build_distance_modifier_icon Sprite 
+---@field character_build_distance_modifier_constant Sprite? 
+---@field character_item_drop_distance_modifier_icon Sprite 
+---@field character_item_drop_distance_modifier_constant Sprite? 
+---@field character_reach_distance_modifier_icon Sprite 
+---@field character_reach_distance_modifier_constant Sprite? 
+---@field character_resource_reach_distance_modifier_icon Sprite 
+---@field character_resource_reach_distance_modifier_constant Sprite? 
+---@field character_item_pickup_distance_modifier_icon Sprite 
+---@field character_item_pickup_distance_modifier_constant Sprite? 
+---@field character_loot_pickup_distance_modifier_icon Sprite 
+---@field character_loot_pickup_distance_modifier_constant Sprite? 
+---@field character_inventory_slots_bonus_modifier_icon Sprite 
+---@field character_inventory_slots_bonus_modifier_constant Sprite? 
+---@field deconstruction_time_to_live_modifier_icon Sprite 
+---@field deconstruction_time_to_live_modifier_constant Sprite? 
+---@field max_failed_attempts_per_tick_per_construction_queue_modifier_icon Sprite 
+---@field max_failed_attempts_per_tick_per_construction_queue_modifier_constant Sprite? 
+---@field max_successful_attempts_per_tick_per_construction_queue_modifier_icon Sprite 
+---@field max_successful_attempts_per_tick_per_construction_queue_modifier_constant Sprite? 
+---@field character_health_bonus_modifier_icon Sprite 
+---@field character_health_bonus_modifier_constant Sprite? 
+---@field mining_drill_productivity_bonus_modifier_icon Sprite 
+---@field mining_drill_productivity_bonus_modifier_constant Sprite? 
+---@field train_braking_force_bonus_modifier_icon Sprite 
+---@field train_braking_force_bonus_modifier_constant Sprite? 
+---@field worker_robot_battery_modifier_icon Sprite 
+---@field worker_robot_battery_modifier_constant Sprite? 
+---@field laboratory_productivity_modifier_icon Sprite 
+---@field laboratory_productivity_modifier_constant Sprite? 
+---@field follower_robot_lifetime_modifier_icon Sprite 
+---@field follower_robot_lifetime_modifier_constant Sprite? 
+---@field artillery_range_modifier_icon Sprite 
+---@field artillery_range_modifier_constant Sprite? 
+---@field nothing_modifier_icon Sprite 
+---@field nothing_modifier_constant Sprite? 
+---@field character_additional_mining_categories_modifier_icon Sprite 
+---@field character_additional_mining_categories_modifier_constant Sprite? 
+---@field character_logistic_requests_modifier_icon Sprite 
+---@field character_logistic_requests_modifier_constant Sprite? 
+---@field unlock_space_location_modifier_icon Sprite 
+---@field unlock_space_location_modifier_constant Sprite? 
+---@field unlock_quality_modifier_icon Sprite 
+---@field unlock_quality_modifier_constant Sprite? 
+---@field unlock_space_platforms_modifier_icon Sprite 
+---@field unlock_space_platforms_modifier_constant Sprite? 
+---@field unlock_circuit_network_modifier_icon Sprite 
+---@field unlock_circuit_network_modifier_constant Sprite? 
+---@field cargo_landing_pad_count_modifier_icon Sprite 
+---@field cargo_landing_pad_count_modifier_constant Sprite? 
+---@field change_recipe_productivity_modifier_icon Sprite 
+---@field change_recipe_productivity_modifier_constant Sprite? 
+---@field cliff_deconstruction_enabled_modifier_icon Sprite 
+---@field cliff_deconstruction_enabled_modifier_constant Sprite? 
+---@field mining_with_fluid_modifier_icon Sprite 
+---@field mining_with_fluid_modifier_constant Sprite? 
+---@field rail_support_on_deep_oil_ocean_modifier_icon Sprite 
+---@field rail_support_on_deep_oil_ocean_modifier_constant Sprite? 
+---@field rail_planner_allow_elevated_rails_modifier_icon Sprite 
+---@field rail_planner_allow_elevated_rails_modifier_constant Sprite? 
+---@field beacon_distribution_modifier_icon Sprite 
+---@field beacon_distribution_modifier_constant Sprite? 
+---@field belt_stack_size_bonus_modifier_icon Sprite 
+---@field belt_stack_size_bonus_modifier_constant Sprite? 
+---@field vehicle_logistics_modifier_icon Sprite 
+---@field vehicle_logistics_modifier_constant Sprite? 
+
+---@class ValvePrototype : EntityWithOwnerPrototype
+--- A passive device that provides limited control of fluid flow between pipelines.
+---@field mode ValveMode 
+---@field threshold number? Ignored if [ValvePrototype::mode](prototype:ValvePrototype::mode) is `"one-way"`. Must be between `0` and `1` inclusive.
+---@field fluid_box FluidBox Must have at least one `"output"` [FluidFlowDirection](prototype:FluidFlowDirection) and at least one `"input-output"` [FluidFlowDirection](prototype:FluidFlowDirection).
+---@field flow_rate FluidAmount The max flow rate through the valve per tick.
+---@field animations Animation4Way? 
+---@field frozen_patch Sprite4Way? 
+
+---@class VehiclePrototype : EntityWithOwnerPrototype
+--- Abstract base of all vehicles.
+---@field weight number Must be positive. Weight of the entity used for physics calculation when car hits something.
+---@field braking_power Energy|number Must be positive. There is no functional difference between the two ways to set braking power/force.
+---@field friction number Must be positive. There is no functional difference between the two ways to set friction force.
+---@field energy_per_hit_point number The (movement) energy used per hit point (1 hit point = 1 health damage) taken and dealt for this vehicle during collisions. The smaller the number, the more damage this vehicle and the rammed entity ...
+---@field terrain_friction_modifier number? Must be in the [0, 1] interval.
+---@field impact_speed_to_volume_ratio number? 
+---@field stop_trigger_speed number? 
+---@field crash_trigger TriggerEffect? 
+---@field stop_trigger TriggerEffect? 
+---@field equipment_grid EquipmentGridID? The name of the [EquipmentGridPrototype](prototype:EquipmentGridPrototype) this vehicle has.
+---@field minimap_representation Sprite? The sprite that represents this vehicle on the map/minimap.
+---@field selected_minimap_representation Sprite? The sprite that represents this vehicle on the map/minimap when it is selected.
+---@field allow_passengers boolean? Determines whether this vehicle accepts passengers. This includes both drivers and gunners, if applicable.
+---@field deliver_category string? Name of a [DeliverCategory](prototype:DeliverCategory).
+---@field chunk_exploration_radius number? In chunks. The radius of the radar range of the vehicle, so how many chunks it charts around itself.
+---@field allow_remote_driving boolean? 
+
+---@class VirtualSignalPrototype : Prototype
+--- A [virtual signal](https://wiki.factorio.com/Circuit_network#Virtual_signals).
+---@field icons table<number, IconData> The icon that is used to represent this virtual signal. Can't be an empty array.
+---@field icon FileName? Path to the icon file that is used to represent this virtual signal. Only loaded, and mandatory if `icons` is not defined.
+---@field icon_size SpriteSizeType? The size of the square icon, in pixels. E.g. `32` for a 32px by 32px icon. Must be larger than `0`. Only loaded if `icons` is not defined.
+
+---@class WallPrototype : EntityWithOwnerPrototype
+--- A [wall](https://wiki.factorio.com/Wall).
+---@field pictures WallPictures? 
+---@field visual_merge_group number? Different walls will visually connect to each other if their merge group is the same.
+---@field circuit_wire_max_distance number? The maximum circuit wire distance for this entity.
+---@field draw_copper_wires boolean? 
+---@field draw_circuit_wires boolean? 
+---@field circuit_connector CircuitConnectorDefinition? 
+---@field default_output_signal SignalIDConnector? 
+---@field wall_diode_green Sprite4Way? 
+---@field wall_diode_red Sprite4Way? 
+---@field wall_diode_green_light_top LightDefinition? 
+---@field wall_diode_green_light_right LightDefinition? 
+---@field wall_diode_green_light_bottom LightDefinition? 
+---@field wall_diode_green_light_left LightDefinition? 
+---@field wall_diode_red_light_top LightDefinition? 
+---@field wall_diode_red_light_right LightDefinition? 
+---@field wall_diode_red_light_bottom LightDefinition? 
+---@field wall_diode_red_light_left LightDefinition? 
+---@field connected_gate_visualization Sprite? 
+

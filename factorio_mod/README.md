@@ -101,6 +101,18 @@ Rust Agent ──[RCON]──> Factorio Server ──[remote.call]──> API Ha
                                                               └─> knowledge.lua
 ```
 
+## Factorio API IntelliSense (LuaLS)
+
+The mod includes generated Lua type definitions so editors (Cursor, VS Code with LuaLS) can provide completion and type information for the Factorio API (`game`, `defines`, `LuaEntity`, etc.).
+
+- **Generated files**: `factorio_types/factorio_runtime.d.lua` and `factorio_types/factorio_prototype.d.lua` (created by the project script, not shipped in the mod zip).
+- **Regenerate types**: From the repo root run:
+  ```bash
+  python scripts/generate_factorio_types.py
+  ```
+  Output is written to `factorio_mod/factorio_types/`. Use `--output-dir DIR` to change it, or `--offline RUNTIME_JSON PROTOTYPE_JSON` to use local API JSON files instead of fetching.
+- **IDE setup**: The mod’s `.luarc.json` sets `workspace.library` to `["factorio_types"]`, so LuaLS loads these definitions when you open the mod folder. You get completion for `game.`, `defines.`, and all Factorio runtime/prototype types.
+
 ## Requirements
 
 - Factorio 1.1 or higher

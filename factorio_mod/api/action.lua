@@ -1115,11 +1115,28 @@ function action.clear_obstacles(params)
     -- Find removable obstacles (trees and rocks)
     local trees = surface.find_entities_filtered{
         area = area,
-        type = "tree"
+        type = "tree",
+        name = {
+            "tree-01",
+            "tree-02",
+            "tree-02-red",
+            "tree-03",
+            "tree-04",
+            "tree-05",
+            "tree-06",
+            "tree-06-brown",
+            "tree-07",
+            "tree-08",
+            "tree-08-brown",
+            "tree-08-red",
+            "tree-09",
+            "tree-09-brown",
+            "tree-09-red"
+        }
     }
     local rocks = surface.find_entities_filtered{
         area = area,
-        name = {"rock-big", "rock-huge", "sand-rock-big"}
+        name = {"big-rock", "huge-rock", "big-sand-rock"}
     }
 
     -- Combine into a single list

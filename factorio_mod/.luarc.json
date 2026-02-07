@@ -1,0 +1,8 @@
+{
+  "diagnostics": {
+    "globals": ["storage", "game", "global", "remote", "script", "defines", "rendering", "settings"]
+  },
+  "workspace": {
+    "library": ["factorio_types"]
+  }
+}

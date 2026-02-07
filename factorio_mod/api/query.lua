@@ -438,16 +438,13 @@ function query.get_production_stats(params)
         return {success = false, error = "PlayerNotFound", message = "Player not found"}
     end
 
-    if not params.item_name then
-        return {success = false, error = "InvalidParams", message = "Must provide item_name"}
-    end
-
     local force = player.force
+    local surface = player.surface
     local item_name = params.item_name
 
-    -- Get production and consumption stats from force statistics
-    local item_production_stats = force.item_production_statistics
-    local fluid_production_stats = force.fluid_production_statistics
+    -- Get production and consumption stats from force statistics (per-surface in Factorio 2.0+)
+    local item_production_stats = force.get_item_production_statistics(surface)
+    local fluid_production_stats = force.get_fluid_production_statistics(surface)
 
     -- Try item stats first, then fluid
     local production_count = item_production_stats.get_input_count(item_name)
@@ -463,20 +460,19 @@ function query.get_production_stats(params)
     local flow_precision_index = 1  -- 5 second precision
     local production_flow = item_production_stats.get_flow_count{
         name = item_name,
-        input = true,
+        category = "input",
         precision_index = flow_precision_index,
         count = false
     }
     local consumption_flow = item_production_stats.get_flow_count{
         name = item_name,
-        input = false,
+        category = "output",
         precision_index = flow_precision_index,
         count = false
     }
 
     -- Count storage: scan nearby chests and machines
     local total_stored = 0
-    local surface = player.surface
     local storage_entities = surface.find_entities_filtered{
         position = player.position,
         radius = 200,
@@ -697,7 +693,7 @@ function query.scan_obstacles(params)
     -- Rocks (simple-entity type with rock names)
     local rocks = surface.find_entities_filtered{
         area = area,
-        name = {"rock-big", "rock-huge", "sand-rock-big"}
+        name = {"big-rock", "huge-rock", "big-sand-rock"}
     }
     for _, rock in pairs(rocks) do
         table.insert(obstacles, {

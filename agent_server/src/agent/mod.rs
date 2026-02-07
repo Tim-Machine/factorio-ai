@@ -31,6 +31,7 @@ use crate::execution::plan_validator::PlanValidator;
 use crate::execution::progress_reporter::ProgressReporter;
 use crate::execution::queue_executor::QueueExecutor;
 use crate::graph::GraphClient;
+use crate::long_term_memory::{Mem0Client, MemoryMetadata, MemorySummaryBuilder};
 use crate::memory::WorkingMemory;
 use crate::mod_client::{
     ModClient, ScanAreaResult, Position, GuiQueueItem,
@@ -76,6 +77,9 @@ pub struct Agent {
     plan_validator: Arc<PlanValidator>,
     progress_reporter: Arc<RwLock<ProgressReporter>>,
 
+    // Long-term memory (Mem0) - None if MEM0_ENABLED=false or unavailable
+    mem0_client: Option<Arc<Mem0Client>>,
+
     /// Monotonic decision step counter for log correlation
     decision_step_count: Arc<AtomicU64>,
 
@@ -103,6 +107,7 @@ impl Clone for Agent {
             queue_executor: Arc::clone(&self.queue_executor),
             plan_validator: Arc::clone(&self.plan_validator),
             progress_reporter: Arc::clone(&self.progress_reporter),
+            mem0_client: self.mem0_client.as_ref().map(Arc::clone),
             decision_step_count: Arc::clone(&self.decision_step_count),
             max_tool_rounds: self.max_tool_rounds,
             llm_debug_log: self.llm_debug_log,
@@ -117,6 +122,7 @@ impl Agent {
         grok_api_base: String,
         mod_client: Arc<ModClient>,
         graph_client: Arc<GraphClient>,
+        mem0_client: Option<Arc<Mem0Client>>,
         tick_rate: f64,
         max_tool_rounds: usize,
         llm_debug_log: bool,
@@ -129,6 +135,12 @@ impl Agent {
         let client = Client::with_config(oai_config);
 
         info!("Grok API client configured (base: {})", grok_api_base);
+
+        if mem0_client.is_some() {
+            info!("Long-term memory (Mem0) enabled");
+        } else {
+            info!("Long-term memory (Mem0) disabled");
+        }
 
         let system_prompt = context::build_system_prompt();
 
@@ -153,6 +165,7 @@ impl Agent {
             queue_executor,
             plan_validator,
             progress_reporter,
+            mem0_client,
             decision_step_count: Arc::new(AtomicU64::new(0)),
             max_tool_rounds,
             llm_debug_log,
@@ -344,8 +357,31 @@ impl Agent {
                 drop(history);
                 let goal = self.current_goal.read().await.clone()
                     .unwrap_or_else(|| "Explore your surroundings.".to_string());
+
+                // Search long-term memory for relevant past experience
+                let memories = if let Some(mem0) = &self.mem0_client {
+                    match mem0.search(&goal, mem0.search_limit()).await {
+                        Ok(raw_memories) => {
+                            // Use tick=0 for now (no recency decay) until game_tick is
+                            // available on PlayerInfo. Recency decay activates once
+                            // stored memories include game_tick metadata.
+                            let ranked = mem0.budget_and_rank(raw_memories, 0);
+                            if !ranked.is_empty() {
+                                info!("Retrieved {} memories from long-term memory", ranked.len());
+                            }
+                            ranked
+                        }
+                        Err(e) => {
+                            warn!("Failed to search long-term memory (non-fatal): {}", e);
+                            Vec::new()
+                        }
+                    }
+                } else {
+                    Vec::new()
+                };
+
                 let initial_message = context::build_initial_user_message(
-                    &self.mod_client, &goal
+                    &self.mod_client, &goal, &memories
                 ).await.context("Failed to build initial user message")?;
 
                 let mut hist = self.conversation_history.write().await;
@@ -366,6 +402,14 @@ impl Agent {
 
         // 2. Tool-use conversation loop (LLM may call tools, we send results back)
         let max_tool_rounds = self.max_tool_rounds;
+        //print out converstion history for debugging
+        {
+            let history = self.conversation_history.read().await;
+            // get last 2 message
+            let last_message = history.last().unwrap().clone();
+            info!("Last message: {:?}", last_message);
+            drop(history);
+        }       
         for _round in 0..max_tool_rounds {
             // Build API request from conversation history
             let tools = build_tool_definitions()?;
@@ -533,6 +577,27 @@ impl Agent {
                         .unwrap_or("Goal completed");
                     info!("Goal completed: {}", summary);
                     *self.goal_completed.write().await = true;
+
+                    // Store goal outcome in long-term memory (fire-and-forget)
+                    if let Some(mem0) = &self.mem0_client {
+                        let goal_text = self.current_goal.read().await.clone()
+                            .unwrap_or_default();
+                        let rich_summary = MemorySummaryBuilder::new(&goal_text, summary)
+                            .build();
+                        let metadata = MemoryMetadata {
+                            category: "goal_outcome".into(),
+                            goal: goal_text,
+                            ..Default::default()
+                        };
+                        let mem0 = Arc::clone(mem0);
+                        tokio::spawn(async move {
+                            if let Err(e) = mem0.add_text(&rich_summary, metadata).await {
+                                tracing::warn!("Failed to store goal memory (non-fatal): {}", e);
+                            } else {
+                                tracing::info!("Stored goal outcome in long-term memory");
+                            }
+                        });
+                    }
 
                     tool_result_messages.push(ChatCompletionRequestMessage::Tool(
                         ChatCompletionRequestToolMessageArgs::default()
@@ -711,9 +776,46 @@ impl Agent {
                 Ok(serde_json::to_value(scan_result)?)
             }
             "find_nearest_resource" => {
-                let params: FindNearestResourceParams = serde_json::from_value(input)?;
+                let params: FindNearestResourceParams = serde_json::from_value(input.clone())?;
                 let result = self.mod_client.find_nearest_resource(params).await?;
-                Ok(serde_json::to_value(result)?)
+                let result_value = serde_json::to_value(&result)?;
+
+                // Store resource discovery in long-term memory (fire-and-forget)
+                if let Some(mem0) = &self.mem0_client {
+                    let found = result_value.get("found").and_then(|v| v.as_bool()).unwrap_or(false);
+                    if found {
+                        let resource_type = input.get("resource_type")
+                            .and_then(|v| v.as_str()).unwrap_or("unknown");
+                        let patch = result_value.get("patch").cloned().unwrap_or_default();
+                        let px = patch.get("center_x").or_else(|| patch.get("x"))
+                            .and_then(|v| v.as_f64());
+                        let py = patch.get("center_y").or_else(|| patch.get("y"))
+                            .and_then(|v| v.as_f64());
+                        let amount = patch.get("total_amount").or_else(|| patch.get("amount"))
+                            .and_then(|v| v.as_u64()).unwrap_or(0);
+
+                        if let (Some(x), Some(y)) = (px, py) {
+                            let text = format!(
+                                "{} patch found at ({:.0}, {:.0}), ~{} total amount",
+                                resource_type, x, y, amount
+                            );
+                            let metadata = MemoryMetadata {
+                                category: "resource_location".into(),
+                                position_x: Some(x),
+                                position_y: Some(y),
+                                ..Default::default()
+                            };
+                            let mem0 = Arc::clone(mem0);
+                            tokio::spawn(async move {
+                                if let Err(e) = mem0.add_text(&text, metadata).await {
+                                    tracing::warn!("Failed to store resource memory (non-fatal): {}", e);
+                                }
+                            });
+                        }
+                    }
+                }
+
+                Ok(result_value)
             }
 
             // Action tools
@@ -1148,6 +1250,30 @@ impl Agent {
                 // Build rich error report for the LLM
                 let error_report = error_handler::build_failure_report(&execution_result)
                     .unwrap_or_else(|| "Plan execution failed (no details available)".to_string());
+
+                // Store plan failure in long-term memory (fire-and-forget)
+                if let Some(mem0) = &self.mem0_client {
+                    let text = format!(
+                        "Plan '{}' failed after {}/{} actions. Error: {}",
+                        execution_result.title,
+                        execution_result.completed,
+                        execution_result.total_actions,
+                        error_report.chars().take(500).collect::<String>()
+                    );
+                    let goal_text = self.current_goal.read().await.clone()
+                        .unwrap_or_default();
+                    let metadata = MemoryMetadata {
+                        category: "failure".into(),
+                        goal: goal_text,
+                        ..Default::default()
+                    };
+                    let mem0 = Arc::clone(mem0);
+                    tokio::spawn(async move {
+                        if let Err(e) = mem0.add_text(&text, metadata).await {
+                            tracing::warn!("Failed to store failure memory (non-fatal): {}", e);
+                        }
+                    });
+                }
 
                 // Push failure to GUI
                 if let Err(e) = self
