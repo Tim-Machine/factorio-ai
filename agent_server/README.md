@@ -8,7 +8,7 @@ Rust-based agent server that orchestrates the AI agent's interaction with Factor
 - Rust 1.70+ (`rustup` recommended)
 - Neo4j 5.0+ running (see `../docker-compose.yml`)
 - Factorio with RCON enabled
-- Claude API key
+- Grok API key (xAI)
 
 ### Setup
 
@@ -17,7 +17,7 @@ Rust-based agent server that orchestrates the AI agent's interaction with Factor
 cp .env.example .env
 
 # 2. Edit .env with your API keys
-# - Set CLAUDE_API_KEY
+# - Set GROK_API_KEY
 # - Set MOD_RCON_PASSWORD (must match Factorio)
 # - Set NEO4J_PASSWORD (must match Neo4j)
 
@@ -64,7 +64,7 @@ See `../ARCHITECTURE.md` for complete architecture documentation.
 All configuration via `.env` file (see `.env.example`).
 
 **Required**:
-- `CLAUDE_API_KEY` - Get from https://console.anthropic.com/
+- `GROK_API_KEY` - Get from https://console.x.ai/
 - `MOD_RCON_PASSWORD` - Must match Factorio server password
 - `NEO4J_PASSWORD` - Must match Neo4j password
 
@@ -100,9 +100,9 @@ RUST_LOG=debug cargo test
 - Check: `factorio --start-server save.zip --rcon-port 27015 --rcon-password factorio`
 - Verify port and password in `.env`
 
-### "CLAUDE_API_KEY must be set"
+### "GROK_API_KEY must be set"
 - Copy `.env.example` to `.env`
-- Add your API key from https://console.anthropic.com/
+- Add your API key from https://console.x.ai/
 
 ## References
 

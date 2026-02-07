@@ -84,8 +84,9 @@ async fn main() -> Result<()> {
     // Initialize agent
     info!("Initializing agent...");
     let agent = agent::Agent::new(
-        config.claude_api_key.clone(),
-        config.claude_model.clone(),
+        config.grok_api_key.clone(),
+        config.grok_model.clone(),
+        config.grok_api_base.clone(),
         mod_client.clone(),
         graph_client.clone(),
         config.agent_tick_rate,
@@ -93,7 +94,12 @@ async fn main() -> Result<()> {
     .await?;
 
     // Set initial goal
-    agent.set_goal("Smelt 100 iron/minute using smelters, hand crating doesn't count.".to_string()).await;
+    agent.set_goal(
+        "Smelt 100 iron plates using stone furnaces. Find iron ore and coal, \
+         set up furnaces to smelt the ore into plates. Hand-crafting does not count. \
+         Call goal_complete with a summary once 100 iron plates have been produced."
+            .to_string(),
+    ).await;
 
     info!("✅ Initialization complete");
     info!("Starting agent loop...");

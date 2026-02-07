@@ -1,9 +1,24 @@
 // Agent module - LLM integration and decision loop
 
 use anyhow::{Context as AnyhowContext, Result};
-use anthropic_sdk::{Anthropic, MessageCreateBuilder};
-use anthropic_sdk::types::tools::{Tool, ToolInputSchema};
-use serde_json::Map;
+use async_openai::{
+    Client,
+    config::OpenAIConfig,
+    types::chat::{
+        ChatCompletionRequestMessage,
+        ChatCompletionRequestSystemMessageArgs,
+        ChatCompletionRequestUserMessageArgs,
+        ChatCompletionRequestAssistantMessageArgs,
+        ChatCompletionRequestToolMessageArgs,
+        ChatCompletionTool, ChatCompletionTools,
+        ChatCompletionMessageToolCalls,
+        FunctionObjectArgs,
+        ChatCompletionToolChoiceOption,
+        ToolChoiceOptions,
+        FinishReason,
+        CreateChatCompletionRequestArgs,
+    },
+};
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 use tokio::sync::RwLock;
@@ -33,7 +48,7 @@ pub enum AgentState {
 }
 
 pub struct Agent {
-    anthropic: Arc<Anthropic>,
+    client: Arc<Client<OpenAIConfig>>,
     mod_client: Arc<ModClient>,
     graph_client: Arc<GraphClient>,
     working_memory: Arc<RwLock<WorkingMemory>>,
@@ -42,12 +57,18 @@ pub struct Agent {
     state: Arc<RwLock<AgentState>>,
     metrics: Arc<RwLock<MetricsCollector>>,
     tick_rate: f64,
+    /// Static system prompt built once at initialization
+    system_prompt: String,
+    /// Full conversation history for multi-turn context
+    conversation_history: Arc<RwLock<Vec<ChatCompletionRequestMessage>>>,
+    /// Flag set when LLM calls goal_complete - stops all further API calls
+    goal_completed: Arc<RwLock<bool>>,
 }
 
 impl Clone for Agent {
     fn clone(&self) -> Self {
         Self {
-            anthropic: Arc::clone(&self.anthropic),
+            client: Arc::clone(&self.client),
             mod_client: Arc::clone(&self.mod_client),
             graph_client: Arc::clone(&self.graph_client),
             working_memory: Arc::clone(&self.working_memory),
@@ -56,29 +77,35 @@ impl Clone for Agent {
             state: Arc::clone(&self.state),
             metrics: Arc::clone(&self.metrics),
             tick_rate: self.tick_rate,
+            system_prompt: self.system_prompt.clone(),
+            conversation_history: Arc::clone(&self.conversation_history),
+            goal_completed: Arc::clone(&self.goal_completed),
         }
     }
 }
 
 impl Agent {
     pub async fn new(
-        claude_api_key: String,
+        grok_api_key: String,
         model: String,
+        grok_api_base: String,
         mod_client: Arc<ModClient>,
         graph_client: Arc<GraphClient>,
         tick_rate: f64,
     ) -> Result<Self> {
         info!("Initializing agent...");
 
-        let anthropic = Anthropic::new(&claude_api_key)
-            .context("Failed to initialize Anthropic client")?;
+        let oai_config = OpenAIConfig::new()
+            .with_api_key(&grok_api_key)
+            .with_api_base(&grok_api_base);
+        let client = Client::with_config(oai_config);
 
-        info!("Testing Anthropic API connection...");
-        // Test connection by checking if we can create a client
-        // We'll test the actual API call in the first decision loop
+        info!("Grok API client configured (base: {})", grok_api_base);
+
+        let system_prompt = context::build_system_prompt();
 
         Ok(Self {
-            anthropic: Arc::new(anthropic),
+            client: Arc::new(client),
             mod_client,
             graph_client,
             working_memory: Arc::new(RwLock::new(WorkingMemory::new())),
@@ -87,11 +114,17 @@ impl Agent {
             state: Arc::new(RwLock::new(AgentState::Stopped)),
             metrics: Arc::new(RwLock::new(MetricsCollector::new())),
             tick_rate,
+            system_prompt,
+            conversation_history: Arc::new(RwLock::new(Vec::new())),
+            goal_completed: Arc::new(RwLock::new(false)),
         })
     }
 
     pub async fn set_goal(&self, goal: String) {
         info!("Setting goal: {}", goal);
+        // Reset conversation and completion state for the new goal
+        *self.goal_completed.write().await = false;
+        self.conversation_history.write().await.clear();
         let mut current_goal = self.current_goal.write().await;
         *current_goal = Some(goal);
     }
@@ -122,6 +155,27 @@ impl Agent {
                     continue;
                 }
                 AgentState::Running => {
+                    // Check GUI control state before each decision
+                    match self.check_gui_state().await {
+                        Ok(true) => {} // Continue
+                        Ok(false) => {
+                            // GUI says pause or stop - respect it
+                            tokio::time::sleep(Duration::from_secs(1)).await;
+                            continue;
+                        }
+                        Err(e) => {
+                            debug!("Failed to check GUI state (non-fatal): {:?}", e);
+                        }
+                    }
+
+                    // Push status update: running
+                    let goal_text = self.current_goal.read().await.clone().unwrap_or_default();
+                    if let Err(e) = self.mod_client.push_status_update(
+                        "running", "Thinking...", &goal_text
+                    ).await {
+                        debug!("Failed to push status update (non-fatal): {:?}", e);
+                    }
+
                     // Execute decision step
                     if let Err(e) = self.decision_step().await {
                         warn!("Decision step failed: {:?}", e);
@@ -130,6 +184,15 @@ impl Agent {
                         metrics.success = false;
                         metrics.error = Some(e.to_string());
                         self.metrics.write().await.record(metrics);
+
+                        // Push error alert to GUI
+                        if let Err(push_err) = self.mod_client.push_alert(
+                            "error",
+                            &format!("Decision failed: {}", e),
+                            None,
+                        ).await {
+                            debug!("Failed to push alert (non-fatal): {:?}", push_err);
+                        }
 
                         // Don't crash, continue loop after delay
                         tokio::time::sleep(Duration::from_secs(5)).await;
@@ -171,98 +234,291 @@ impl Agent {
         self.metrics.read().await.summary()
     }
 
+    /// Check GUI control state from the mod - returns true if we should continue
+    async fn check_gui_state(&self) -> Result<bool> {
+        let gui_state = self.mod_client.get_gui_state().await?;
+
+        if !gui_state.enabled {
+            info!("Agent disabled via GUI, stopping");
+            self.stop().await;
+            return Ok(false);
+        }
+
+        if gui_state.paused {
+            debug!("Agent paused via GUI");
+            let mut state = self.state.write().await;
+            *state = AgentState::Paused;
+            return Ok(false);
+        }
+
+        Ok(true)
+    }
+
     #[instrument(skip(self))]
     async fn decision_step(&self) -> Result<()> {
+        // Check if goal is already completed - no more API calls needed
+        if *self.goal_completed.read().await {
+            info!("Goal already completed, stopping agent");
+            self.stop().await;
+            return Ok(());
+        }
+
         let start_time = Instant::now();
         debug!("Starting decision step");
 
         let mut metrics = DecisionMetrics::new();
+        let mut total_input_tokens: usize = 0;
+        let mut total_output_tokens: usize = 0;
+        let mut tool_call_count: usize = 0;
 
-        // 1. Build context
-        let current_goal = self.current_goal.read().await;
-        let goal_str = current_goal.as_deref();
-        let working_memory = self.working_memory.read().await;
-        let context_str = context::build_context(
-            &self.mod_client,
-            goal_str,
-            Some(&working_memory),
-        )
-        .await
-        .context("Failed to build context")?;
-        drop(working_memory);
+        // 1. Initialize conversation if empty (first step for this goal)
+        {
+            let history = self.conversation_history.read().await;
+            if history.is_empty() {
+                drop(history);
+                let goal = self.current_goal.read().await.clone()
+                    .unwrap_or_else(|| "Explore your surroundings.".to_string());
+                let initial_message = context::build_initial_user_message(
+                    &self.mod_client, &goal
+                ).await.context("Failed to build initial user message")?;
 
-        debug!("Context built: {} chars", context_str.len());
-
-        // Estimate input tokens (rough approximation: 4 chars per token)
-        metrics.context_tokens = context_str.len() / 4;
-
-        // 2. Define available tools
-        let tools = build_tool_definitions();
-
-        // 3. Create message request with builder
-        let message_builder = MessageCreateBuilder::new(&self.model, 1024)
-            .user(context_str)
-            .tools(tools);
-
-        // 4. Send to Claude API
-        debug!("Sending request to Claude API...");
-        let response = self
-            .anthropic
-            .messages()
-            .create(message_builder.build())
-            .await
-            .context("Claude API call failed")?;
-
-        debug!("Received response from Claude");
-
-        // 5. Update metrics with token usage
-        metrics.context_tokens = response.usage.input_tokens as usize;
-        metrics.response_tokens = response.usage.output_tokens as usize;
-        metrics.total_tokens = metrics.context_tokens + metrics.response_tokens;
-
-        // 6. Process response and tool calls
-        let mut tool_call_count = 0;
-
-        // Iterate through content blocks
-        for block in &response.content {
-            match block {
-                anthropic_sdk::ContentBlock::ToolUse { id, name, input } => {
-                    tool_call_count += 1;
-                    info!("Claude wants to use tool: {} (id: {})", name, id);
-
-                    // Execute tool call
-                    match self.execute_tool(name, input.clone()).await {
-                        Ok(result) => {
-                            info!("Tool {} executed successfully: {:?}", name, result);
-                        }
-                        Err(e) => {
-                            warn!("Tool {} execution failed: {:?}", name, e);
-                        }
-                    }
-                }
-                anthropic_sdk::ContentBlock::Text { text } => {
-                    info!("Claude response: {}", text);
-                }
-                _ => {
-                    // Handle other content block types (Image, ToolResult, etc.)
-                    debug!("Received other content block type: {:?}", block);
-                }
+                let mut hist = self.conversation_history.write().await;
+                // System message at index 0 (must always be preserved during trimming)
+                hist.push(ChatCompletionRequestMessage::System(
+                    ChatCompletionRequestSystemMessageArgs::default()
+                        .content(self.system_prompt.as_str())
+                        .build()?
+                ));
+                // Initial user message at index 1
+                hist.push(ChatCompletionRequestMessage::User(
+                    ChatCompletionRequestUserMessageArgs::default()
+                        .content(initial_message)
+                        .build()?
+                ));
             }
         }
 
+        // 2. Tool-use conversation loop (LLM may call tools, we send results back)
+        let max_tool_rounds = 10; // Safety limit per decision step
+        for _round in 0..max_tool_rounds {
+            // Build API request from conversation history
+            let tools = build_tool_definitions()?;
+            let history = self.conversation_history.read().await;
+
+            let request = CreateChatCompletionRequestArgs::default()
+                .model(&self.model)
+                .max_completion_tokens(4096u32)
+                .messages(history.clone())
+                .tools(tools)
+                .tool_choice(ChatCompletionToolChoiceOption::Mode(ToolChoiceOptions::Auto))
+                .build()?;
+            drop(history);
+
+            debug!("Sending request to Grok API (round {})...", _round + 1);
+            let response = self.client
+                .chat()
+                .create(request)
+                .await
+                .context("Grok API call failed")?;
+
+            // Track token usage across all rounds
+            if let Some(usage) = &response.usage {
+                total_input_tokens += usage.prompt_tokens as usize;
+                total_output_tokens += usage.completion_tokens as usize;
+            }
+
+            // Get the first choice
+            let choice = response.choices.first()
+                .ok_or_else(|| anyhow::anyhow!("No choices in Grok API response"))?;
+
+            // Log any text content
+            if let Some(text) = &choice.message.content {
+                if !text.is_empty() {
+                    info!("Grok: {}", text);
+                }
+            }
+
+            // Build assistant message for history (must include tool_calls)
+            let mut assistant_msg = ChatCompletionRequestAssistantMessageArgs::default();
+            if let Some(text) = &choice.message.content {
+                assistant_msg.content(text.as_str());
+            }
+            if let Some(tc) = &choice.message.tool_calls {
+                assistant_msg.tool_calls(tc.clone());
+            }
+            self.conversation_history.write().await.push(
+                ChatCompletionRequestMessage::Assistant(assistant_msg.build()?)
+            );
+
+            // Check finish reason - if not tool_calls, this decision step is done
+            if choice.finish_reason != Some(FinishReason::ToolCalls) {
+                debug!("LLM finished (finish_reason: {:?}), ending decision step", choice.finish_reason);
+                break;
+            }
+
+            // Extract tool calls and execute them
+            let tool_calls = choice.message.tool_calls.clone().unwrap_or_default();
+
+            let mut tool_result_messages: Vec<ChatCompletionRequestMessage> = Vec::new();
+
+            for tool_call_item in &tool_calls {
+                // Extract the function tool call from the enum
+                let func_call = match tool_call_item {
+                    ChatCompletionMessageToolCalls::Function(tc) => tc,
+                    _ => continue, // skip non-function tool calls
+                };
+                tool_call_count += 1;
+                let tool_id = &func_call.id;
+                let tool_name = &func_call.function.name;
+                // OpenAI returns arguments as a JSON string - must parse
+                let tool_input: serde_json::Value = serde_json::from_str(&func_call.function.arguments)
+                    .unwrap_or(serde_json::json!({}));
+
+                info!("Executing tool: {} (id: {})", tool_name, tool_id);
+
+                // Push current action to GUI (non-blocking, fire-and-forget)
+                let goal_text = self.current_goal.read().await.clone().unwrap_or_default();
+                if let Err(e) = self.mod_client.push_status_update(
+                    "running",
+                    &format!("Executing: {}", tool_name),
+                    &goal_text,
+                ).await {
+                    debug!("Failed to push tool status (non-fatal): {:?}", e);
+                }
+
+                // Handle goal_complete specially
+                if tool_name == "goal_complete" {
+                    let summary = tool_input.get("summary")
+                        .and_then(|v| v.as_str())
+                        .unwrap_or("Goal completed");
+                    info!("Goal completed: {}", summary);
+                    *self.goal_completed.write().await = true;
+
+                    tool_result_messages.push(ChatCompletionRequestMessage::Tool(
+                        ChatCompletionRequestToolMessageArgs::default()
+                            .content(format!("{{\"status\": \"completed\", \"summary\": \"{}\"}}", summary))
+                            .tool_call_id(tool_id)
+                            .build()?
+                    ));
+
+                    // Stop the agent after processing this round
+                    self.stop().await;
+                    break;
+                }
+
+                // Execute regular tool
+                match self.execute_tool(tool_name, tool_input.clone()).await {
+                    Ok(result) => {
+                        info!("Tool {} succeeded", tool_name);
+                        let result_str = serde_json::to_string(&result)
+                            .unwrap_or_else(|_| "{}".to_string());
+                        tool_result_messages.push(ChatCompletionRequestMessage::Tool(
+                            ChatCompletionRequestToolMessageArgs::default()
+                                .content(result_str)
+                                .tool_call_id(tool_id)
+                                .build()?
+                        ));
+                    }
+                    Err(e) => {
+                        warn!("Tool {} failed: {:?}", tool_name, e);
+                        tool_result_messages.push(ChatCompletionRequestMessage::Tool(
+                            ChatCompletionRequestToolMessageArgs::default()
+                                .content(format!("Error: {}", e))
+                                .tool_call_id(tool_id)
+                                .build()?
+                        ));
+                    }
+                }
+
+                // Loop detection: check if agent is stuck
+                let memory = self.working_memory.read().await;
+                if let Some(stuck_tool) = memory.detect_loop(5) {
+                    drop(memory);
+                    warn!("Loop detected: {} called 5 times in a row. Force-stopping.", stuck_tool);
+                    *self.goal_completed.write().await = true;
+                    self.stop().await;
+                    break;
+                } else if let Some(stuck_tool) = memory.detect_loop(3) {
+                    drop(memory);
+                    warn!("Possible loop: {} called 3 times in a row. Nudging LLM.", stuck_tool);
+                    tool_result_messages.push(ChatCompletionRequestMessage::User(
+                        ChatCompletionRequestUserMessageArgs::default()
+                            .content(format!(
+                                "WARNING: You have called '{}' 3 times in a row. \
+                                 If the goal is complete, call goal_complete now. \
+                                 If stuck, try a different approach.",
+                                stuck_tool
+                            ))
+                            .build()?
+                    ));
+                }
+            }
+
+            // Append tool result messages to conversation history
+            if !tool_result_messages.is_empty() {
+                let mut hist = self.conversation_history.write().await;
+                hist.extend(tool_result_messages);
+            }
+
+            // If goal was completed during tool execution, break out
+            if *self.goal_completed.read().await {
+                break;
+            }
+        }
+
+        // 3. Trim conversation history if too long
+        // Always keep system message (index 0) + initial user message (index 1) + last N
+        {
+            let mut history = self.conversation_history.write().await;
+            let max_messages = 30;
+            if history.len() > max_messages {
+                let keep_start = 2.min(history.len()); // system + initial user
+                let keep_end = 20.min(history.len() - keep_start);
+                let start_msgs: Vec<ChatCompletionRequestMessage> = history[..keep_start].to_vec();
+                let end_msgs: Vec<ChatCompletionRequestMessage> = history[history.len() - keep_end..].to_vec();
+                *history = start_msgs;
+                history.extend(end_msgs);
+                debug!("Trimmed conversation history to {} messages", history.len());
+            }
+        }
+
+        // 4. Record metrics
+        metrics.context_tokens = total_input_tokens;
+        metrics.response_tokens = total_output_tokens;
+        metrics.total_tokens = total_input_tokens + total_output_tokens;
         metrics.tool_calls = tool_call_count;
         metrics.decision_duration = start_time.elapsed();
         metrics.success = true;
 
-        // Record metrics
         self.metrics.write().await.record(metrics.clone());
 
         info!(
-            "Decision step complete in {:.2}s, {} tokens used (${:.4})",
+            "Decision step complete in {:.2}s, {} tokens used (${:.4}), {} tool calls",
             metrics.decision_duration.as_secs_f64(),
             metrics.total_tokens,
-            metrics.estimate_cost()
+            metrics.estimate_cost(),
+            metrics.tool_calls,
         );
+
+        // Push decision log entry to GUI
+        let action_summary = format!("{} tool calls in {:.1}s", tool_call_count, metrics.decision_duration.as_secs_f64());
+        if let Err(e) = self.mod_client.push_decision_log(
+            &action_summary,
+            "success",
+            &format!("{} tokens, ${:.4}", metrics.total_tokens, metrics.estimate_cost()),
+        ).await {
+            debug!("Failed to push decision log (non-fatal): {:?}", e);
+        }
+
+        // Update status to idle after decision
+        let goal_text = self.current_goal.read().await.clone().unwrap_or_default();
+        if let Err(e) = self.mod_client.push_status_update(
+            if *self.goal_completed.read().await { "stopped" } else { "idle" },
+            "",
+            &goal_text,
+        ).await {
+            debug!("Failed to push status update (non-fatal): {:?}", e);
+        }
 
         Ok(())
     }
@@ -603,868 +859,563 @@ impl Agent {
     }
 }
 
-/// Build the tool definitions for the Claude API
-fn build_tool_definitions() -> Vec<Tool> {
+/// Build the tool definitions for the chat completions API
+fn build_tool_definitions() -> Result<Vec<ChatCompletionTools>> {
     let mut tools = Vec::new();
 
+    // Helper to build a ChatCompletionTools from name, description, and JSON schema
+    let make_tool = |name: &str, description: &str, parameters: serde_json::Value| -> Result<ChatCompletionTools> {
+        Ok(ChatCompletionTools::Function(ChatCompletionTool {
+            function: FunctionObjectArgs::default()
+                .name(name)
+                .description(description)
+                .parameters(parameters)
+                .build()?,
+        }))
+    };
+
     // --- get_player_info ---
-    tools.push(Tool {
-        name: "get_player_info".to_string(),
-        description: "Get information about the player including position, inventory, health, \
-                     and status. Returns current player state. No parameters required."
-            .to_string(),
-        input_schema: ToolInputSchema {
-            schema_type: "object".to_string(),
-            properties: Map::new(),
-            required: Vec::new(),
-            additional: Map::new(),
-        },
-    });
+    tools.push(make_tool("get_player_info",
+        "Get information about the player including position, inventory, health, \
+         and status. Returns current player state. No parameters required.",
+        serde_json::json!({"type": "object", "properties": {}, "required": []})
+    )?);
 
     // --- scan_area ---
-    {
-        let mut props = Map::new();
-        props.insert("center".to_string(), serde_json::json!({
+    tools.push(make_tool("scan_area",
+        "Scan an area for entities (buildings, resources, trees, etc.). \
+         Returns all entities within radius with their details.",
+        serde_json::json!({
             "type": "object",
-            "description": "Center position to scan from (defaults to player position)",
             "properties": {
-                "x": {"type": "number"},
-                "y": {"type": "number"}
-            }
-        }));
-        props.insert("radius".to_string(), serde_json::json!({
-            "type": "number",
-            "description": "Scan radius in tiles (max 100, default: player reach distance)"
-        }));
-        props.insert("filters".to_string(), serde_json::json!({
-            "type": "object",
-            "description": "Optional filters for entity type, name, or force",
-            "properties": {
-                "type": {"type": "array", "items": {"type": "string"}, "description": "Entity types to include"},
-                "name": {"type": "array", "items": {"type": "string"}, "description": "Entity names to include"},
-                "force": {"type": "string", "description": "Force filter (player, enemy, neutral)"}
-            }
-        }));
-        tools.push(Tool {
-            name: "scan_area".to_string(),
-            description: "Scan an area for entities (buildings, resources, trees, etc.). \
-                         Returns all entities within radius with their details."
-                .to_string(),
-            input_schema: ToolInputSchema {
-                schema_type: "object".to_string(),
-                properties: props,
-                required: Vec::new(),
-                additional: Map::new(),
+                "center": {
+                    "type": "object",
+                    "description": "Center position to scan from (defaults to player position)",
+                    "properties": {
+                        "x": {"type": "number"},
+                        "y": {"type": "number"}
+                    }
+                },
+                "radius": {
+                    "type": "number",
+                    "description": "Scan radius in tiles (max 100, default: player reach distance)"
+                },
+                "filters": {
+                    "type": "object",
+                    "description": "Optional filters for entity type, name, or force",
+                    "properties": {
+                        "type": {"type": "array", "items": {"type": "string"}, "description": "Entity types to include"},
+                        "name": {"type": "array", "items": {"type": "string"}, "description": "Entity names to include"},
+                        "force": {"type": "string", "description": "Force filter (player, enemy, neutral)"}
+                    }
+                }
             },
-        });
-    }
+            "required": []
+        })
+    )?);
 
     // --- find_nearest_resource ---
-    {
-        let mut props = Map::new();
-        props.insert("resource_type".to_string(), serde_json::json!({
-            "type": "string",
-            "description": "Resource to find: iron-ore, copper-ore, coal, stone, crude-oil, uranium-ore"
-        }));
-        props.insert("max_distance".to_string(), serde_json::json!({
-            "type": "number",
-            "description": "Maximum search distance in tiles (default 500)"
-        }));
-        props.insert("min_amount".to_string(), serde_json::json!({
-            "type": "integer",
-            "description": "Minimum total resource amount in patch (default 1)"
-        }));
-        tools.push(Tool {
-            name: "find_nearest_resource".to_string(),
-            description: "Find the nearest resource patch of a specific type (iron-ore, copper-ore, coal, stone). \
-                         Returns patch location, total amount, size, and richness."
-                .to_string(),
-            input_schema: ToolInputSchema {
-                schema_type: "object".to_string(),
-                properties: props,
-                required: vec!["resource_type".to_string()],
-                additional: Map::new(),
+    tools.push(make_tool("find_nearest_resource",
+        "Find the nearest resource patch of a specific type (iron-ore, copper-ore, coal, stone). \
+         Returns patch location, total amount, size, and richness.",
+        serde_json::json!({
+            "type": "object",
+            "properties": {
+                "resource_type": {"type": "string", "description": "Resource to find: iron-ore, copper-ore, coal, stone, crude-oil, uranium-ore"},
+                "max_distance": {"type": "number", "description": "Maximum search distance in tiles (default 500)"},
+                "min_amount": {"type": "integer", "description": "Minimum total resource amount in patch (default 1)"}
             },
-        });
-    }
+            "required": ["resource_type"]
+        })
+    )?);
 
     // --- move_to ---
-    {
-        let mut props = Map::new();
-        props.insert("position".to_string(), serde_json::json!({
+    tools.push(make_tool("move_to",
+        "Move the player character to a specified position. \
+         Uses pathfinding to navigate around obstacles. Returns final position and distance traveled.",
+        serde_json::json!({
             "type": "object",
-            "description": "Target position to move to",
             "properties": {
-                "x": {"type": "number"},
-                "y": {"type": "number"}
+                "position": {
+                    "type": "object",
+                    "description": "Target position to move to",
+                    "properties": {
+                        "x": {"type": "number"},
+                        "y": {"type": "number"}
+                    },
+                    "required": ["x", "y"]
+                },
+                "radius": {"type": "number", "description": "How close to get to target (default 0.5 tiles)"},
+                "timeout": {"type": "number", "description": "Timeout in seconds (default 30)"}
             },
-            "required": ["x", "y"]
-        }));
-        props.insert("radius".to_string(), serde_json::json!({
-            "type": "number",
-            "description": "How close to get to target (default 0.5 tiles)"
-        }));
-        props.insert("timeout".to_string(), serde_json::json!({
-            "type": "number",
-            "description": "Timeout in seconds (default 30)"
-        }));
-        tools.push(Tool {
-            name: "move_to".to_string(),
-            description: "Move the player character to a specified position. \
-                         Uses pathfinding to navigate around obstacles. Returns final position and distance traveled."
-                .to_string(),
-            input_schema: ToolInputSchema {
-                schema_type: "object".to_string(),
-                properties: props,
-                required: vec!["position".to_string()],
-                additional: Map::new(),
-            },
-        });
-    }
+            "required": ["position"]
+        })
+    )?);
 
     // --- mine_entity ---
-    {
-        let mut props = Map::new();
-        props.insert("entity_id".to_string(), serde_json::json!({
-            "type": "integer",
-            "description": "ID of entity to mine (from scan_area results)"
-        }));
-        props.insert("position".to_string(), serde_json::json!({
+    tools.push(make_tool("mine_entity",
+        "Mine a resource, tree, rock, or deconstruct a building. \
+         Provide either entity_id or position. Entity must be within reach distance. \
+         Returns items received from mining.",
+        serde_json::json!({
             "type": "object",
-            "description": "Position of entity to mine (alternative to entity_id)",
             "properties": {
-                "x": {"type": "number"},
-                "y": {"type": "number"}
-            }
-        }));
-        tools.push(Tool {
-            name: "mine_entity".to_string(),
-            description: "Mine a resource, tree, rock, or deconstruct a building. \
-                         Provide either entity_id or position. Entity must be within reach distance. \
-                         Returns items received from mining."
-                .to_string(),
-            input_schema: ToolInputSchema {
-                schema_type: "object".to_string(),
-                properties: props,
-                required: Vec::new(),
-                additional: Map::new(),
+                "entity_id": {"type": "integer", "description": "ID of entity to mine (from scan_area results)"},
+                "position": {
+                    "type": "object",
+                    "description": "Position of entity to mine (alternative to entity_id)",
+                    "properties": {
+                        "x": {"type": "number"},
+                        "y": {"type": "number"}
+                    }
+                }
             },
-        });
-    }
+            "required": []
+        })
+    )?);
 
     // --- place_entity ---
-    {
-        let mut props = Map::new();
-        props.insert("name".to_string(), serde_json::json!({
-            "type": "string",
-            "description": "Entity name to place (e.g., stone-furnace, burner-mining-drill, transport-belt)"
-        }));
-        props.insert("position".to_string(), serde_json::json!({
+    tools.push(make_tool("place_entity",
+        "Place a building, belt, inserter, or other entity from inventory. \
+         Must have the item in inventory and position must be within build distance. \
+         Returns the newly placed entity's ID and details.",
+        serde_json::json!({
             "type": "object",
-            "description": "Position to place entity at",
             "properties": {
-                "x": {"type": "number"},
-                "y": {"type": "number"}
+                "name": {"type": "string", "description": "Entity name to place (e.g., stone-furnace, burner-mining-drill, transport-belt)"},
+                "position": {
+                    "type": "object",
+                    "description": "Position to place entity at",
+                    "properties": {
+                        "x": {"type": "number"},
+                        "y": {"type": "number"}
+                    },
+                    "required": ["x", "y"]
+                },
+                "direction": {"type": "string", "description": "Direction: north, east, south, west (default: north)", "enum": ["north", "east", "south", "west"]},
+                "recipe": {"type": "string", "description": "Recipe to set for assembling machines (optional)"}
             },
-            "required": ["x", "y"]
-        }));
-        props.insert("direction".to_string(), serde_json::json!({
-            "type": "string",
-            "description": "Direction: north, east, south, west (default: north)",
-            "enum": ["north", "east", "south", "west"]
-        }));
-        props.insert("recipe".to_string(), serde_json::json!({
-            "type": "string",
-            "description": "Recipe to set for assembling machines (optional)"
-        }));
-        tools.push(Tool {
-            name: "place_entity".to_string(),
-            description: "Place a building, belt, inserter, or other entity from inventory. \
-                         Must have the item in inventory and position must be within build distance. \
-                         Returns the newly placed entity's ID and details."
-                .to_string(),
-            input_schema: ToolInputSchema {
-                schema_type: "object".to_string(),
-                properties: props,
-                required: vec!["name".to_string(), "position".to_string()],
-                additional: Map::new(),
-            },
-        });
-    }
+            "required": ["name", "position"]
+        })
+    )?);
 
     // --- craft_item ---
-    {
-        let mut props = Map::new();
-        props.insert("recipe".to_string(), serde_json::json!({
-            "type": "string",
-            "description": "Recipe name to craft (e.g., iron-gear-wheel, stone-furnace)"
-        }));
-        props.insert("count".to_string(), serde_json::json!({
-            "type": "integer",
-            "description": "Number of items to craft (default 1)"
-        }));
-        tools.push(Tool {
-            name: "craft_item".to_string(),
-            description: "Manually craft items using player's crafting queue. \
-                         Checks ingredient availability and queues crafting. \
-                         Returns immediately (doesn't wait for crafting to complete)."
-                .to_string(),
-            input_schema: ToolInputSchema {
-                schema_type: "object".to_string(),
-                properties: props,
-                required: vec!["recipe".to_string()],
-                additional: Map::new(),
+    tools.push(make_tool("craft_item",
+        "Manually craft items using player's crafting queue. \
+         Checks ingredient availability and queues crafting. \
+         Returns immediately (doesn't wait for crafting to complete).",
+        serde_json::json!({
+            "type": "object",
+            "properties": {
+                "recipe": {"type": "string", "description": "Recipe name to craft (e.g., iron-gear-wheel, stone-furnace)"},
+                "count": {"type": "integer", "description": "Number of items to craft (default 1)"}
             },
-        });
-    }
+            "required": ["recipe"]
+        })
+    )?);
 
     // --- get_recipe ---
-    {
-        let mut props = Map::new();
-        props.insert("recipe_name".to_string(), serde_json::json!({
-            "type": "string",
-            "description": "Name of recipe to look up (e.g., iron-plate, iron-gear-wheel)"
-        }));
-        tools.push(Tool {
-            name: "get_recipe".to_string(),
-            description: "Get detailed recipe information including ingredients, products, \
-                         crafting time, compatible machines, and technology requirements."
-                .to_string(),
-            input_schema: ToolInputSchema {
-                schema_type: "object".to_string(),
-                properties: props,
-                required: vec!["recipe_name".to_string()],
-                additional: Map::new(),
+    tools.push(make_tool("get_recipe",
+        "Get detailed recipe information including ingredients, products, \
+         crafting time, compatible machines, and technology requirements.",
+        serde_json::json!({
+            "type": "object",
+            "properties": {
+                "recipe_name": {"type": "string", "description": "Name of recipe to look up (e.g., iron-plate, iron-gear-wheel)"}
             },
-        });
-    }
+            "required": ["recipe_name"]
+        })
+    )?);
 
     // --- check_can_place ---
-    {
-        let mut props = Map::new();
-        props.insert("entity_name".to_string(), serde_json::json!({
-            "type": "string",
-            "description": "Name of entity to check placement for"
-        }));
-        props.insert("position".to_string(), serde_json::json!({
+    tools.push(make_tool("check_can_place",
+        "Check if an entity can be placed at a specific location. \
+         Returns whether placement is valid, inventory availability, \
+         reach distance, collisions, and warnings.",
+        serde_json::json!({
             "type": "object",
-            "description": "Position to check",
             "properties": {
-                "x": {"type": "number"},
-                "y": {"type": "number"}
+                "entity_name": {"type": "string", "description": "Name of entity to check placement for"},
+                "position": {
+                    "type": "object",
+                    "description": "Position to check",
+                    "properties": {
+                        "x": {"type": "number"},
+                        "y": {"type": "number"}
+                    },
+                    "required": ["x", "y"]
+                },
+                "direction": {"type": "string", "description": "Direction: north, east, south, west (default: north)"},
+                "check_inventory": {"type": "boolean", "description": "Also check if player has item in inventory (default true)"}
             },
-            "required": ["x", "y"]
-        }));
-        props.insert("direction".to_string(), serde_json::json!({
-            "type": "string",
-            "description": "Direction: north, east, south, west (default: north)"
-        }));
-        props.insert("check_inventory".to_string(), serde_json::json!({
-            "type": "boolean",
-            "description": "Also check if player has item in inventory (default true)"
-        }));
-        tools.push(Tool {
-            name: "check_can_place".to_string(),
-            description: "Check if an entity can be placed at a specific location. \
-                         Returns whether placement is valid, inventory availability, \
-                         reach distance, collisions, and warnings."
-                .to_string(),
-            input_schema: ToolInputSchema {
-                schema_type: "object".to_string(),
-                properties: props,
-                required: vec!["entity_name".to_string(), "position".to_string()],
-                additional: Map::new(),
-            },
-        });
-    }
+            "required": ["entity_name", "position"]
+        })
+    )?);
 
     // --- insert_item ---
-    {
-        let mut props = Map::new();
-        props.insert("entity_id".to_string(), serde_json::json!({
-            "type": "integer",
-            "description": "ID of entity to insert items into (from scan_area or place_entity results)"
-        }));
-        props.insert("items".to_string(), serde_json::json!({
-            "type": "array",
-            "description": "Items to insert",
-            "items": {
-                "type": "object",
-                "properties": {
-                    "name": {"type": "string", "description": "Item name"},
-                    "count": {"type": "integer", "description": "Number to insert"}
+    tools.push(make_tool("insert_item",
+        "Insert items from player inventory into an entity (chest, furnace, assembler). \
+         Use inventory_type 'fuel' for furnace/miner fuel, 'input' for crafting inputs.",
+        serde_json::json!({
+            "type": "object",
+            "properties": {
+                "entity_id": {"type": "integer", "description": "ID of entity to insert items into (from scan_area or place_entity results)"},
+                "items": {
+                    "type": "array",
+                    "description": "Items to insert",
+                    "items": {
+                        "type": "object",
+                        "properties": {
+                            "name": {"type": "string", "description": "Item name"},
+                            "count": {"type": "integer", "description": "Number to insert"}
+                        },
+                        "required": ["name", "count"]
+                    }
                 },
-                "required": ["name", "count"]
-            }
-        }));
-        props.insert("inventory_type".to_string(), serde_json::json!({
-            "type": "string",
-            "description": "Target inventory: input, fuel, main (default: auto-detect)",
-            "enum": ["input", "fuel", "main"]
-        }));
-        tools.push(Tool {
-            name: "insert_item".to_string(),
-            description: "Insert items from player inventory into an entity (chest, furnace, assembler). \
-                         Use inventory_type 'fuel' for furnace/miner fuel, 'input' for crafting inputs."
-                .to_string(),
-            input_schema: ToolInputSchema {
-                schema_type: "object".to_string(),
-                properties: props,
-                required: vec!["entity_id".to_string(), "items".to_string()],
-                additional: Map::new(),
+                "inventory_type": {"type": "string", "description": "Target inventory: input, fuel, main (default: auto-detect)", "enum": ["input", "fuel", "main"]}
             },
-        });
-    }
+            "required": ["entity_id", "items"]
+        })
+    )?);
 
     // --- take_item ---
-    {
-        let mut props = Map::new();
-        props.insert("entity_id".to_string(), serde_json::json!({
-            "type": "integer",
-            "description": "ID of entity to take items from"
-        }));
-        props.insert("items".to_string(), serde_json::json!({
-            "type": "array",
-            "description": "Items to take",
-            "items": {
-                "type": "object",
-                "properties": {
-                    "name": {"type": "string", "description": "Item name"},
-                    "count": {"type": "integer", "description": "Number to take"}
+    tools.push(make_tool("take_item",
+        "Take items from an entity's inventory into player inventory. \
+         Use to collect output from furnaces/assemblers or retrieve items from chests.",
+        serde_json::json!({
+            "type": "object",
+            "properties": {
+                "entity_id": {"type": "integer", "description": "ID of entity to take items from"},
+                "items": {
+                    "type": "array",
+                    "description": "Items to take",
+                    "items": {
+                        "type": "object",
+                        "properties": {
+                            "name": {"type": "string", "description": "Item name"},
+                            "count": {"type": "integer", "description": "Number to take"}
+                        },
+                        "required": ["name", "count"]
+                    }
                 },
-                "required": ["name", "count"]
-            }
-        }));
-        props.insert("inventory_type".to_string(), serde_json::json!({
-            "type": "string",
-            "description": "Source inventory: output, fuel, main (default: output)",
-            "enum": ["output", "fuel", "main"]
-        }));
-        tools.push(Tool {
-            name: "take_item".to_string(),
-            description: "Take items from an entity's inventory into player inventory. \
-                         Use to collect output from furnaces/assemblers or retrieve items from chests."
-                .to_string(),
-            input_schema: ToolInputSchema {
-                schema_type: "object".to_string(),
-                properties: props,
-                required: vec!["entity_id".to_string(), "items".to_string()],
-                additional: Map::new(),
+                "inventory_type": {"type": "string", "description": "Source inventory: output, fuel, main (default: output)", "enum": ["output", "fuel", "main"]}
             },
-        });
-    }
+            "required": ["entity_id", "items"]
+        })
+    )?);
 
     // --- get_inventory ---
-    {
-        let mut props = Map::new();
-        props.insert("entity_id".to_string(), serde_json::json!({
-            "type": "integer",
-            "description": "ID of entity to check inventory of"
-        }));
-        tools.push(Tool {
-            name: "get_inventory".to_string(),
-            description: "Get the inventory contents of an entity (chest, furnace, assembler). \
-                         Shows all inventory slots with item counts."
-                .to_string(),
-            input_schema: ToolInputSchema {
-                schema_type: "object".to_string(),
-                properties: props,
-                required: vec!["entity_id".to_string()],
-                additional: Map::new(),
+    tools.push(make_tool("get_inventory",
+        "Get the inventory contents of an entity (chest, furnace, assembler). \
+         Shows all inventory slots with item counts.",
+        serde_json::json!({
+            "type": "object",
+            "properties": {
+                "entity_id": {"type": "integer", "description": "ID of entity to check inventory of"}
             },
-        });
-    }
+            "required": ["entity_id"]
+        })
+    )?);
 
     // --- get_production_stats ---
-    {
-        let mut props = Map::new();
-        props.insert("item_name".to_string(), serde_json::json!({
-            "type": "string",
-            "description": "Item name to get production stats for (e.g., iron-plate)"
-        }));
-        tools.push(Tool {
-            name: "get_production_stats".to_string(),
-            description: "Get production and consumption statistics for a specific item. \
-                         Shows production rate, consumption rate, net rate, storage, and trend."
-                .to_string(),
-            input_schema: ToolInputSchema {
-                schema_type: "object".to_string(),
-                properties: props,
-                required: vec!["item_name".to_string()],
-                additional: Map::new(),
+    tools.push(make_tool("get_production_stats",
+        "Get production and consumption statistics for a specific item. \
+         Shows production rate, consumption rate, net rate, storage, and trend.",
+        serde_json::json!({
+            "type": "object",
+            "properties": {
+                "item_name": {"type": "string", "description": "Item name to get production stats for (e.g., iron-plate)"}
             },
-        });
-    }
+            "required": ["item_name"]
+        })
+    )?);
 
     // --- trace_production_chain ---
-    {
-        let mut props = Map::new();
-        props.insert("item_name".to_string(), serde_json::json!({
-            "type": "string",
-            "description": "Target item to trace production chain for"
-        }));
-        props.insert("max_depth".to_string(), serde_json::json!({
-            "type": "integer",
-            "description": "Maximum depth to traverse (default 10)"
-        }));
-        tools.push(Tool {
-            name: "trace_production_chain".to_string(),
-            description: "Trace the complete production chain from raw resources to a target item. \
-                         Shows all intermediate steps, required buildings, and dependency levels."
-                .to_string(),
-            input_schema: ToolInputSchema {
-                schema_type: "object".to_string(),
-                properties: props,
-                required: vec!["item_name".to_string()],
-                additional: Map::new(),
+    tools.push(make_tool("trace_production_chain",
+        "Trace the complete production chain from raw resources to a target item. \
+         Shows all intermediate steps, required buildings, and dependency levels.",
+        serde_json::json!({
+            "type": "object",
+            "properties": {
+                "item_name": {"type": "string", "description": "Target item to trace production chain for"},
+                "max_depth": {"type": "integer", "description": "Maximum depth to traverse (default 10)"}
             },
-        });
-    }
+            "required": ["item_name"]
+        })
+    )?);
 
     // --- calculate_production_plan ---
-    {
-        let mut props = Map::new();
-        props.insert("target_item".to_string(), serde_json::json!({
-            "type": "string",
-            "description": "Item to plan production for"
-        }));
-        props.insert("target_rate".to_string(), serde_json::json!({
-            "type": "number",
-            "description": "Desired production rate in items per second (default 1.0)"
-        }));
-        tools.push(Tool {
-            name: "calculate_production_plan".to_string(),
-            description: "Calculate a production plan for a target item. \
-                         Returns required buildings, machines needed per step, and input/output rates."
-                .to_string(),
-            input_schema: ToolInputSchema {
-                schema_type: "object".to_string(),
-                properties: props,
-                required: vec!["target_item".to_string()],
-                additional: Map::new(),
+    tools.push(make_tool("calculate_production_plan",
+        "Calculate a production plan for a target item. \
+         Returns required buildings, machines needed per step, and input/output rates.",
+        serde_json::json!({
+            "type": "object",
+            "properties": {
+                "target_item": {"type": "string", "description": "Item to plan production for"},
+                "target_rate": {"type": "number", "description": "Desired production rate in items per second (default 1.0)"}
             },
-        });
-    }
+            "required": ["target_item"]
+        })
+    )?);
 
     // --- Phase 4 tools ---
 
     // --- set_recipe ---
-    {
-        let mut props = Map::new();
-        props.insert("entity_id".to_string(), serde_json::json!({
-            "type": "integer",
-            "description": "ID of the crafting machine to change recipe on"
-        }));
-        props.insert("recipe".to_string(), serde_json::json!({
-            "type": "string",
-            "description": "Name of the recipe to set (e.g. 'iron-gear-wheel', 'electronic-circuit')"
-        }));
-        tools.push(Tool {
-            name: "set_recipe".to_string(),
-            description: "Set or change the recipe on an assembling machine or furnace. \
-                         Returns items from the previous recipe to player inventory."
-                .to_string(),
-            input_schema: ToolInputSchema {
-                schema_type: "object".to_string(),
-                properties: props,
-                required: vec!["entity_id".to_string(), "recipe".to_string()],
-                additional: Map::new(),
+    tools.push(make_tool("set_recipe",
+        "Set or change the recipe on an assembling machine or furnace. \
+         Returns items from the previous recipe to player inventory.",
+        serde_json::json!({
+            "type": "object",
+            "properties": {
+                "entity_id": {"type": "integer", "description": "ID of the crafting machine to change recipe on"},
+                "recipe": {"type": "string", "description": "Name of the recipe to set (e.g. 'iron-gear-wheel', 'electronic-circuit')"}
             },
-        });
-    }
+            "required": ["entity_id", "recipe"]
+        })
+    )?);
 
     // --- rotate_entity ---
-    {
-        let mut props = Map::new();
-        props.insert("entity_id".to_string(), serde_json::json!({
-            "type": "integer",
-            "description": "ID of the entity to rotate"
-        }));
-        props.insert("direction".to_string(), serde_json::json!({
-            "type": "string",
-            "description": "Target direction: north, east, south, west"
-        }));
-        tools.push(Tool {
-            name: "rotate_entity".to_string(),
-            description: "Rotate a building to change its direction. \
-                         Useful for inserters, belts, and other directional entities."
-                .to_string(),
-            input_schema: ToolInputSchema {
-                schema_type: "object".to_string(),
-                properties: props,
-                required: vec!["entity_id".to_string()],
-                additional: Map::new(),
+    tools.push(make_tool("rotate_entity",
+        "Rotate a building to change its direction. \
+         Useful for inserters, belts, and other directional entities.",
+        serde_json::json!({
+            "type": "object",
+            "properties": {
+                "entity_id": {"type": "integer", "description": "ID of the entity to rotate"},
+                "direction": {"type": "string", "description": "Target direction: north, east, south, west"}
             },
-        });
-    }
+            "required": ["entity_id"]
+        })
+    )?);
 
     // --- start_research ---
-    {
-        let mut props = Map::new();
-        props.insert("technology".to_string(), serde_json::json!({
-            "type": "string",
-            "description": "Name of the technology to research (e.g. 'automation', 'logistics')"
-        }));
-        tools.push(Tool {
-            name: "start_research".to_string(),
-            description: "Begin researching a technology. \
-                         Prerequisites must be met. Returns success/failure."
-                .to_string(),
-            input_schema: ToolInputSchema {
-                schema_type: "object".to_string(),
-                properties: props,
-                required: vec!["technology".to_string()],
-                additional: Map::new(),
+    tools.push(make_tool("start_research",
+        "Begin researching a technology. \
+         Prerequisites must be met. Returns success/failure.",
+        serde_json::json!({
+            "type": "object",
+            "properties": {
+                "technology": {"type": "string", "description": "Name of the technology to research (e.g. 'automation', 'logistics')"}
             },
-        });
-    }
+            "required": ["technology"]
+        })
+    )?);
 
     // --- get_research_status ---
-    tools.push(Tool {
-        name: "get_research_status".to_string(),
-        description: "Get current research progress, completed technologies, and available research. \
-                     Shows labs working/idle and science requirements."
-            .to_string(),
-        input_schema: ToolInputSchema {
-            schema_type: "object".to_string(),
-            properties: Map::new(),
-            required: Vec::new(),
-            additional: Map::new(),
-        },
-    });
+    tools.push(make_tool("get_research_status",
+        "Get current research progress, completed technologies, and available research. \
+         Shows labs working/idle and science requirements.",
+        serde_json::json!({"type": "object", "properties": {}, "required": []})
+    )?);
 
     // --- get_technology_info ---
-    {
-        let mut props = Map::new();
-        props.insert("technology_name".to_string(), serde_json::json!({
-            "type": "string",
-            "description": "Name of the technology to look up"
-        }));
-        tools.push(Tool {
-            name: "get_technology_info".to_string(),
-            description: "Get detailed information about a technology including prerequisites, \
-                         science requirements, and what it unlocks."
-                .to_string(),
-            input_schema: ToolInputSchema {
-                schema_type: "object".to_string(),
-                properties: props,
-                required: vec!["technology_name".to_string()],
-                additional: Map::new(),
+    tools.push(make_tool("get_technology_info",
+        "Get detailed information about a technology including prerequisites, \
+         science requirements, and what it unlocks.",
+        serde_json::json!({
+            "type": "object",
+            "properties": {
+                "technology_name": {"type": "string", "description": "Name of the technology to look up"}
             },
-        });
-    }
+            "required": ["technology_name"]
+        })
+    )?);
 
     // --- plan_belt_route ---
-    {
-        let mut props = Map::new();
-        props.insert("from_x".to_string(), serde_json::json!({"type": "number", "description": "Start X position"}));
-        props.insert("from_y".to_string(), serde_json::json!({"type": "number", "description": "Start Y position"}));
-        props.insert("to_x".to_string(), serde_json::json!({"type": "number", "description": "End X position"}));
-        props.insert("to_y".to_string(), serde_json::json!({"type": "number", "description": "End Y position"}));
-        props.insert("belt_type".to_string(), serde_json::json!({
-            "type": "string",
-            "description": "Belt type: transport-belt, fast-transport-belt, express-transport-belt"
-        }));
-        tools.push(Tool {
-            name: "plan_belt_route".to_string(),
-            description: "Plan a belt route between two positions. Returns belt segments with positions and directions. \
-                         Use this to calculate belt paths before placing them."
-                .to_string(),
-            input_schema: ToolInputSchema {
-                schema_type: "object".to_string(),
-                properties: props,
-                required: vec!["from_x".to_string(), "from_y".to_string(), "to_x".to_string(), "to_y".to_string()],
-                additional: Map::new(),
+    tools.push(make_tool("plan_belt_route",
+        "Plan a belt route between two positions. Returns belt segments with positions and directions. \
+         Use this to calculate belt paths before placing them.",
+        serde_json::json!({
+            "type": "object",
+            "properties": {
+                "from_x": {"type": "number", "description": "Start X position"},
+                "from_y": {"type": "number", "description": "Start Y position"},
+                "to_x": {"type": "number", "description": "End X position"},
+                "to_y": {"type": "number", "description": "End Y position"},
+                "belt_type": {"type": "string", "description": "Belt type: transport-belt, fast-transport-belt, express-transport-belt"}
             },
-        });
-    }
+            "required": ["from_x", "from_y", "to_x", "to_y"]
+        })
+    )?);
 
     // --- plan_inserter_placement ---
-    {
-        let mut props = Map::new();
-        props.insert("source_x".to_string(), serde_json::json!({"type": "number", "description": "Source building X"}));
-        props.insert("source_y".to_string(), serde_json::json!({"type": "number", "description": "Source building Y"}));
-        props.insert("target_x".to_string(), serde_json::json!({"type": "number", "description": "Target building X"}));
-        props.insert("target_y".to_string(), serde_json::json!({"type": "number", "description": "Target building Y"}));
-        props.insert("inserter_type".to_string(), serde_json::json!({
-            "type": "string",
-            "description": "Inserter type (inserter, fast-inserter, long-handed-inserter)"
-        }));
-        tools.push(Tool {
-            name: "plan_inserter_placement".to_string(),
-            description: "Calculate where to place an inserter to connect two adjacent buildings. \
-                         Returns position and direction for the inserter."
-                .to_string(),
-            input_schema: ToolInputSchema {
-                schema_type: "object".to_string(),
-                properties: props,
-                required: vec!["source_x".to_string(), "source_y".to_string(), "target_x".to_string(), "target_y".to_string()],
-                additional: Map::new(),
+    tools.push(make_tool("plan_inserter_placement",
+        "Calculate where to place an inserter to connect two adjacent buildings. \
+         Returns position and direction for the inserter.",
+        serde_json::json!({
+            "type": "object",
+            "properties": {
+                "source_x": {"type": "number", "description": "Source building X"},
+                "source_y": {"type": "number", "description": "Source building Y"},
+                "target_x": {"type": "number", "description": "Target building X"},
+                "target_y": {"type": "number", "description": "Target building Y"},
+                "inserter_type": {"type": "string", "description": "Inserter type (inserter, fast-inserter, long-handed-inserter)"}
             },
-        });
-    }
+            "required": ["source_x", "source_y", "target_x", "target_y"]
+        })
+    )?);
 
     // --- plan_multi_zone ---
-    {
-        let mut props = Map::new();
-        props.insert("target_item".to_string(), serde_json::json!({
-            "type": "string",
-            "description": "Target item to plan zones for (e.g. 'logistic-science-pack')"
-        }));
-        tools.push(Tool {
-            name: "plan_multi_zone".to_string(),
-            description: "Plan a multi-zone factory layout for a target item. \
-                         Returns zones needed (mining, smelting, assembly) with dependencies."
-                .to_string(),
-            input_schema: ToolInputSchema {
-                schema_type: "object".to_string(),
-                properties: props,
-                required: vec!["target_item".to_string()],
-                additional: Map::new(),
+    tools.push(make_tool("plan_multi_zone",
+        "Plan a multi-zone factory layout for a target item. \
+         Returns zones needed (mining, smelting, assembly) with dependencies.",
+        serde_json::json!({
+            "type": "object",
+            "properties": {
+                "target_item": {"type": "string", "description": "Target item to plan zones for (e.g. 'logistic-science-pack')"}
             },
-        });
-    }
+            "required": ["target_item"]
+        })
+    )?);
 
     // --- plan_green_science ---
-    {
-        let mut props = Map::new();
-        props.insert("target_rate".to_string(), serde_json::json!({
-            "type": "number",
-            "description": "Target production rate in packs per second (default 0.5)"
-        }));
-        tools.push(Tool {
-            name: "plan_green_science".to_string(),
-            description: "Generate a complete production plan for green science (logistic-science-pack). \
-                         Includes full chain: transport-belt, inserter, electronic-circuit, copper-cable, plates, ores."
-                .to_string(),
-            input_schema: ToolInputSchema {
-                schema_type: "object".to_string(),
-                properties: props,
-                required: Vec::new(),
-                additional: Map::new(),
+    tools.push(make_tool("plan_green_science",
+        "Generate a complete production plan for green science (logistic-science-pack). \
+         Includes full chain: transport-belt, inserter, electronic-circuit, copper-cable, plates, ores.",
+        serde_json::json!({
+            "type": "object",
+            "properties": {
+                "target_rate": {"type": "number", "description": "Target production rate in packs per second (default 0.5)"}
             },
-        });
-    }
+            "required": []
+        })
+    )?);
 
     // --- recommend_research ---
-    {
-        let mut props = Map::new();
-        props.insert("goal".to_string(), serde_json::json!({
-            "type": "string",
-            "description": "Production goal to recommend research for (e.g. 'green-science', 'automation-science')"
-        }));
-        tools.push(Tool {
-            name: "recommend_research".to_string(),
-            description: "Recommend which technologies to research based on production goals. \
-                         Returns prioritized list of technologies with reasons."
-                .to_string(),
-            input_schema: ToolInputSchema {
-                schema_type: "object".to_string(),
-                properties: props,
-                required: vec!["goal".to_string()],
-                additional: Map::new(),
+    tools.push(make_tool("recommend_research",
+        "Recommend which technologies to research based on production goals. \
+         Returns prioritized list of technologies with reasons.",
+        serde_json::json!({
+            "type": "object",
+            "properties": {
+                "goal": {"type": "string", "description": "Production goal to recommend research for (e.g. 'green-science', 'automation-science')"}
             },
-        });
-    }
+            "required": ["goal"]
+        })
+    )?);
 
     // --- Zone management tools (Story 3-1) ---
 
     // --- create_zone ---
-    {
-        let mut props = Map::new();
-        props.insert("id".to_string(), serde_json::json!({
-            "type": "string",
-            "description": "Unique zone ID (e.g. 'iron-smelting-1')"
-        }));
-        props.insert("name".to_string(), serde_json::json!({
-            "type": "string",
-            "description": "Human-readable zone name (e.g. 'Iron Smelting')"
-        }));
-        props.insert("purpose".to_string(), serde_json::json!({
-            "type": "string",
-            "description": "Zone purpose: smelting, assembly, science, logistics, power, mining"
-        }));
-        props.insert("category".to_string(), serde_json::json!({
-            "type": "string",
-            "description": "Zone category (default: general)"
-        }));
-        props.insert("center_x".to_string(), serde_json::json!({
-            "type": "number",
-            "description": "Center X position of the zone"
-        }));
-        props.insert("center_y".to_string(), serde_json::json!({
-            "type": "number",
-            "description": "Center Y position of the zone"
-        }));
-        tools.push(Tool {
-            name: "create_zone".to_string(),
-            description: "Create a named zone for organizing buildings into logical production areas. \
-                         Zones help organize the factory into sections like smelting, assembly, science."
-                .to_string(),
-            input_schema: ToolInputSchema {
-                schema_type: "object".to_string(),
-                properties: props,
-                required: vec!["id".to_string(), "name".to_string(), "purpose".to_string()],
-                additional: Map::new(),
+    tools.push(make_tool("create_zone",
+        "Create a named zone for organizing buildings into logical production areas. \
+         Zones help organize the factory into sections like smelting, assembly, science.",
+        serde_json::json!({
+            "type": "object",
+            "properties": {
+                "id": {"type": "string", "description": "Unique zone ID (e.g. 'iron-smelting-1')"},
+                "name": {"type": "string", "description": "Human-readable zone name (e.g. 'Iron Smelting')"},
+                "purpose": {"type": "string", "description": "Zone purpose: smelting, assembly, science, logistics, power, mining"},
+                "category": {"type": "string", "description": "Zone category (default: general)"},
+                "center_x": {"type": "number", "description": "Center X position of the zone"},
+                "center_y": {"type": "number", "description": "Center Y position of the zone"}
             },
-        });
-    }
+            "required": ["id", "name", "purpose"]
+        })
+    )?);
 
     // --- assign_building_to_zone ---
-    {
-        let mut props = Map::new();
-        props.insert("building_id".to_string(), serde_json::json!({
-            "type": "integer",
-            "description": "ID of the building to assign"
-        }));
-        props.insert("zone_id".to_string(), serde_json::json!({
-            "type": "string",
-            "description": "ID of the zone to assign the building to"
-        }));
-        tools.push(Tool {
-            name: "assign_building_to_zone".to_string(),
-            description: "Assign a building to a zone. Buildings can only belong to one zone at a time."
-                .to_string(),
-            input_schema: ToolInputSchema {
-                schema_type: "object".to_string(),
-                properties: props,
-                required: vec!["building_id".to_string(), "zone_id".to_string()],
-                additional: Map::new(),
+    tools.push(make_tool("assign_building_to_zone",
+        "Assign a building to a zone. Buildings can only belong to one zone at a time.",
+        serde_json::json!({
+            "type": "object",
+            "properties": {
+                "building_id": {"type": "integer", "description": "ID of the building to assign"},
+                "zone_id": {"type": "string", "description": "ID of the zone to assign the building to"}
             },
-        });
-    }
+            "required": ["building_id", "zone_id"]
+        })
+    )?);
 
     // --- list_zones ---
-    tools.push(Tool {
-        name: "list_zones".to_string(),
-        description: "List all zones with their building counts and status."
-            .to_string(),
-        input_schema: ToolInputSchema {
-            schema_type: "object".to_string(),
-            properties: Map::new(),
-            required: Vec::new(),
-            additional: Map::new(),
-        },
-    });
+    tools.push(make_tool("list_zones",
+        "List all zones with their building counts and status.",
+        serde_json::json!({"type": "object", "properties": {}, "required": []})
+    )?);
 
     // --- get_zone_buildings ---
-    {
-        let mut props = Map::new();
-        props.insert("zone_id".to_string(), serde_json::json!({
-            "type": "string",
-            "description": "ID of the zone to get buildings for"
-        }));
-        tools.push(Tool {
-            name: "get_zone_buildings".to_string(),
-            description: "Get all buildings in a specific zone with their details."
-                .to_string(),
-            input_schema: ToolInputSchema {
-                schema_type: "object".to_string(),
-                properties: props,
-                required: vec!["zone_id".to_string()],
-                additional: Map::new(),
+    tools.push(make_tool("get_zone_buildings",
+        "Get all buildings in a specific zone with their details.",
+        serde_json::json!({
+            "type": "object",
+            "properties": {
+                "zone_id": {"type": "string", "description": "ID of the zone to get buildings for"}
             },
-        });
-    }
+            "required": ["zone_id"]
+        })
+    )?);
 
     // --- get_zone_info ---
-    {
-        let mut props = Map::new();
-        props.insert("zone_id".to_string(), serde_json::json!({
-            "type": "string",
-            "description": "ID of the zone to get info for"
-        }));
-        tools.push(Tool {
-            name: "get_zone_info".to_string(),
-            description: "Get detailed information about a zone including bounds, building count, and status."
-                .to_string(),
-            input_schema: ToolInputSchema {
-                schema_type: "object".to_string(),
-                properties: props,
-                required: vec!["zone_id".to_string()],
-                additional: Map::new(),
+    tools.push(make_tool("get_zone_info",
+        "Get detailed information about a zone including bounds, building count, and status.",
+        serde_json::json!({
+            "type": "object",
+            "properties": {
+                "zone_id": {"type": "string", "description": "ID of the zone to get info for"}
             },
-        });
-    }
+            "required": ["zone_id"]
+        })
+    )?);
 
     // --- Graph analysis tools (Stories 3-2, 3-3, 4-4) ---
 
     // --- find_producers ---
-    {
-        let mut props = Map::new();
-        props.insert("item_name".to_string(), serde_json::json!({
-            "type": "string",
-            "description": "Item name to find producers for (e.g. 'iron-plate')"
-        }));
-        props.insert("zone".to_string(), serde_json::json!({
-            "type": "string",
-            "description": "Optional zone ID to filter by"
-        }));
-        tools.push(Tool {
-            name: "find_producers".to_string(),
-            description: "Find all buildings in the graph that produce a specific item. \
-                         Returns building IDs, types, recipes, and production rates."
-                .to_string(),
-            input_schema: ToolInputSchema {
-                schema_type: "object".to_string(),
-                properties: props,
-                required: vec!["item_name".to_string()],
-                additional: Map::new(),
+    tools.push(make_tool("find_producers",
+        "Find all buildings in the graph that produce a specific item. \
+         Returns building IDs, types, recipes, and production rates.",
+        serde_json::json!({
+            "type": "object",
+            "properties": {
+                "item_name": {"type": "string", "description": "Item name to find producers for (e.g. 'iron-plate')"},
+                "zone": {"type": "string", "description": "Optional zone ID to filter by"}
             },
-        });
-    }
+            "required": ["item_name"]
+        })
+    )?);
 
     // --- find_consumers ---
-    {
-        let mut props = Map::new();
-        props.insert("item_name".to_string(), serde_json::json!({
-            "type": "string",
-            "description": "Item name to find consumers for"
-        }));
-        props.insert("zone".to_string(), serde_json::json!({
-            "type": "string",
-            "description": "Optional zone ID to filter by"
-        }));
-        tools.push(Tool {
-            name: "find_consumers".to_string(),
-            description: "Find all buildings that consume a specific item. \
-                         Returns building IDs, types, recipes, and consumption rates."
-                .to_string(),
-            input_schema: ToolInputSchema {
-                schema_type: "object".to_string(),
-                properties: props,
-                required: vec!["item_name".to_string()],
-                additional: Map::new(),
+    tools.push(make_tool("find_consumers",
+        "Find all buildings that consume a specific item. \
+         Returns building IDs, types, recipes, and consumption rates.",
+        serde_json::json!({
+            "type": "object",
+            "properties": {
+                "item_name": {"type": "string", "description": "Item name to find consumers for"},
+                "zone": {"type": "string", "description": "Optional zone ID to filter by"}
             },
-        });
-    }
+            "required": ["item_name"]
+        })
+    )?);
 
     // --- find_bottlenecks ---
-    {
-        let mut props = Map::new();
-        props.insert("zone".to_string(), serde_json::json!({
-            "type": "string",
-            "description": "Optional zone ID to filter bottleneck search"
-        }));
-        props.insert("threshold".to_string(), serde_json::json!({
-            "type": "number",
-            "description": "Efficiency threshold below which buildings are flagged (default 0.5)"
-        }));
-        tools.push(Tool {
-            name: "find_bottlenecks".to_string(),
-            description: "Find buildings with production issues: no-fuel, no-input, output-full, \
-                         no-power, or low efficiency. Returns actionable recommendations."
-                .to_string(),
-            input_schema: ToolInputSchema {
-                schema_type: "object".to_string(),
-                properties: props,
-                required: Vec::new(),
-                additional: Map::new(),
+    tools.push(make_tool("find_bottlenecks",
+        "Find buildings with production issues: no-fuel, no-input, output-full, \
+         no-power, or low efficiency. Returns actionable recommendations.",
+        serde_json::json!({
+            "type": "object",
+            "properties": {
+                "zone": {"type": "string", "description": "Optional zone ID to filter bottleneck search"},
+                "threshold": {"type": "number", "description": "Efficiency threshold below which buildings are flagged (default 0.5)"}
             },
-        });
-    }
+            "required": []
+        })
+    )?);
 
-    tools
+    // --- goal_complete ---
+    tools.push(make_tool("goal_complete",
+        "Call this tool when the current goal has been fully achieved. \
+         Provide a brief summary of what was accomplished. \
+         The agent will stop making further API calls after this.",
+        serde_json::json!({
+            "type": "object",
+            "properties": {
+                "summary": {"type": "string", "description": "Brief summary of what was accomplished for this goal"}
+            },
+            "required": ["summary"]
+        })
+    )?);
+
+    Ok(tools)
 }
 
 #[cfg(test)]

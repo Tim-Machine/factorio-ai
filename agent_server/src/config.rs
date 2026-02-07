@@ -14,9 +14,10 @@ pub struct Config {
     pub neo4j_user: String,
     pub neo4j_password: String,
 
-    // Claude API
-    pub claude_api_key: String,
-    pub claude_model: String,
+    // Grok API (xAI)
+    pub grok_api_key: String,
+    pub grok_model: String,
+    pub grok_api_base: String,
 
     // Qdrant (Vector DB) - reserved for Phase 5 multi-agent integration
     #[allow(dead_code)]
@@ -49,10 +50,12 @@ impl Config {
             neo4j_user: env::var("NEO4J_USER").unwrap_or_else(|_| "neo4j".to_string()),
             neo4j_password: env::var("NEO4J_PASSWORD").context("NEO4J_PASSWORD must be set")?,
 
-            // Claude API
-            claude_api_key: env::var("CLAUDE_API_KEY").context("CLAUDE_API_KEY must be set")?,
-            claude_model: env::var("CLAUDE_MODEL")
-                .unwrap_or_else(|_| "claude-sonnet-4-5-20250929".to_string()),
+            // Grok API (xAI)
+            grok_api_key: env::var("GROK_API_KEY").context("GROK_API_KEY must be set")?,
+            grok_model: env::var("GROK_MODEL")
+                .unwrap_or_else(|_| "grok-4-1-fast-reasoning".to_string()),
+            grok_api_base: env::var("GROK_API_BASE")
+                .unwrap_or_else(|_| "https://api.x.ai/v1".to_string()),
 
             // Qdrant
             qdrant_url: env::var("QDRANT_URL")

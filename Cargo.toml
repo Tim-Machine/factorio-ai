@@ -39,8 +39,8 @@ uuid = { version = "1.6", features = ["v4", "serde"] }
 # Config
 dotenv = "0.15"
 
-# Anthropic API
-anthropic-sdk-rust = "0.1"
+# OpenAI-compatible API client (used for xAI Grok)
+async-openai = { version = "0.32", features = ["chat-completion"] }
 
 # Testing
 mockito = "1.2"

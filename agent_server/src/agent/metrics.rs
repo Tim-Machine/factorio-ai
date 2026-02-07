@@ -29,11 +29,11 @@ impl DecisionMetrics {
         }
     }
 
-    /// Estimate cost in USD based on Claude Sonnet pricing
-    /// Claude Sonnet 4.5: $3 per MTok input, $15 per MTok output
+    /// Estimate cost in USD based on Grok pricing (xAI)
+    /// Grok 4.1 Fast: $0.20 per MTok input, $0.50 per MTok output
     pub fn estimate_cost(&self) -> f64 {
-        let input_cost = (self.context_tokens as f64 / 1_000_000.0) * 3.0;
-        let output_cost = (self.response_tokens as f64 / 1_000_000.0) * 15.0;
+        let input_cost = (self.context_tokens as f64 / 1_000_000.0) * 0.20;
+        let output_cost = (self.response_tokens as f64 / 1_000_000.0) * 0.50;
         input_cost + output_cost
     }
 }
@@ -143,8 +143,8 @@ mod tests {
         metrics.response_tokens = 500;
 
         let cost = metrics.estimate_cost();
-        // (1000/1M * 3) + (500/1M * 15) = 0.003 + 0.0075 = 0.0105
-        assert!((cost - 0.0105).abs() < 0.0001);
+        // (1000/1M * 0.20) + (500/1M * 0.50) = 0.0002 + 0.00025 = 0.00045
+        assert!((cost - 0.00045).abs() < 0.00001);
     }
 
     #[test]

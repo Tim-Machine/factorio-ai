@@ -97,7 +97,7 @@ All documentation is in this directory. **Start here, then dive deeper as needed
 
 2. **Agent Server** (Rust) runs the AI brain:
    - Maintains working memory (current goal, active tasks)
-   - Calls Claude API (LLM) for reasoning and decisions
+   - Calls Grok API (LLM) for reasoning and decisions
    - Routes tool calls to mod or graph database
    - Updates Neo4j graph with factory state
    - Stores learned patterns in vector database
@@ -220,7 +220,7 @@ The factory is represented as a graph in Neo4j:
 - **Factorio** (Steam version recommended) - [factorio.com](https://factorio.com)
 - **Rust 1.70+** - Install via [rustup.rs](https://rustup.rs)
 - **Docker** - For Neo4j database - [docker.com](https://docker.com)
-- **Claude API Key** - Get from [console.anthropic.com](https://console.anthropic.com)
+- **Grok API Key** - Get from [console.x.ai](https://console.x.ai)
 
 ### Step-by-Step Setup
 
@@ -348,7 +348,7 @@ cp .env.example .env
 
 # Edit .env file:
 # Required:
-#   CLAUDE_API_KEY=sk-ant-your-key-here
+#   GROK_API_KEY=your-grok-api-key-here
 #   MOD_RCON_PASSWORD=factorio
 #   NEO4J_PASSWORD=factorio
 # Optional:
@@ -356,8 +356,8 @@ cp .env.example .env
 #   LOG_LEVEL=info (or debug for verbose output)
 ```
 
-**Get your Claude API key**:
-1. Go to [console.anthropic.com](https://console.anthropic.com)
+**Get your Grok API key**:
+1. Go to [console.x.ai](https://console.x.ai)
 2. Create account or sign in
 3. Go to API Keys section
 4. Create new key
@@ -394,9 +394,9 @@ Starting agent loop...
 Press Ctrl+C to stop
 
 [Every 2 seconds, agent makes decisions...]
-Claude wants to use tool: get_player_info
+Grok wants to use tool: get_player_info
 Tool executed successfully
-Claude response: I can see I'm at position (0.0, 0.0)...
+Grok response: I can see I'm at position (0.0, 0.0)...
 ```
 
 ---
@@ -477,13 +477,13 @@ docker-compose restart neo4j
 #   MOD_RCON_PASSWORD=factorio
 ```
 
-**"CLAUDE_API_KEY must be set"**:
+**"GROK_API_KEY must be set"**:
 ```bash
 # Ensure .env file exists
 ls agent_server/.env
 
 # Check it has your API key
-cat agent_server/.env | grep CLAUDE_API_KEY
+cat agent_server/.env | grep GROK_API_KEY
 
 # If not, copy from example and edit
 cp agent_server/.env.example agent_server/.env
@@ -518,7 +518,7 @@ nano agent_server/.env
 - ✅ Rust workspace with dependencies
 - ✅ Neo4j database with schema
 - ✅ Factorio mod with RCON interface
-- ✅ Agent decision loop with Claude API
+- ✅ Agent decision loop with Grok API
 - ✅ **Result**: Agent connects and runs autonomously
 
 ### ✅ Phase 2: Basic Actions - COMPLETE
@@ -653,7 +653,7 @@ cargo run --bin ab-test -- ab_tests/prompt_variations.yaml
 | Agent Server | Rust | Performance, safety, great async |
 | Graph Orchestration | [rs-graph-llm](https://github.com/a-agmon/rs-graph-llm) | LLM + Neo4j integration |
 | Graph Database | Neo4j | Perfect for production chains and spatial relationships |
-| LLM | Claude Sonnet 4.5 | Best reasoning, function calling, 200k context |
+| LLM | Grok 4.1 Fast (xAI) | Fast reasoning, function calling, 2M context |
 | Vector DB | Qdrant | Semantic memory search (RAG) |
 | Task Storage | SQLite | Simple, embedded, sufficient for TODOs |
 | Communication | HTTP/JSON | Simple, debuggable |
@@ -839,7 +839,7 @@ Future: NPC mode where AI is separate character.
 
 ### Q: How expensive is this (LLM costs)?
 
-**A**: Estimated ~$2-5 per hour of gameplay at current Claude pricing:
+**A**: Estimated costs per hour of gameplay at current Grok 4.1 Fast pricing (~$0.20/$0.50 per MTok):
 - ~30 LLM calls per minute
 - ~2,500 tokens per call (input + output)
 - Can optimize by caching, using cheaper models for simple tasks
@@ -918,7 +918,7 @@ factorio-ai/
 - **rs-graph-llm**: https://github.com/a-agmon/rs-graph-llm
 - **Factorio Wiki**: https://wiki.factorio.com/
 - **Neo4j Documentation**: https://neo4j.com/docs/
-- **Claude API**: https://docs.anthropic.com/
+- **Grok API (xAI)**: https://docs.x.ai/
 
 ---
 
